@@ -172,7 +172,7 @@ export default defineConfig({
     markdoc(),
     sitemap({
       filter: (page) =>
-        page !== 'https://vfd74.ru/privacy/' && page !== 'https://vfd74.ru/privacy' &&
+        !/^\/(?:privacy|promo-archive)\/?$/.test(new URL(page).pathname) &&
         // Старые UUID-маршруты моделей остаются доступными (чтобы не 404'ить уже
         // проиндексированные ссылки), но в сайтмап должен попадать только
         // канонический слаг-адрес — иначе сайтмап задвоит каждую модель.
