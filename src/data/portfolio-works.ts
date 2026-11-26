@@ -66,6 +66,33 @@ export interface PortfolioWork {
 
 export const PORTFOLIO_WORKS: PortfolioWork[] = [
   {
+    id:          '2026-11-25-emalex-r1-s2-molochnyy',
+    date:        '2026-11-25',
+    label:       '25.11.2026',
+    title:       'Монтаж дверей Эмалекс Р1 и С2 в молочном цвете',
+    previewTitle:  'Эмалекс Р1 и С2',
+    previewDetail: 'Молочный · сатинат белый · античная бронза',
+    seoTitle:    'Двери Эмалекс Р1 и С2 в молочном цвете',
+    description: 'Установили двери Эмалекс Р1 со стеклом «Сатинат белый» и глухие полотна С2 в молочном цвете с фурнитурой «Античная бронза».',
+    category:    'interior',
+    objectType:  'apartment',
+    location:    'Частный объект',
+    story:       'Гармония и уют в каждой детали! Завершили монтаж межкомнатных дверей, которые стали прекрасным дополнением интерьера. Сочетание молочного оттенка, матового стекла и благородной бронзы выглядит сдержанно, элегантно и вне времени. Любим проекты, в которых каждая деталь работает на общую атмосферу дома!',
+    model:       'Эмалекс Р1 и С2',
+    coating:     'Эмалекс «Молочный»',
+    features:    ['Р1 со стеклом «Сатинат белый»', 'Глухие полотна-компаньоны С2', 'Фурнитура в цвете «Античная бронза»'],
+    tags:        ['Квартира', 'Межкомнатные', 'Эмалекс', 'Молочный', 'Античная бронза'],
+    images: [
+      '/media/works_prod/25.11.26_emalex_r1_s2_molochnyy/emalex-r1-s2-molochnyy-1.webp',
+      '/media/works_prod/25.11.26_emalex_r1_s2_molochnyy/emalex-r1-s2-molochnyy-2.webp',
+      '/media/works_prod/25.11.26_emalex_r1_s2_molochnyy/emalex-r1-s2-molochnyy-3.webp',
+      '/media/works_prod/25.11.26_emalex_r1_s2_molochnyy/emalex-r1-s2-molochnyy-4.webp',
+      '/media/works_prod/25.11.26_emalex_r1_s2_molochnyy/emalex-r1-s2-molochnyy-5.webp',
+      '/media/works_prod/25.11.26_emalex_r1_s2_molochnyy/emalex-r1-s2-molochnyy-6.webp',
+    ],
+    relatedLinks: [{ href: '/catalog/series/emalex/', label: 'Серия Эмалекс' }],
+  },
+  {
     id:          '2026-11-19-erika-emal-magnoliya-knyazhiy',
     date:        '2026-11-19',
     label:       '19.11.2026',
