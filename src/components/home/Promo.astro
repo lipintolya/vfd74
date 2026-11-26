@@ -223,12 +223,13 @@ const until = (iso: string) =>
     .pm-list:not(.pm-list--single) { grid-template-columns: repeat(3, minmax(0, 1fr)); }
     .pm-list--single .pm-item {
       grid-template-columns: minmax(20rem, 5fr) minmax(0, 7fr);
-      min-height: 28rem;
+      height: clamp(22rem, 38vw, 28rem);
     }
     .pm-list--single .pm-photo {
       grid-column: 2;
       grid-row: 1;
-      min-height: 28rem;
+      min-height: 0;
+      height: 100%;
       aspect-ratio: auto;
     }
     .pm-list--single .pm-content {
