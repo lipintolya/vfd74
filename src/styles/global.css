@@ -1,6 +1,14 @@
 @import "tailwindcss";
 @import "./controls.css";
 
+.promo-scene { min-block-size: clamp(30.4rem, 57.6svh, 36.8rem); }
+@media (width >= 40rem) {
+  .promo-scene { min-block-size: clamp(30.4rem, 48vw, 35.2rem); }
+}
+@media (width >= 64rem) {
+  .promo-scene { min-block-size: clamp(30.4rem, 38.4vw, 34.4rem); }
+}
+
 /* ============================================================
    Design tokens → Tailwind utilities (text-ink, bg-ink, …)
    Семантические алиасы для часто используемых значений,
