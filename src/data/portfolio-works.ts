@@ -66,6 +66,33 @@ export interface PortfolioWork {
 
 export const PORTFOLIO_WORKS: PortfolioWork[] = [
   {
+    id:          '2026-12-10-next-24-26-protouch-office',
+    date:        '2026-12-10',
+    label:       '10.12.2026',
+    title:       'Монтаж дверей «Некст 24» и «Некст 26» в офисе',
+    previewTitle:  'Некст 24 и Некст 26',
+    previewDetail: 'Белый Protouch · чёрное стекло',
+    seoTitle:    'Двери «Некст 24» и «Некст 26» в покрытии Protouch',
+    description: 'Установили в офисе двери ВФД «Некст 24» и «Некст 26» в белом матовом покрытии Protouch с контрастными вставками из чёрного стекла.',
+    category:    'interior',
+    objectType:  'office',
+    location:    'Офисное пространство',
+    story:       'Белые матовые полотна с контрастными вставками из чёрного стекла и лаконичной геометрией дополнили современный интерьер офиса. Покрытие Protouch (Протач) отличается приятной фактурой и отсутствием выраженного глянца. Сочетание двух моделей одной коллекции позволило сохранить единый стиль в разных помещениях.',
+    model:       'Некст 24 и Некст 26',
+    coating:     'Белый Protouch',
+    features:    ['Белое матовое покрытие Protouch', 'Вставки из чёрного стекла'],
+    tags:        ['Офис', 'Межкомнатные', 'Некст', 'Протач', 'Чёрное стекло'],
+    images: [
+      '/media/works_prod/10.12.26_next_protouch_office/next-protouch-office-1.webp',
+      '/media/works_prod/10.12.26_next_protouch_office/next-protouch-office-2.webp',
+      '/media/works_prod/10.12.26_next_protouch_office/next-protouch-office-3.webp',
+      '/media/works_prod/10.12.26_next_protouch_office/next-protouch-office-4.webp',
+      '/media/works_prod/10.12.26_next_protouch_office/next-protouch-office-5.webp',
+      '/media/works_prod/10.12.26_next_protouch_office/next-protouch-office-6.webp',
+    ],
+    relatedLinks: [{ href: '/catalog/series/next/', label: 'Серия Некст' }],
+  },
+  {
     id:          '2026-11-25-emalex-r1-s2-molochnyy',
     date:        '2026-11-25',
     label:       '25.11.2026',
