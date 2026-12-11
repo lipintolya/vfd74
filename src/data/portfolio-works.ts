@@ -66,6 +66,31 @@ export interface PortfolioWork {
 
 export const PORTFOLIO_WORKS: PortfolioWork[] = [
   {
+    id:          '2026-12-11-elegant-2-flai-emalex-belyy',
+    date:        '2026-12-11',
+    label:       '11.12.2026',
+    title:       'Монтаж дверей Элегант 2 Флай в покрытии «Эмалекс белый»',
+    previewTitle:  'Элегант 2 Флай',
+    previewDetail: 'Эмалекс белый · матовое стекло',
+    description: 'Установили межкомнатные двери Элегант 2 Флай в покрытии «Эмалекс белый» с матовым стеклом вокруг филёнок и чёрной фурнитурой.',
+    category:    'interior',
+    objectType:  'apartment',
+    location:    'Частный объект',
+    story:       'Матовое стекло обрамляет белые филёнки дверей Элегант 2 Флай. Когда в соседнем помещении горит свет, остекление подчёркивает контуры филёнок. Чёрная фурнитура контрастирует с белыми полотнами и дополняет их классическую геометрию.',
+    model:       'Элегант 2 Флай',
+    coating:     'Эмалекс белый',
+    features:    ['Покрытие «Эмалекс белый»', 'Матовое стекло по периметру филёнок', 'Чёрная фурнитура'],
+    tags:        ['Квартира', 'Межкомнатные', 'Элегант', 'Эмалекс', 'Матовое стекло'],
+    images: [
+      '/media/works_prod/11.12.26_elegant_2_flai/elegant-2-flai-1.webp',
+      '/media/works_prod/11.12.26_elegant_2_flai/elegant-2-flai-2.webp',
+      '/media/works_prod/11.12.26_elegant_2_flai/elegant-2-flai-3.webp',
+      '/media/works_prod/11.12.26_elegant_2_flai/elegant-2-flai-4.webp',
+      '/media/works_prod/11.12.26_elegant_2_flai/elegant-2-flai-5.webp',
+    ],
+    relatedLinks: [{ href: '/models/elegant-2-flai-satin-belyi-steklo-elegant/', label: 'Элегант 2 Флай в каталоге' }],
+  },
+  {
     id:          '2026-12-10-next-24-26-protouch-office',
     date:        '2026-12-10',
     label:       '10.12.2026',
