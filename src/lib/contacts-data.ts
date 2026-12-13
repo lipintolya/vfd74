@@ -125,11 +125,6 @@ export const merchantPolicy = {
     '@type': 'OfferShippingDetails' as const,
     shippingRate: { '@type': 'MonetaryAmount' as const, value: 1000, currency: 'RUB' },
     shippingDestination: { '@type': 'DefinedRegion' as const, addressCountry: 'RU', addressLocality: 'Челябинск' },
-    deliveryTime: {
-      '@type': 'ShippingDeliveryTime' as const,
-      handlingTime: { '@type': 'QuantitativeValue' as const, minValue: 0, maxValue: 1, unitCode: 'DAY' },
-      transitTime:  { '@type': 'QuantitativeValue' as const, minValue: 42, maxValue: 56, unitCode: 'DAY' },
-    },
   },
 }
 

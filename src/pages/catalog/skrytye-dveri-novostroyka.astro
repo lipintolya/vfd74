@@ -14,6 +14,7 @@ import RelatedLinks from '../../components/ui/RelatedLinks.astro'
 import { HIDDEN_DOOR_LINKS } from '../../lib/site-links'
 import SectionHeading from '../../components/partitions/SectionHeading.astro'
 import { INVISIBLE_WORKS } from '../../data/skrytye-dveri-works'
+import { CUSTOM_DOOR_ORDER_TERMS } from '../../data/services'
 import { merchantPolicy } from '../../lib/contacts-data'
 import {
   IMAGES,
@@ -57,7 +58,7 @@ const faq = [
   },
   {
     q: 'Успеет ли дверь встать в срок, если ремонт уже идёт?',
-    a: 'Стандартные ширины «Секрет» и «Секрет Реверс» — регулярно повторяющаяся позиция, сроки поставки уточняем на замере под конкретную дату монтажа. Нестандартная высота (от 2050 мм) — изготовление под заказ, 6–8 недель, это стоит учитывать заранее в графике ремонта.',
+    a: `Наличие дверей «Секрет» и «Секрет Реверс» стандартной ширины уточняем на замере с учётом даты монтажа. Двери нестандартной высоты от 2050 мм изготавливают под заказ. ${CUSTOM_DOOR_ORDER_TERMS}`,
   },
   {
     q: 'Можно ли доклеить обои или положить плитку после установки короба?',

@@ -171,8 +171,6 @@ export const CUSTOM_HEIGHT_TIERS = [
   { range: '2600–2700', from: 2600, to: 2700, surcharge: 0.50, pct: '+50%' },
 ] as const
 
-export const CUSTOM_LEAD_TIME = '6–8 недель'
-
 // Монтаж скрытой двери нашей бригадой: цена «от» за одну дверь, ₽ (подтверждено владельцем)
 export const INSTALL_FROM_PRICE = 4500
 

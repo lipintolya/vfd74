@@ -17,6 +17,12 @@ export const SERVICES = {
   install: { priceFrom: 5600, singleFrom: 7500 },
 } as const
 
+export const MADE_TO_ORDER_DELIVERY_TERMS =
+  'Срок передачи дверей под заказ согласуем до заключения договора и фиксируем в нём.'
+
+export const CUSTOM_DOOR_ORDER_TERMS =
+  'Сроки изготовления и передачи двери согласуем до заключения договора и фиксируем в нём.'
+
 /** 5600 → «5 600 ₽» (пробелы неразрывные) */
 export const rub = (n: number) => `${n.toLocaleString('ru-RU').replace(/\s/g, NBSP)}${NBSP}₽`
 

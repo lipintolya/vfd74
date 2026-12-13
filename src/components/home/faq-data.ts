@@ -1,4 +1,5 @@
 import { companyLegalInfo } from '../../lib/contacts-data'
+import { CUSTOM_DOOR_ORDER_TERMS } from '../../data/services'
 
 export interface FaqItem {
   id: number
@@ -21,9 +22,8 @@ export const faqs: FaqItem[] = [
   },
   {
     id: 1,
-    question: 'Сколько занимает изготовление?',
-    answer:
-      'Сроки зависят от наличия модели. При наличии на складе доставка 3–5 рабочих дней, под заказ — 6–8 недель.',
+    question: 'Как узнать срок изготовления двери под заказ?',
+    answer: CUSTOM_DOOR_ORDER_TERMS,
   },
   {
     id: 2,

@@ -9,6 +9,7 @@
  * обновится при следующей сборке.
  */
 import { getCatalogCards } from './catalog-data'
+import type { CatalogCardItem } from '../components/catalog/types'
 import { inStockCards } from './in-stock'
 import { rub } from '../data/services'
 import { calcKitPrice } from '../data/accessories'
@@ -55,7 +56,7 @@ const KIT_INTERIOR = 'с коробом и наличниками'
 const KIT_HIDDEN = 'с алюминиевым коробом'
 
 /** Цены полотна и комплекта карточки каталога; карточки нет — без цен */
-const catalogPrices = (card?: { price: number | null; coatingSlug: string; colorName: string }) =>
+const catalogPrices = (card?: CatalogCardItem) =>
   card?.price
     ? {
         price: { value: card.price },

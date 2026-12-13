@@ -14,6 +14,7 @@ import RelatedLinks from '../../components/ui/RelatedLinks.astro'
 import { HIDDEN_DOOR_LINKS } from '../../lib/site-links'
 import SectionHeading from '../../components/partitions/SectionHeading.astro'
 import { INVISIBLE_WORKS } from '../../data/skrytye-dveri-works'
+import { CUSTOM_DOOR_ORDER_TERMS } from '../../data/services'
 import { merchantPolicy } from '../../lib/contacts-data'
 import {
   IMAGES,
@@ -22,7 +23,6 @@ import {
   SECRET_MIN_KIT_PRICE,
   REFLEX_MIN_KIT_PRICE,
   CUSTOM_HEIGHT_TIERS,
-  CUSTOM_LEAD_TIME,
 } from '../../data/skrytye-dveri-products'
 
 const PHONE = '+79000297888'
@@ -50,7 +50,7 @@ const maxTier = CUSTOM_HEIGHT_TIERS[CUSTOM_HEIGHT_TIERS.length - 1]!
 const faq = [
   {
     q: 'Подойдёт ли скрытая дверь для дома с высокими потолками?',
-    a: `Да, под нестандартную высоту потолка предусмотрены отдельные тиры надбавки — от 2050 до 2700 мм, максимальная надбавка ${maxTier.pct} к цене полотна и короба. Изготовление занимает ${CUSTOM_LEAD_TIME}, стандартная высота 2000 мм — без ожидания.`,
+    a: `Да, двери высотой от 2050 до 2700 мм изготавливают под заказ. Максимальная надбавка — ${maxTier.pct} к цене полотна и короба. ${CUSTOM_DOOR_ORDER_TERMS} Стандартная высота 2000 мм — в наличии.`,
   },
   {
     q: 'Какая нужна толщина стены в частном доме?',
@@ -160,7 +160,7 @@ const structuredData = canonicalUrl ? [
     <div class="container">
       <SectionHeading
         title="Нестандартная высота — под заказ"
-        subtitle={`Надбавка применяется к полотну и коробу. Максимальная высота — 2700 мм. Срок изготовления: ${CUSTOM_LEAD_TIME}.`}
+        subtitle={`Надбавка применяется к полотну и коробу. Максимальная высота — 2700 мм. ${CUSTOM_DOOR_ORDER_TERMS}`}
       />
       <div class="sd-table-wrap">
         <table class="sd-compare">

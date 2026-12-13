@@ -2,7 +2,7 @@
 import { readFileSync, readdirSync, existsSync } from 'node:fs'
 import path from 'node:path'
 import { defineConfig } from 'astro/config';
-import sitemap from '@astrojs/sitemap';
+import sitemap, { ChangeFreqEnum } from '@astrojs/sitemap';
 import tailwindcss from '@tailwindcss/vite';
 import vue from '@astrojs/vue';
 import markdoc from '@astrojs/markdoc';
@@ -15,6 +15,7 @@ import { cloudToLocal, localToPublicPath } from './src/lib/media-path.mjs';
    запрос на старте сборки — если упадёт (сеть/лимиты), просто не будет
    картинок в sitemap: try/catch не должен уронить всю сборку сайта, как
    уже случалось с getStaticPaths при обрыве связи с Supabase. */
+/** @param {string} name */
 function readEnvVar(name) {
   // На проде переменные заданы настоящим process.env (без физического
   // .env-файла в чекауте) — проверяем его первым.
@@ -32,12 +33,14 @@ function readEnvVar(name) {
 /* Дублирует src/lib/slugify.ts — не импортируем .ts в конфиг намеренно,
    чтобы не тянуть неопределённость esbuild-резолвинга в критичный для
    сборки файл. При правке транслитерации — поправить оба места. */
+/** @type {Readonly<Partial<Record<string, string>>>} */
 const CYRILLIC_TO_LATIN = {
   а: 'a', б: 'b', в: 'v', г: 'g', д: 'd', е: 'e', ё: 'e', ж: 'zh', з: 'z',
   и: 'i', й: 'i', к: 'k', л: 'l', м: 'm', н: 'n', о: 'o', п: 'p', р: 'r',
   с: 's', т: 't', у: 'u', ф: 'f', х: 'h', ц: 'c', ч: 'ch', ш: 'sh', щ: 'sch',
   ъ: '', ы: 'y', ь: '', э: 'e', ю: 'yu', я: 'ya',
 }
+/** @param {string} input */
 function slugify(input) {
   return input
     .trim()
@@ -48,34 +51,53 @@ function slugify(input) {
     .replace(/[^a-z0-9]+/g, '-')
     .replace(/^-+|-+$/g, '')
 }
+/** @typedef {{ id: string, name: string, seriesSlug: string }} ModelSlugSource */
+
+/** @param {ModelSlugSource[]} models */
 function buildModelSlugMap(models) {
+  /** @type {Map<string, string>} */
   const baseSlugOf = new Map()
+  /** @type {Map<string, number>} */
   const baseSlugCounts = new Map()
   for (const m of models) {
     const base = [slugify(m.name), m.seriesSlug].filter(Boolean).join('-')
     baseSlugOf.set(m.id, base)
     baseSlugCounts.set(base, (baseSlugCounts.get(base) ?? 0) + 1)
   }
+  /** @type {Map<string, string>} */
   const slugMap = new Map()
-  for (const m of models) {
-    const base = baseSlugOf.get(m.id)
-    slugMap.set(m.id, (baseSlugCounts.get(base) ?? 0) > 1 ? `${base}-${m.id.slice(0, 6)}` : base)
+  for (const [id, base] of baseSlugOf) {
+    slugMap.set(id, (baseSlugCounts.get(base) ?? 0) > 1 ? `${base}-${id.slice(0, 6)}` : base)
   }
   return slugMap
 }
 
-/** Фото из БД — облачные ссылки. В sitemap кладём тот адрес, под которым
-    фото реально отдаёт сайт: локальный /media/… (абсолютный), если файл есть
-    в public/media, иначе исходную облачную ссылку (как и на самой странице,
-    см. src/lib/media-resolve.ts). */
+/**
+ * Фото из БД — облачные ссылки. В sitemap кладём тот адрес, под которым
+ * фото реально отдаёт сайт: локальный /media/… (абсолютный), если файл есть
+ * в public/media, иначе исходную облачную ссылку (как и на самой странице,
+ * см. src/lib/media-resolve.ts).
+ * @param {string} url
+ */
 function sitemapPhotoUrl(url) {
   const local = cloudToLocal(url)
   const rel = local === url ? null : localToPublicPath(local)
   return rel && existsSync(path.join(process.cwd(), 'public', rel)) ? `https://vfd74.ru${local}` : url
 }
 
-/** slug модели → массив URL её фото (все цвета). Пусто при любой ошибке. */
+/**
+ * @typedef {{
+ *   photo_url: string | null,
+ *   models: { id: string, name: string, series: { slug: string | null } | null } | null
+ * }} ModelPhotoRow
+ */
+
+/**
+ * slug модели → массив URL её фото (все цвета). Пусто при любой ошибке.
+ * @returns {Promise<Map<string, string[]>>}
+ */
 async function fetchModelImages() {
+  /** @type {Map<string, string[]>} */
   const map = new Map()
   try {
     const url = readEnvVar('PUBLIC_SUPABASE_URL')
@@ -88,9 +110,13 @@ async function fetchModelImages() {
       .select('photo_url, models ( id, name, series ( slug ) )')
     if (error || !data) return map
 
+    /** @type {Map<string, string[]>} */
     const byModelId = new Map()
+    /** @type {Map<string, ModelSlugSource>} */
     const modelMeta = new Map()
-    for (const row of data) {
+    // Both embeds follow foreign keys to one row. The schema-less client infers arrays.
+    const rows = /** @type {ModelPhotoRow[]} */ (/** @type {unknown} */ (data))
+    for (const row of rows) {
       const model = row.models
       if (!model || !row.photo_url) continue
       modelMeta.set(model.id, { id: model.id, name: model.name, seriesSlug: model.series?.slug ?? '' })
@@ -118,12 +144,14 @@ const modelImages = await fetchModelImages()
     статья с будущей publishDate в сборку не попадает вовсе
     (src/lib/articles.ts), так что «заранее» в sitemap ничего не уходит. */
 function loadArticleDates() {
+  /** @type {Map<string, string>} */
   const dates = new Map()
   try {
     const dir = path.join(process.cwd(), 'src/content/articles')
     for (const file of readdirSync(dir)) {
       if (!file.endsWith('.mdoc')) continue
       const text = readFileSync(path.join(dir, file), 'utf8')
+      /** @param {string} key */
       const pick = (key) => text.match(new RegExp(`^${key}:\\s*['"]?(\\d{4}-\\d{2}-\\d{2})`, 'm'))?.[1]
       const date = pick('updatedDate') ?? pick('publishDate')
       if (date) dates.set(file.replace(/\.mdoc$/, ''), new Date(`${date}T00:00:00Z`).toISOString())
@@ -182,6 +210,7 @@ export default defineConfig({
 
         /* Картинки — модели (Supabase, см. fetchModelImages) и портфолио
            (путь детерминирован из слага, без БД). */
+        /** @param {import('@astrojs/sitemap').SitemapItem} extra */
         const withImages = (extra) => {
           const images = modelImages.get(u)
           return images ? { ...extra, img: images.map(url => ({ url })) } : extra
@@ -192,45 +221,45 @@ export default defineConfig({
           : {}
 
         if (u === 'https://vfd74.ru/' || u === 'https://vfd74.ru') {
-          return { ...item, changefreq: 'weekly', priority: 1.0 }
+          return { ...item, changefreq: ChangeFreqEnum.WEEKLY, priority: 1.0 }
         }
         if (/\/(catalog|about|contacts|partitions|vhodnye-dveri|designers)\/?$/.test(u)) {
-          return { ...item, changefreq: 'weekly', priority: 0.8 }
+          return { ...item, changefreq: ChangeFreqEnum.WEEKLY, priority: 0.8 }
         }
         if (/\/catalog\/series(\/.+)?\/?$/.test(u)) {
-          return { ...item, changefreq: 'weekly', priority: 0.8 }
+          return { ...item, changefreq: ChangeFreqEnum.WEEKLY, priority: 0.8 }
         }
         // «Двери в наличии» — посадочная под «двери из наличия», наравне с каталогом.
         if (/\/catalog\/v-nalichii\/?$/.test(u)) {
-          return { ...item, changefreq: 'weekly', priority: 0.8 }
+          return { ...item, changefreq: ChangeFreqEnum.WEEKLY, priority: 0.8 }
         }
         if (/\/catalog\/dveri-[^/]+\/?$/.test(u)) {
-          return { ...item, changefreq: 'weekly', priority: 0.8 }
+          return { ...item, changefreq: ChangeFreqEnum.WEEKLY, priority: 0.8 }
         }
         // Лендинги по цвету, стилю, типу и цене (color-/style-categories.ts):
         // слаги кончаются на -dveri — одно правило вместо списка, чтобы новый
         // лендинг не выпадал в 0.6 (так было со skandinavskiy-dveri).
         if (/\/catalog\/[a-z-]+-dveri\/?$/.test(u)) {
-          return { ...item, changefreq: 'weekly', priority: 0.8 }
+          return { ...item, changefreq: ChangeFreqEnum.WEEKLY, priority: 0.8 }
         }
         if (/\/articles\/?$/.test(u)) {
-          return { ...item, changefreq: 'weekly', priority: 0.7 }
+          return { ...item, changefreq: ChangeFreqEnum.WEEKLY, priority: 0.7 }
         }
         const articleMatch = u.match(/\/articles\/([a-z0-9-]+)\/?$/)
         if (articleMatch) {
           const lastmod = articleDates.get(articleMatch[1])
-          return { ...item, changefreq: 'monthly', priority: 0.7, ...(lastmod ? { lastmod } : {}) }
+          return { ...item, changefreq: ChangeFreqEnum.MONTHLY, priority: 0.7, ...(lastmod ? { lastmod } : {}) }
         }
         if (/\/portfolio\/?$/.test(u)) {
-          return { ...item, changefreq: 'weekly', priority: 0.8 }
+          return { ...item, changefreq: ChangeFreqEnum.WEEKLY, priority: 0.8 }
         }
         if (portfolioMatch) {
-          return { ...item, changefreq: 'monthly', priority: 0.65, ...portfolioImg }
+          return { ...item, changefreq: ChangeFreqEnum.MONTHLY, priority: 0.65, ...portfolioImg }
         }
         if (/\/models\/[a-z0-9-]+\/?$/.test(u)) {
-          return withImages({ ...item, changefreq: 'monthly', priority: 0.6 })
+          return withImages({ ...item, changefreq: ChangeFreqEnum.MONTHLY, priority: 0.6 })
         }
-        return { ...item, changefreq: 'monthly', priority: 0.6 }
+        return { ...item, changefreq: ChangeFreqEnum.MONTHLY, priority: 0.6 }
       },
     }),
   ]

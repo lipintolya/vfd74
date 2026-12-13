@@ -11,6 +11,7 @@ import PromoBanner       from '../../components/ui/PromoBanner.vue'
 import PhotoAutoplaySlider from '../../components/ui/PhotoAutoplaySlider.vue'
 import { INVISIBLE_WORKS } from '../../data/skrytye-dveri-works'
 import { PROMOS } from '../../data/promos'
+import { CUSTOM_DOOR_ORDER_TERMS } from '../../data/services'
 import { merchantPolicy } from '../../lib/contacts-data'
 import { articleImg } from '../../lib/article-images'
 import {
@@ -37,7 +38,6 @@ import {
   SECRET_REVERS_MIN_DISCOUNTED,
   SECRET_PROMO_VALID_UNTIL,
   CUSTOM_HEIGHT_TIERS,
-  CUSTOM_LEAD_TIME,
   calcCustomPrice,
   REFLEX_IMAGE,
   REFLEX_OPENING_DIAGRAM,
@@ -112,7 +112,7 @@ const faq = [
   { q: 'Какой нужен проём?',
     a: 'Проём должен быть ровным, откосы — вровень с плоскостью стены. Минимальная толщина стены — 90 мм. Замерщик даёт конкретные рекомендации на месте; по Челябинску замер бесплатный при оформлении заказа.' },
   { q: 'Есть нестандартные размеры?',
-    a: `Стандарт в наличии: ширины ${SECRET_SIZES.join(', ')} мм, высота 2000 мм. Нестандартные высоты под заказ — от 2050 до 2700 мм, надбавка к цене полотна от +20% до +50%. Срок изготовления: ${CUSTOM_LEAD_TIME}.` },
+    a: `Стандарт в наличии: ширины ${SECRET_SIZES.join(', ')} мм, высота 2000 мм. Нестандартные высоты под заказ — от 2050 до 2700 мм, надбавка к цене полотна от +20% до +50%. ${CUSTOM_DOOR_ORDER_TERMS}` },
   { q: 'Сколько стоит установка скрытой двери?',
     a: `Монтаж скрытой двери нашей бригадой — от ${fmt(INSTALL_FROM_PRICE)} за дверь, обычно 1–2 дня, на работы гарантия 12 месяцев. Точную стоимость для вашего проёма назовёт менеджер.` },
   { q: 'Чем «Рефлекс» отличается от «Секрета»?',
@@ -611,8 +611,7 @@ const structuredData = canonicalUrl ? [
       <div class="sd-custom-section">
         <h3 class="sd-h3">Нестандартные высоты — под заказ</h3>
         <p class="sd-p" style="margin-bottom: 1rem">
-          Надбавка применяется к полотну и коробу. Максимальная высота — 2500 мм.
-          Срок изготовления: {CUSTOM_LEAD_TIME}.
+          {`Надбавка применяется к полотну и коробу. Максимальная высота — 2500 мм. ${CUSTOM_DOOR_ORDER_TERMS}`}
         </p>
         <div class="sd-table-wrap sd-stack-table-wrap">
           <table class="sd-compare sd-stack-table">
@@ -727,8 +726,7 @@ const structuredData = canonicalUrl ? [
       <div class="sd-custom-section">
         <h3 class="sd-h3">Нестандартные высоты — под заказ</h3>
         <p class="sd-p" style="margin-bottom: 1rem">
-          Надбавка применяется к полотну и коробу. Максимальная высота — 2700 мм.
-          Срок изготовления: {CUSTOM_LEAD_TIME}.
+          {`Надбавка применяется к полотну и коробу. Максимальная высота — 2700 мм. ${CUSTOM_DOOR_ORDER_TERMS}`}
         </p>
         <div class="sd-table-wrap sd-stack-table-wrap">
           <table class="sd-compare sd-stack-table">

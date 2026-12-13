@@ -22,7 +22,7 @@ import { inStockCards } from '../../lib/in-stock'
 import { companyLegalInfo } from '../../lib/contacts-data'
 import { ENTRANCE_DOOR_MODELS, minPriceOf } from '../../data/entrance-doors'
 import { SECRET_MIN_BLADE_PRICE } from '../../data/skrytye-dveri-products'
-import { rub } from '../../data/services'
+import { MADE_TO_ORDER_DELIVERY_TERMS, rub } from '../../data/services'
 import { pluralRu } from '../../lib/plural'
 
 const { cards: allCards, error } = await getCatalogCards()
@@ -55,7 +55,7 @@ const description = `Межкомнатные двери в наличии на 
 const faq = [
   {
     q: 'Сколько ждать дверь из наличия?',
-    a: 'Модели со склада в Челябинске доставляем за 3–5 рабочих дней. Модели под заказ — 6–8 недель: это срок изготовления и доставки с фабрики.',
+    a: 'Модели со склада в Челябинске доставляем за 3–5 рабочих дней.',
   },
   {
     q: 'Наличие на сайте точное?',
@@ -67,7 +67,7 @@ const faq = [
   },
   {
     q: 'Нужной модели нет в наличии — что делать?',
-    a: 'Любую модель каталога можно заказать: изготовление и доставка с фабрики — 6–8 недель. Замер межкомнатных дверей по Челябинску при заказе бесплатный.',
+    a: `Любую модель каталога можно заказать. ${MADE_TO_ORDER_DELIVERY_TERMS} Замер межкомнатных дверей по Челябинску при заказе бесплатный.`,
   },
   {
     q: 'Где посмотреть двери вживую?',
