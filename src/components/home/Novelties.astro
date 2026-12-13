@@ -23,7 +23,6 @@ const money = (price: PromoPrice) => `${price.from ? 'от\u00a0' : ''}${rub(pri
 const IMAGE_META: Record<string, { width: number; height: number }> = {
   '/renders/home/tehno-1.webp': { width: 1254, height: 1254 },
   '/renders/home/shtrih-2a-1.webp': { width: 1145, height: 1374 },
-  '/renders/home/reflex-1.webp': { width: 1300, height: 732 },
 }
 
 const imageMeta = (src: string) => IMAGE_META[src] ?? { width: 1300, height: 1300 }

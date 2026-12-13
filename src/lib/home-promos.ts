@@ -1,5 +1,5 @@
 /**
- * Товары на главной: «Новинки» (Техно, Штрих 2А, «Рефлекс») — открытая витрина
+ * Товары на главной: «Новинки» (Техно, Штрих 2А) — открытая витрина
  * components/home/Novelties.astro, и отдельный блок «Скрытые двери»
  * («Секрет» — не новинка), который рисует HiddenDoorsFeature.astro.
  *
@@ -15,7 +15,6 @@ import { rub } from '../data/services'
 import { calcKitPrice } from '../data/accessories'
 import { formatDate } from './promo-dates'
 import {
-  REFLEX_MIN_BLADE_PRICE, REFLEX_MIN_KIT_PRICE,
   SECRET_MIN_BLADE_PRICE, SECRET_MIN_KIT_PRICE,
   SECRET_MIN_BLADE_PRICE_ORIGINAL, SECRET_MIN_KIT_PRICE_ORIGINAL,
   SECRET_PROMO_ACTIVE, SECRET_PROMO_DISCOUNT, SECRET_PROMO_VALID_UNTIL,
@@ -140,17 +139,6 @@ export async function getHomePromos(): Promise<{
     alt:    'Скрытая дверь серии «Секрет» — полотно заподлицо со стеной',
   }
 
-  const reflex: HomePromo = {
-    id:      'reflex',
-    title:   'Скрытая дверь с зеркалом «Рефлекс»',
-    text:    'Зеркало во всю высоту полотна, дверь вровень со стеной. Размеры под проём, высота до 2,5 м.',
-    price:   { value: REFLEX_MIN_BLADE_PRICE, from: true },
-    kit:     { value: REFLEX_MIN_KIT_PRICE,   from: true, includes: KIT_HIDDEN },
-    cta:     { label: 'Смотреть «Рефлекс»', href: '/catalog/skrytye-dveri/#reflex' },
-    image:   '/renders/home/reflex-1.webp',
-    alt:     'Скрытая дверь с зеркалом «Рефлекс» — полотно заподлицо со стеной',
-  }
-
   const hero: HeroData = {
     models:   cards.length,
     inStock:  inStockCards(cards).length,
@@ -161,7 +149,7 @@ export async function getHomePromos(): Promise<{
   return {
     hero,
     /* Порядок в витрине; Штрих — только если модель нашлась в каталоге */
-    novelties: [tehno, shtrih, reflex].filter((p): p is HomePromo => p !== null),
+    novelties: [tehno, shtrih].filter((p): p is HomePromo => p !== null),
     inStock:   secret,
     interiorMinPrice,
   }
