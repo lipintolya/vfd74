@@ -7,14 +7,14 @@
 const NBSP = '\u00a0'
 
 /** Дата, на которую цены актуальны (ГГГГ-ММ-ДД) */
-export const PRICES_DATE = '2026-10-22'
+export const PRICES_DATE = '2026-12-13'
 
 export const SERVICES = {
   /** Замер межкомнатных дверей по Челябинску — бесплатно при оформлении
       заказа (та же формулировка, что в FAQ и на /contacts/) */
   measure: { free: true },
   /** Монтаж: за дверь — от priceFrom, если дверь одна — от singleFrom */
-  install: { priceFrom: 5600, singleFrom: 7500 },
+  install: { priceFrom: 5800, singleFrom: 7500 },
 } as const
 
 export const MADE_TO_ORDER_DELIVERY_TERMS =
