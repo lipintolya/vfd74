@@ -16,6 +16,9 @@ const FILTERS: { key: FilterKey; label: string }[] = [
 ]
 
 const active = ref<FilterKey>('all')
+const availableFilters = computed(() =>
+  FILTERS.filter(({ key }) => key === 'all' || props.works.some(work => work.category === key))
+)
 
 const filtered = computed(() =>
   active.value === 'all'
@@ -52,7 +55,7 @@ const CATEGORY_HREF: Partial<Record<WorkCategory, string>> = {
          состояние читается подчёркиванием, а не блоком чёрного цвета. -->
     <div class="pf-tabs" role="tablist">
       <button
-        v-for="f in FILTERS"
+        v-for="f in availableFilters"
         :key="f.key"
         role="tab"
         :aria-selected="active === f.key"
@@ -236,7 +239,6 @@ const CATEGORY_HREF: Partial<Record<WorkCategory, string>> = {
   position: relative;
   aspect-ratio: 3 / 4;
   overflow: hidden;
-  border-radius: 0.5rem;
   background: #f1f0ec;
 }
 .pf-card__img {

@@ -1,6 +1,7 @@
 ---
 import Action from '../ui/Action.astro'
-import { PORTFOLIO_WORKS, OBJECT_TYPE_LABELS } from '../../data/portfolio-works'
+import { PORTFOLIO_WORKS } from '../../data/portfolio-works'
+import { formatDate } from '../../lib/promo-dates'
 import { typograph } from '../../lib/typograph'
 
 const latest = [...PORTFOLIO_WORKS].sort((a, b) => b.date.localeCompare(a.date)).slice(0, 4)
@@ -8,75 +9,74 @@ const latest = [...PORTFOLIO_WORKS].sort((a, b) => b.date.localeCompare(a.date))
 
 {latest.length > 0 && (
   <section class="section pt-[clamp(2.5rem,4vw,3.5rem)]!" aria-labelledby="portfolio-preview-heading">
-    <div class="container">
-      <h2 id="portfolio-preview-heading" class="t-h2">Готовые объекты</h2>
+    <div class="container gallery">
+      <h2 id="portfolio-preview-heading" class="t-h2">Наши работы</h2>
       <ul class="projects" role="list">
-        {latest.map((work, index) => (
-          <li class:list={{ featured: index === 0 }}>
+        {latest.map(work => (
+          <li>
             <a class="project" href={`/portfolio/${work.id}/`}>
               <div class="frame">
                 <img
                   src={`/renders/portfolio/${work.id}-640.webp`}
                   srcset={`/renders/portfolio/${work.id}-640.webp 640w, /renders/portfolio/${work.id}.webp 1080w`}
-                  sizes={index === 0 ? '(min-width: 64rem) 44vw, 100vw' : '(min-width: 40rem) 10rem, 26vw'}
-                  alt="" width="640" height="800" loading="lazy" decoding="async"
+                  sizes="(min-width: 120rem) 22rem, (min-width: 80rem) 18rem, (min-width: 48rem) 23vw, 45vw"
+                  alt="" width="640" height="960" loading="lazy" decoding="async"
                 />
               </div>
-              <div class="caption">
-                <p class="context">
-                  {OBJECT_TYPE_LABELS[work.objectType]}
-                  {work.location !== 'Частный объект' && ` · ${typograph(work.location)}`}
-                </p>
-                <h3 class="t-h3">{typograph(work.previewTitle ?? work.title)}</h3>
-                <p class="detail">{typograph(index === 0 ? work.description : work.previewDetail ?? work.description)}</p>
-                {index === 0 && <span class="project-link">Смотреть монтаж <span aria-hidden="true">↗</span></span>}
-              </div>
+              <h3 class="t-h3">{typograph(work.previewTitle ?? work.model ?? work.title)}</h3>
+              <time datetime={work.date}>{formatDate(work.date)}</time>
             </a>
           </li>
         ))}
       </ul>
-      <Action href="/portfolio/" variant="outline">Все работы ({PORTFOLIO_WORKS.length})</Action>
+      <Action href="/portfolio/" class="max-sm:w-full" variant="outline">Все работы ({PORTFOLIO_WORKS.length})</Action>
     </div>
   </section>
 )}
 
 <style>
-  .projects {
+  .gallery {
     display: grid;
-    gap: 1rem;
-    margin-block: clamp(1.25rem, 3vw, 2rem);
+    gap: clamp(1.25rem, 3vw, 2rem);
+    align-items: center;
+    justify-items: start;
+  }
+  .projects {
+    width: 100%;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.5rem clamp(.75rem, 1.6vw, 1.5rem);
     list-style: none;
+    margin: 0;
     padding: 0;
   }
   .project {
-    display: grid;
-    grid-template-columns: clamp(5rem, 26vw, 10rem) minmax(0, 1fr);
-    align-items: center;
-    gap: clamp(1rem, 2vw, 1.5rem);
+    display: block;
     color: var(--color-ink);
     text-decoration: none;
+    overflow-wrap: anywhere;
   }
-  .frame { overflow: hidden; border-radius: .75rem; aspect-ratio: 1; }
-  .frame img { width: 100%; height: 100%; object-fit: cover; }
-  .featured .project {
-    grid-template-columns: 1fr;
-    gap: 0;
-    background: var(--color-surface-warm);
-    border-radius: 1rem;
+  .frame {
     overflow: hidden;
+    aspect-ratio: 2 / 3;
+    background: var(--color-surface-warm);
   }
-  .featured .frame { aspect-ratio: auto; height: clamp(13rem, 32vw, 22rem); border-radius: 0; }
-  .featured .caption { padding: clamp(1.25rem, 2vw, 2rem); }
-  .caption { display: grid; gap: .375rem; }
-  .caption h3, .caption p { margin: 0; }
-  .context { font-size: var(--text-step-0); color: var(--color-body); }
-  .detail { font-size: var(--text-step-1); line-height: 1.5; color: var(--color-body); }
-  .project-link { margin-top: .5rem; font-weight: 600; }
-  .project:focus-visible { outline: 2px solid var(--color-ink); outline-offset: 3px; }
-  @media (width >= 64rem) {
-    .projects { grid-template-columns: 1.15fr 1fr; column-gap: clamp(1.5rem, 3vw, 3rem); }
-    .featured { grid-row: span 3; }
-    .projects li:not(.featured) { align-self: center; }
+  .frame img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 30%; }
+  .project h3 {
+    margin: clamp(.625rem, 1vw, 1rem) 0 0;
+    font-size: clamp(var(--text-step-2), 1.8vw, var(--text-step-4));
+  }
+  .project time {
+    display: block;
+    margin: .25rem 0 0;
+    color: var(--color-body);
+    font-size: var(--text-step-1);
+    line-height: 1.4;
+  }
+  .project:focus-visible { outline: 2px solid var(--color-ink); outline-offset: 4px; }
+  @media (width >= 48rem) {
+    .gallery { grid-template-columns: minmax(0, 1fr) auto; }
+    .projects { grid-area: 2 / 1 / 3 / -1; grid-template-columns: repeat(4, minmax(0, 1fr)); }
   }
   @media (hover: hover) and (prefers-reduced-motion: no-preference) {
     .frame img { transition: transform 300ms ease; }

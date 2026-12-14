@@ -4,6 +4,8 @@
    не требует правки разметки.
    ============================================================ */
 
+import renderIds from './partition-render-ids.json' with { type: 'json' }
+
 const STORAGE = '/media'
 const BASE    = `${STORAGE}/alum`
 const INFO    = `${STORAGE}/alum_info`
@@ -433,8 +435,7 @@ export const aspenCase: ProjectCase = {
    Astro в dev-режиме оптимизирует remote-картинки на каждый запрос без
    кеша на диск (десятки секунд на полный листинг). Уже оптимизированные
    копии — мгновенно и в dev, и в проде. См. README в той же папке. */
-export const renderGallery: SlideImage[] = range(
-  '/renders/alum-covers/',
-  38,
-  i => `Рендер алюминиевых перегородок и дверей ВФД — дизайн-визуализация интерьера, вариант ${i}`,
-)
+export const renderGallery: SlideImage[] = renderIds.map((id, index) => ({
+  src: `/renders/alum-covers/${id}.webp`,
+  alt: `Рендер алюминиевых перегородок и дверей ВФД — дизайн-визуализация интерьера, вариант ${index + 1}`,
+}))

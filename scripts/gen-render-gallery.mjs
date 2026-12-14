@@ -11,16 +11,16 @@
  * сами через sharp (он сохраняет пропорции корректно) и кладём в public/.
  *
  * Запуск:  node scripts/gen-render-gallery.mjs
- * Когда запускать снова: если в src/data/partitions.ts изменилось число
+ * Когда запускать снова: если в src/data/partition-render-ids.json изменилось число
  * рендеров (renderGallery) или сами оригиналы в public/media заменили.
  */
 import sharp from 'sharp'
 import { writeFile, mkdir } from 'node:fs/promises'
 import { readMedia } from './lib/media.mjs'
+import indices from '../src/data/partition-render-ids.json' with { type: 'json' }
 
 const BASE = '/media/covers/alum_covers'
 const OUT = new URL('../public/renders/alum-covers/', import.meta.url)
-const N = 38
 const CONCURRENCY = 6
 
 await mkdir(OUT, { recursive: true })
@@ -38,7 +38,6 @@ async function processOne(i) {
   console.log(`${i}: ${meta.width}x${meta.height}  lb=${(lightbox.length / 1024).toFixed(0)}KB prev=${(preview.length / 1024).toFixed(0)}KB`)
 }
 
-const indices = Array.from({ length: N }, (_, i) => i + 1)
 for (let i = 0; i < indices.length; i += CONCURRENCY) {
   await Promise.all(indices.slice(i, i + CONCURRENCY).map(processOne))
 }
