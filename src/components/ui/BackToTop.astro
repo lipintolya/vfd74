@@ -225,21 +225,18 @@ const max = companyLegalInfo.socialMedia.find((s) => s.name === 'MAX')!
       window.scrollTo({ top: 0, behavior: reduce.matches ? 'auto' : 'smooth' })
     })
 
-    /* Баннер согласия с cookie (BaseLayout) стоит внизу по центру и на узком
-       экране накрывает кнопку: пока он виден и пересекается с ней по ширине,
-       поднимаем кнопку над ним */
+    // Keep the floating actions clear when the banner opens, wraps or closes.
     const banner = document.getElementById('cookie-banner')
     if (banner) {
       const avoid = () => {
-        const shown = getComputedStyle(banner).display !== 'none'
         const b = banner.getBoundingClientRect()
         const r = btn.getBoundingClientRect()
-        const overlapsX = shown && b.right > r.left - 8
+        const overlapsX = b.width > 0 && b.right > r.left - 8
         const lift = overlapsX ? `${Math.ceil(b.height + 12)}px` : '0px'
         btn.style.setProperty('--btt-lift', lift)
-        document.getElementById('max-fab')?.style.setProperty('--btt-lift', lift)
+        fab?.style.setProperty('--btt-lift', lift)
       }
-      new MutationObserver(avoid).observe(banner, { attributes: true, attributeFilter: ['style'] })
+      new ResizeObserver(avoid).observe(banner)
       window.addEventListener('resize', avoid, { passive: true })
       avoid()
     }

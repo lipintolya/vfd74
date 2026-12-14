@@ -1,21 +1,22 @@
 ---
 import { companyLegalInfo } from '../../lib/contacts-data'
+import Action from '../ui/Action.astro'
 ---
 
-<aside id="cookie-banner" hidden aria-labelledby="cookie-title"
-  class="fixed z-[9999] inset-x-3 mx-auto max-w-lg rounded-2xl bg-white text-ink shadow-xl border border-ink/15 p-5 overflow-auto">
-  <h2 id="cookie-title" class="t-h3">Аналитика сайта</h2>
-  <p class="mt-2 text-sm leading-relaxed">
-    С вашего согласия {companyLegalInfo.fullName} использует Яндекс Метрику для анализа посещаемости.
-    Яндекс получит IP-адрес, данные браузера, идентификаторы cookie, сведения о страницах и кликах.
-    Отказ не влияет на работу каталога. Изменить выбор можно внизу страницы.
-  </p>
-  <a class="inline-flex min-h-11 items-center text-sm font-medium" href="/privacy/#analytics" target="_blank" rel="noopener">
-    Подробнее об обработке данных ↗
-  </a>
-  <div class="grid gap-2 sm:grid-cols-2">
-    <button id="cookie-accept" type="button" class="btn btn-primary">Разрешить аналитику</button>
-    <button id="cookie-decline" type="button" class="btn btn-outline">Отказаться</button>
+<aside id="cookie-banner" hidden aria-label="Аналитика сайта"
+  class="fixed z-49 mx-auto max-w-sm rounded-2xl border border-ink/10 bg-white p-3 text-body shadow-lg overflow-auto md:max-w-2xl md:pl-5">
+  <div class="flex flex-col gap-3 md:flex-row md:items-center md:gap-5">
+    <p class="text-sm leading-5">
+      С вашего согласия Яндекс Метрика считает посещения с помощью cookie.{' '}
+      <a class="text-link relative whitespace-nowrap text-ink" href="/privacy/#analytics" target="_blank" rel="noopener noreferrer"
+        aria-label="Подробнее об обработке данных (откроется в новой вкладке)">Подробнее ↗</a>
+    </p>
+    <div class="grid grid-cols-[1.25fr_1fr] gap-2 max-[350px]:grid-cols-[1.5fr_1fr] md:w-78 md:shrink-0">
+      <Action id="cookie-accept" compact arrow={false} class="px-2">Разрешить аналитику</Action>
+      <Action id="cookie-decline" compact arrow={false} variant="outline" class="px-2">
+        <span id="cookie-decline-label">Отказаться</span>
+      </Action>
+    </div>
   </div>
   <p id="cookie-error" hidden role="status" class="mt-2 text-sm">
     Браузер не сохранил выбор. Аналитика отключена на этой странице.
@@ -25,8 +26,20 @@ import { companyLegalInfo } from '../../lib/contacts-data'
 
 <style>
   #cookie-banner {
-    bottom: calc(0.75rem + env(safe-area-inset-bottom));
-    max-height: 85dvh;
+    --inset: clamp(0.75rem, 2vw, 1.5rem);
+    left: calc(var(--inset) + env(safe-area-inset-left, 0px));
+    right: calc(var(--inset) + env(safe-area-inset-right, 0px));
+    bottom: calc(var(--inset) + env(safe-area-inset-bottom, 0px));
+    max-height: 60dvh;
+    overscroll-behavior: contain;
+  }
+  .text-link::after {
+    content: '';
+    position: absolute;
+    inset-inline: 0;
+    top: 50%;
+    height: 2.75rem;
+    transform: translateY(-50%);
   }
 </style>
 
@@ -36,6 +49,7 @@ import { companyLegalInfo } from '../../lib/contacts-data'
     const key = 'vfd-analytics-v2';
     const banner = document.getElementById('cookie-banner');
     const decline = document.getElementById('cookie-decline');
+    const declineLabel = document.getElementById('cookie-decline-label');
     const error = document.getElementById('cookie-error');
     let opener;
     let updateConsent = () => {};
@@ -47,7 +61,7 @@ import { companyLegalInfo } from '../../lib/contacts-data'
     function sync() {
       const choice = readChoice();
       banner.hidden = choice === 'allow' || choice === 'deny' || location.pathname === '/privacy/';
-      decline.textContent = choice === 'allow' ? 'Отозвать согласие' : 'Отказаться';
+      declineLabel.textContent = choice === 'allow' ? 'Отозвать согласие' : 'Отказаться';
       updateConsent(choice === 'allow');
     }
 
