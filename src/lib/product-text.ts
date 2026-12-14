@@ -13,7 +13,7 @@
 import type { ModelEntry } from './model-entries'
 import { describeTrim, lowerFirst } from './trim-labels'
 import { getSeriesSpec } from '../data/series-descriptions'
-import { REFLEX_SERIES_DESCRIPTION } from '../data/skrytye-dveri-products'
+import { REFLEX_FINISH, REFLEX_SERIES_DESCRIPTION } from '../data/skrytye-dveri-products'
 import { hiddenOpening, isReflexModel } from './hidden-doors-catalog'
 import { pluralRu } from './plural'
 /** Склонение по числу — в lib/plural.ts (без зависимостей, его берут и клиентские острова) */
@@ -158,8 +158,7 @@ const stripDot = (s: string) => s.trim().replace(/\.+$/, '')
 export function productDescription(m: ModelEntry): string {
   const trim = describeTrim(m.model.trim)
   if (isReflexModel(m.model.id)) {
-    const finish = [coatingInline(m), trim?.phrase].filter(Boolean).join(', ')
-    return `${REFLEX_SERIES_DESCRIPTION} Скрытый монтаж. ${hiddenOpening(m.model.id)} открывание. Покрытие — ${finish}.`
+    return `${REFLEX_SERIES_DESCRIPTION} ${REFLEX_FINISH}${trim ? ', ' + trim.phrase : ''}. ${hiddenOpening(m.model.id)} открывание.`
   }
   const spec  = getSeriesSpec(m.seriesSlug, m.coatingSlug)
   const parts: string[] = []

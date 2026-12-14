@@ -69,7 +69,7 @@ const tiles: Tile[] = [
     id: 'in-stock',
     href: '/catalog/v-nalichii/',
     title: 'Модели в наличии',
-    fact: 'Со склада в Челябинске — без ожидания изготовления',
+    fact: 'Остаток по размеру и цвету уточните в салоне',
     cta: 'Смотреть',
     img: {
       src: '/renders/hero/instock-kitchen-960.webp',

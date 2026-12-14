@@ -15,8 +15,8 @@ export const MADE_TO_ORDER_SERIES: ReadonlySet<string> = new Set([
   'tehno',
 ])
 
-/** Склад в Челябинске: модель+цвет, которые реально лежат на складе. Отсюда
-    плашка «В наличии» в каталоге, цвет-обложка карточки, пикер цвета на
+/** Склад в Челябинске: модель+цвет из складского прайса. Отсюда
+    плашка «Со склада» в каталоге, цвет-обложка карточки, пикер цвета на
     странице модели и страница /catalog/v-nalichii/. Ключ —
     `${models.id}:${colors.name}` (id — из Supabase, подпись — как в прайсе).
 
@@ -95,7 +95,7 @@ export const IN_STOCK_OVERRIDE: ReadonlySet<string> = new Set([
 ])
 
 /** Конкретная модель+цвет из IN_STOCK_OVERRIDE — есть на складе: плашка
-    «В наличии» на карточке каталога и в пикере цвета на странице модели. */
+    «Со склада» на карточке каталога и в пикере цвета на странице модели. */
 export const isInStock = (modelId: string, colorName: string): boolean =>
   IN_STOCK_OVERRIDE.has(`${modelId}:${colorName}`)
 
@@ -118,7 +118,7 @@ export function withInStockFirst<T extends { name: string }>(modelId: string, co
 export type ModelStatus = 'stock' | 'new' | 'order'
 
 export const MODEL_STATUS_LABEL: Record<ModelStatus, string> = {
-  stock: 'В наличии',
+  stock: 'Со склада',
   new:   'Новинка',
   order: 'Под заказ',
 }

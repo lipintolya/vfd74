@@ -21,7 +21,8 @@ import type { APIRoute } from 'astro'
 import { getModelEntries } from '../../lib/model-entries'
 import type { ModelEntry } from '../../lib/model-entries'
 import { isInStock, isMadeToOrder } from '../../lib/made-to-order'
-import { isReflexModel } from '../../lib/hidden-doors-catalog'
+import { REFLEX_FINISH } from '../../data/skrytye-dveri-products'
+import { isHiddenSeries, isReflexModel } from '../../lib/hidden-doors-catalog'
 import { describeTrim } from '../../lib/trim-labels'
 import { companyLegalInfo } from '../../lib/contacts-data'
 import { getSeriesSpec } from '../../data/series-descriptions'
@@ -61,9 +62,9 @@ function feedDate(): string {
   return `${local.toISOString().slice(0, 19)}+05:00`
 }
 
-// Reflex has no stock badge. Only report availability for confirmed stock.
+// Only report hidden doors with confirmed stock as available.
 const isAvailable = (e: ModelEntry) =>
-  e.colors.some(c => isReflexModel(e.model.id)
+  e.colors.some(c => isHiddenSeries(e.seriesSlug)
     ? isInStock(e.model.id, c.name)
     : !isMadeToOrder(e.seriesSlug, e.model.id, c.name))
 
@@ -74,7 +75,7 @@ function offerXml(e: ModelEntry, site: URL): string {
   const pictures = [...new Set(e.colors.map(c => new URL(c.photo, site).href))].slice(0, MAX_PICTURES)
   const params: [string, string, string?][] = [
     ['Серия', e.seriesName],
-    ['Покрытие', e.coatingName],
+    ['Покрытие', isReflexModel(e.model.id) ? REFLEX_FINISH : e.coatingName],
     ...(trim ? [[trim.kind === 'glass' ? 'Остекление' : 'Кромка', trim.label] as [string, string]] : []),
     ...(spec.thickness ? [['Толщина полотна', spec.thickness, 'мм'] as [string, string, string]] : []),
   ]

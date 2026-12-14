@@ -1,4 +1,6 @@
 import type { Step } from './partitions'
+import { companyLegalInfo } from '../lib/contacts-data'
+import { INSTALL_FROM_PRICE } from './skrytye-dveri-products'
 import { SERVICES, rubFrom } from './services'
 
 const { install } = SERVICES
@@ -17,12 +19,12 @@ export const howItWorksSteps: Step[] = [
     num:   '02',
     title: 'Замер',
     text:  'Замерщик снимет размеры проёма и учтёт особенности стен — от этого зависят смета и точность монтажа.',
-    price: { value: 'Бесплатно', note: 'По Челябинску при оформлении заказа' },
+    price: { value: 'Бесплатно', note: 'Межкомнатные двери и перегородки в Челябинске при заказе. Для входных дверей — 500 ₽' },
   },
   {
     num:   '03',
-    title: 'Монтаж под ключ',
-    text:  'Устанавливаем собственной бригадой, без субподряда. Соблюдаем сроки и убираем за собой мусор.',
+    title: 'Монтаж дверей',
+    text:  `Тариф ниже — за обычную межкомнатную дверь. Для скрытых дверей монтаж ${rubFrom(INSTALL_FROM_PRICE)} за дверь. Состав работ согласуем до заказа.`,
     price: {
       value: rubFrom(install.priceFrom),
       note:  `За дверь, если дверь одна — ${rubFrom(install.singleFrom)}`,
@@ -32,7 +34,7 @@ export const howItWorksSteps: Step[] = [
   {
     num:   '04',
     title: 'Гарантия',
-    text:  'На монтаж — 1 год, на двери и перегородки — гарантия производителя. С любым вопросом — напрямую в салон.',
+    text:  companyLegalInfo.additional.warranty,
   },
 ]
 

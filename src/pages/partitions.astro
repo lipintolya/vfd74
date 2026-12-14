@@ -20,14 +20,14 @@ import IconTelegram from '../components/ui/icons/IconTelegram.astro'
 import IconExpand from '../components/ui/icons/IconExpand.astro'
 
 import {
-  imgs, heroStats, tracks, mountings, colorSwatches, glassSwatches,
+  PARTITION_TIMING, PARTITION_QUOTE, imgs, heroStats, tracks, mountings, colorSwatches, glassSwatches,
   partitionBenefits, steps, sectionalModels, sectionalDecor, overlayModels, overlayDecor, cases,
   renderGallery, aspenCase,
 } from '../data/partitions'
 import '../styles/partitions.css'
 
 const title       = 'Межкомнатные алюминиевые перегородки в Челябинске — цены | ВФД'
-const description = 'Раздвижные и распашные алюминиевые перегородки из профилей GRAFIA. Бесплатный замер при заказе, монтаж по Челябинску. Срок изготовления 45 рабочих дней.'
+const description = 'Алюминиевые перегородки GRAFIA. Изготовление до 45 рабочих дней после оформления заказа и утверждения чертежей. Замер по Челябинску бесплатно при заказе.'
 const canonicalUrl = Astro.site ? new URL('/partitions/', Astro.site).href : undefined
 
 const breadcrumbItems = [
@@ -38,27 +38,27 @@ const breadcrumbItems = [
 const partitionsFaq = [
   {
     q: 'Сколько времени изготавливается перегородка?',
-    a: 'Срок изготовления — 45 рабочих дней после оформления заказа и утверждения чертежей. Расчёт стоимости по вашим размерам делаем оперативно, обычно в течение дня.',
+    a: PARTITION_TIMING,
   },
   {
     q: 'Какое стекло используется в перегородках?',
-    a: 'Закалённые стёкла толщиной 4, 6 или 8 мм повышенной прочности — прозрачные, тонированные или сатин. Возможна установка зеркала.',
+    a: 'Возможны закалённое стекло толщиной 4, 6 или 8 мм, триплекс или зеркало. Тип, толщину и совместимость с профилем проверяют по проекту. Степень прозрачности оцените по образцу при разном освещении.',
   },
   {
     q: 'Можно ли покрасить профиль в свой цвет?',
-    a: 'Да. Профили окрашиваются порошковой полимерной краской, доступна индивидуальная покраска по каталогам RAL/NCS под ваш интерьер.',
+    a: 'Для ряда профилей возможна порошковая окраска по RAL/NCS. Доступность оттенка, образец и стоимость согласуйте до заказа.',
   },
   {
     q: 'Сколько стоит алюминиевая перегородка?',
-    a: 'Цена зависит от размеров проёма, типа профиля, стекла и системы открывания, поэтому считается индивидуально по вашим размерам. Пришлите размеры проёма — сделаем расчёт в течение дня, бесплатно.',
+    a: `Цена зависит от размеров, профиля, заполнения и системы открывания. Предварительный расчёт бесплатный. ${PARTITION_QUOTE}`,
   },
   {
     q: 'Вы делаете перегородки по индивидуальным чертежам?',
-    a: 'Да, изготавливаем перегородки по индивидуальным размерам и чертежам: от простых экранов до комбинаций «дверь + гардеробная» в едином стиле.',
+    a: 'Да, салон принимает индивидуальные чертежи. До заказа согласуйте с изготовителем размеры, заполнение, крепления и направление движения створок.',
   },
   {
     q: 'Кто устанавливает перегородку?',
-    a: 'Монтаж по Челябинску выполняет наша бригада — те же специалисты ведут заказ от замера до установки, с гарантией на работы.',
+    a: 'В Челябинске монтаж выполняет бригада салона. Состав работ, стоимость подготовки проёма и сроки уточните до оформления заказа.',
   },
 ]
 
@@ -146,7 +146,7 @@ const renderLightbox = renderGallery
             <h1 class="t-h1 text-step-7 m-0 text-white leading-none tracking-[-0.04em]">Алюминиевые <br />перегородки <span class="block mt-3 text-step-2 font-medium tracking-normal leading-tight text-white/80">в Челябинске</span></h1>
             <p class="mt-3 mb-0 text-step-1 leading-relaxed max-w-125 text-white/78">
               Раздвижные и распашные системы из профилей&nbsp;<strong class="text-white font-semibold">GRAFIA</strong>&nbsp;—
-              отечественное производство, минималистичный дизайн, сборно-разборная конструкция.
+              по размерам вашего проёма. Замер в Челябинске бесплатный при оформлении заказа. В остальных случаях стоимость согласуем до выезда.
             </p>
             <div class="flex gap-2.5 flex-wrap mt-5">
               <a href="https://t.me/vfddoors74" target="_blank" rel="noopener" class="btn btn-ghost">Получить расчёт</a>
@@ -186,15 +186,15 @@ const renderLightbox = renderGallery
         <div class="rounded-3xl border border-slate-200 bg-white shadow-sm p-[clamp(1.5rem,3vw,2.25rem)] flex flex-col justify-center">
           <h2 class="t-h2 text-step-6 mb-4">Современный подход к зонированию</h2>
           <p class="mb-5 t-lead text-slate-600">
-            Алюминиевые перегородки с остеклением — без капитального ремонта и без сноса стен.
-            Профили GRAFIA производятся в России, прошли сертификацию и отличаются
-            повышенной прочностью при минимальной ширине рамы.
+            Салон ВФД в Челябинске подбирает систему под ваш проём. Перед заказом
+            проверьте размеры, тип стекла, крепление и требования к основанию.
+            Изготовителя и комплектацию уточните в спецификации.
           </p>
           <ul class="pt-list">
-            <li>Раздвижные и распашные системы под любой проём</li>
+            <li>Раздвижные и распашные системы по размерам проёма</li>
             <li>Закалённое стекло 4, 6 и 8&nbsp;мм</li>
-            <li>Полотна высотой до 5&nbsp;м при секционном декоре</li>
-            <li>Демонтаж без следов при перепланировке</li>
+            <li>По памятке высота полотна 600–3000 мм, ширина подвижного 600–1300 мм, глухого 400–1300 мм</li>
+            <li>Для других размеров нужно письменное подтверждение изготовителя</li>
             <li>Окраска профиля по RAL/NCS</li>
           </ul>
           <a href="tel:+79000297888" class="btn btn-accent">
@@ -255,8 +255,8 @@ const renderLightbox = renderGallery
           <FeatureList
             class="mb-6"
             items={[
-              'Легко открывается, экономит место и обеспечивает плавное движение',
-              'Закалённое стекло повышает безопасность и сохраняет естественное освещение',
+              'При выборе проверьте свободное место для поворота полотна',
+              'Размеры и тип стекла согласуйте по чертежу',
             ]}
           />
           <a
@@ -267,7 +267,7 @@ const renderLightbox = renderGallery
               <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8l-6-6z" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
               <path d="M14 2v6h6M16 13H8M16 17H8M10 9H8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
             </svg>
-            Каталог решений — Скачать PDF
+            Каталог решений на сайте ВФД (PDF)
           </a>
         </div>
 
@@ -434,7 +434,7 @@ const renderLightbox = renderGallery
     <div class="container">
       <SectionHeading
         title="Цветовые решения профиля"
-        subtitle="Профили окрашены порошковой полимерной краской, что обеспечивает идеальный внешний вид и гарантирует стойкость покрытия. Можно выбрать индивидуальную покраску, подходящую под ваш интерьер, по&nbsp;RAL/NCS."
+        subtitle="Выберите цвет по образцу. Возможность покраски по RAL/NCS и её стоимость уточняйте для выбранного профиля."
       />
       <SwatchGrid items={colorSwatches} variant="square" />
     </div>
@@ -445,7 +445,7 @@ const renderLightbox = renderGallery
     <div class="container">
       <SectionHeading
         title="Заполнение перегородок"
-        subtitle="Закалённые стёкла 4, 6 и 8&nbsp;мм повышенной прочности. Возможна установка зеркала"
+        subtitle="Примеры заполнения. Доступные варианты зависят от профиля, размеров и назначения перегородки."
       />
       <SwatchGrid items={glassSwatches} variant="portrait" />
       <p class="pt-swatch-note">
@@ -464,7 +464,7 @@ const renderLightbox = renderGallery
     <div class="container">
       <SectionHeading
         title="Преимущества алюминиевых перегородок"
-        subtitle="Почему алюминий — оптимальный материал для современных перегородок: прочность, долговечность и эстетика без компромиссов."
+        subtitle="Что учесть при выборе профиля, крепления и заполнения."
       />
       <BenefitsShowcase items={partitionBenefits} />
     </div>
@@ -481,7 +481,7 @@ const renderLightbox = renderGallery
 
       <div class="pt-dl-head">
         <h3 class="pt-dl-head__title">Полезные материалы</h3>
-        <p class="pt-dl-head__sub">Подготовьтесь к замеру заранее — скачайте бланк и требования к проёму</p>
+        <p class="pt-dl-head__sub">Самостоятельный замер подходит для предварительного расчёта. Перед изготовлением согласуйте итоговые размеры и чертёж.</p>
       </div>
       <Downloads />
 
@@ -507,8 +507,9 @@ const renderLightbox = renderGallery
       <QuoteCta
         image="/media/alum/rener-2.webp"
         primaryHref="https://t.me/vfddoors74"
-        secondaryHref="/contacts/"
-        secondaryLabel="Написать нам"
+        description={PARTITION_QUOTE}
+        secondaryHref="/contacts/#purchase"
+        secondaryLabel="Условия заказа и возврата"
       />
     </div>
   </section>

@@ -9,8 +9,9 @@ import { accessoriesFor, CATEGORY_LABELS, CATEGORY_NOTES, PRICE_LIST_UPDATED } f
 import type { AccessoryCategory } from '../../data/accessories'
 import InfoImageViewer from '../../components/catalog/InfoImageViewer.vue'
 import InfoImageViewerIsland from '../../components/catalog/InfoImageViewerIsland.astro'
-import { hiddenBoxOf, HIDDEN_BOX_INFO, hiddenOpening, isHiddenSeries, isReflexModel } from '../../lib/hidden-doors-catalog'
-import { REFLEX_SERIES_DESCRIPTION } from '../../data/skrytye-dveri-products'
+import { HIDDEN_KIT_TERMS, REFLEX_FINISH, REFLEX_SERIES_DESCRIPTION } from '../../data/skrytye-dveri-products'
+import { formatDate } from '../../lib/promo-dates'
+import { hiddenPriceValidUntil, hiddenBoxOf, HIDDEN_BOX_INFO, hiddenOpening, isHiddenSeries, isReflexModel } from '../../lib/hidden-doors-catalog'
 import { articleImg } from '../../lib/article-images'
 import { describeTrim } from '../../lib/trim-labels'
 import { merchantPolicy } from '../../lib/contacts-data'
@@ -111,6 +112,7 @@ const coatingLanding = DOOR_CATEGORIES.find(c => c.coatingSlug === coatingSlug)
    карточки нет погонажа и калькулятора наличников. */
 const hidden    = isHiddenSeries(seriesSlug)
 const reflex    = isReflexModel(model.id)
+const promoUntil = hiddenPriceValidUntil(model.id)
 const pricesHref = reflex ? '/catalog/skrytye-dveri/#reflex' : '/catalog/skrytye-dveri/#secret-prices'
 const hiddenBox = hiddenBoxOf(model.id)
 const boxInfo   = hiddenBox ? HIDDEN_BOX_INFO[hiddenBox] : null
@@ -118,8 +120,8 @@ const boxImg    = boxInfo ? articleImg(boxInfo.image) : null
 
 const facts: { label: string; value: string; href?: string }[] = [
   ...(seriesName ? [{ label: 'Серия', value: seriesName, href: `/catalog/series/${seriesSlug}/` }] : []),
-  ...(coatingName ? [{ label: 'Покрытие', value: coatingName }] : []),
-  ...(reflex ? [{ label: 'Открывание', value: hiddenOpening(model.id) }] : []),
+  ...(coatingName ? [{ label: 'Покрытие', value: reflex ? REFLEX_FINISH : coatingName }] : []),
+  ...(hidden ? [{ label: 'Открывание', value: hiddenOpening(model.id) }] : []),
   ...(trim ? [{ label: trim.kind === 'glass' ? 'Остекление' : 'Кромка', value: trim.label }] : []),
   ...(boxInfo ? [{ label: 'Короб', value: boxInfo.name.replace(/^Короб /, '') }] : []),
   ...(spec.thickness ? [{ label: 'Толщина', value: `${spec.thickness} мм` }] : []),
@@ -160,11 +162,10 @@ const structuredData = [{
         offers: {
           '@type':                  'Offer',
           priceCurrency:            'RUB',
-          ...(!reflex && { availability: 'https://schema.org/InStoreOnly' }),
+          ...(!hidden && { availability: 'https://schema.org/InStoreOnly' }),
           seller:                   { '@type': 'Organization', name: 'Салон дверей ВФД' },
           price:                    minPrice,
-          priceValidUntil:          new Date(Date.now() + 90 * 24 * 60 * 60 * 1000).toISOString().split('T')[0],
-          hasMerchantReturnPolicy:  merchantPolicy.returnPolicy,
+          priceValidUntil:          promoUntil,
           shippingDetails:          merchantPolicy.shipping,
         },
       }
@@ -206,7 +207,10 @@ const structuredData = [{
         </h1>
 
         <div slot="details" class="product-details">
+          {promoUntil && <p class="mb-5">Акционные цены действуют до {formatDate(promoUntil)}</p>}
           {reflex && <p class="mb-5">{REFLEX_SERIES_DESCRIPTION}</p>}
+          {hidden && <p class="mb-5">{HIDDEN_KIT_TERMS}</p>}
+          <a href="/contacts/#purchase" class="product-coating-link">Условия покупки, обмен и возврат</a>
           {facts.length > 0 && (
             <dl class="product-facts">
               {facts.map(fact => (

@@ -24,7 +24,8 @@ export interface ColorVariant {
 }
 
 import { calcKitPrice } from '../../data/accessories'
-import { kitLabel, isScenePhoto } from '../../lib/hidden-doors-catalog'
+import { REFLEX_FINISH } from '../../data/skrytye-dveri-products'
+import { kitLabel, isReflexModel, isScenePhoto } from '../../lib/hidden-doors-catalog'
 import { companyLegalInfo } from '../../lib/contacts-data'
 import { modelStatus, MODEL_STATUS_LABEL } from '../../lib/made-to-order'
 import PriceCalculatorModal from './PriceCalculatorModal.vue'
@@ -49,7 +50,7 @@ const selectedIdx = ref(0)
 const selected = computed(() => props.colors[selectedIdx.value] ?? props.colors[0])
 
 /* Статус — та же функция и та же плашка, что у карточки в каталоге:
-   «В наличии» относится к конкретной модели+цвету (IN_STOCK_OVERRIDE),
+   «Со склада» относится к конкретной модели+цвету (IN_STOCK_OVERRIDE),
    поэтому пересчитывается при смене цвета. */
 const status = computed(() =>
   modelStatus({ id: props.modelId, seriesSlug: props.seriesSlug, isNew: !!props.isNew }, selected.value.name)
@@ -178,7 +179,10 @@ const shareModel = async () => {
       </div>
 
       <div class="pdp__colors">
-        <p class="pdp__color-name">
+        <p v-if="isReflexModel(modelId)" class="pdp__color-name">
+          В цене — <strong>{{ REFLEX_FINISH.toLowerCase() }}</strong>
+        </p>
+        <p v-else class="pdp__color-name">
           Цвет: <strong>{{ selected.name }}</strong><span v-if="selected.available === false">, фото уточняется</span>
         </p>
         <div
@@ -344,7 +348,7 @@ const shareModel = async () => {
 
 /* Плашка статуса — один в один .pc__status карточки каталога.
    Палитра (решение владельца, 05.11.2026): «Новинка» — красный,
-   «В наличии» — зелёный, «Под заказ» — графит. */
+   «Со склада» — зелёный, «Под заказ» — графит. */
 .pdp__status {
   position: absolute;
   top: 0;

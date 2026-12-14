@@ -84,6 +84,7 @@ export const SITE_LINK_GROUPS: SiteLinkGroup[] = [
       { href: '/about/',                      label: 'О салоне' },
       { href: '/o-fabrike/',                   label: 'О фабрике' },
       { href: '/contacts/',                    label: 'Контакты' },
+      { href: '/contacts/#purchase',           label: 'Покупка, обмен и возврат' },
     ],
   },
 ]

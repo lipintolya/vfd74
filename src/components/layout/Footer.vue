@@ -362,13 +362,11 @@ onUnmounted(() => {
           />
         </div>
 
-        <!-- Дисклеймер оферты — вынесен из-под клика по «Правовая информация»
-             в модалку: там тот же текст остаётся полностью, но для защиты
-             от претензий по ст. 437 ГК РФ дисклеймер должен быть явно виден
-             на странице, а не только доступен по дополнительному действию. -->
-        <p class="mt-8 pt-6 border-t border-white/10 text-xs leading-relaxed text-white/35">
-          Информация и цены на сайте носят справочный характер и не являются публичной офертой
-          (ст. 437 ГК РФ). Актуальную стоимость и наличие уточняйте в салоне или у менеджера.
+        <p class="mt-8 pt-6 border-t border-white/10 text-sm leading-relaxed text-white/75">
+          {{ companyLegalInfo.purchaseTerms }}
+          <a href="/contacts/#purchase" class="inline-flex min-h-11 items-center text-white font-medium">
+            Условия покупки, обмен и возврат →
+          </a>
         </p>
 
         <!-- ── Bottom bar ── -->
@@ -378,6 +376,10 @@ onUnmounted(() => {
                     text-xs text-white/40">
           <span>
             © {{ year }} VFD. Все права защищены.
+            <button type="button" data-analytics-settings aria-controls="cookie-banner"
+              class="inline-flex min-h-11 items-center ml-3 cursor-pointer text-white/80 hover:text-white">
+              Настройки аналитики
+            </button>
             <a href="/privacy/" class="text-white/60 hover:text-white transition-colors duration-200 ml-3">
               Политика конфиденциальности
             </a>
@@ -459,19 +461,15 @@ onUnmounted(() => {
             <div>
               <h4 class="text-sm font-medium text-gray-900 mb-2">Авторские права</h4>
               <p class="text-gray-600 leading-relaxed">
-                Все изображения, тексты и дизайн сайта являются объектами авторского права VFD Кашириных.
-                Любое использование материалов возможно только с письменного разрешения правообладателя
-                и обязательным указанием источника:
-                <a href="https://vfd74.ru" class="text-emerald-600 hover:opacity-80">vfd74.ru</a>
+                Права на фотографии, тексты и дизайн принадлежат их правообладателям.
+                Для использования материалов получите разрешение, если оно требуется законом.
               </p>
             </div>
 
             <div class="border-t border-gray-100 pt-5">
-              <h4 class="text-sm font-medium text-gray-900 mb-2">Публичная оферта</h4>
+              <h4 class="text-sm font-medium text-gray-900 mb-2">Оформление заказа</h4>
               <p class="text-gray-600 leading-relaxed">
-                Сайт не является публичной офертой в соответствии со ст. 437 ГК РФ.
-                Цены указаны для ознакомления. Актуальную стоимость уточняйте в салоне
-                или у менеджеров компании.
+                {{ companyLegalInfo.purchaseTerms }}
               </p>
             </div>
 

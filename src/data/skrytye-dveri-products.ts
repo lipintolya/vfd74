@@ -147,7 +147,7 @@ export const SECRET_PRICES_DISPLAY: SecretPriceRow[] = SECRET_PRICES.map(row => 
 // ── Комплект скрытого короба ─────────────────────────────────
 export const FRAME_KIT = {
   article:  'К-т скрытого короба 54×43×2200',
-  size:     '54×43 мм, длина 2200 мм (2,5 пог. м)',
+  size:     '54×43 мм, длина 2200 мм',
   priceRrp: FRAME_KIT_PRICE,
   includes: [
     'Алюминиевый профиль 54×43 мм',
@@ -163,7 +163,7 @@ export const FRAME_KIT = {
 } as const
 
 // ── Нестандартные высоты (изготовление под заказ) ────────────
-// Надбавка к цене полотна; короб и фурнитура — по стандартной цене
+// The height surcharge applies to the blade and frame, excluding optional hardware.
 export const CUSTOM_HEIGHT_TIERS = [
   { range: '2050–2250', from: 2050, to: 2250, surcharge: 0.20, pct: '+20%' },
   { range: '2300–2350', from: 2300, to: 2350, surcharge: 0.30, pct: '+30%' },
@@ -209,6 +209,8 @@ export const OPTIONAL_HARDWARE = [
 export const REFLEX_IMAGE           = '/renders/hidden-doors/reflex-900.webp'
 export const REFLEX_OPENING_DIAGRAM = '/media/invisible/opredelenie_storoni_otkrivaniya_dlya_zerkal.webp'
 export const REFLEX_SERIES_DESCRIPTION = '«Рефлекс» — серийная модель ВФД с зеркалом во всю высоту полотна.'
+export const REFLEX_FINISH = 'Финиш-грунт и зеркало с одной стороны'
+export const HIDDEN_KIT_TERMS = 'Комплект включает полотно, выбранный короб, ответную планку и две скрытые петли. Ручку, замок, отделку, доставку и монтаж согласуйте отдельно. До оплаты проверьте наличие, размеры, открывание и состав комплекта по спецификации.'
 
 export type ReflexEdgeColor = 'black' | 'silver' | 'gold'
 
@@ -254,10 +256,10 @@ export const REFLEX_MAX_HEIGHT = Math.max(...REFLEX_HEIGHT_TIERS.map(tier => tie
 
 // ── Цифры и факты ────────────────────────────────────────────
 export const FACTS = [
-  { value: '1–2 мм',    label: 'зазор между полотном и стеной'     },
-  { value: 'от 90 мм',  label: 'минимальная толщина стены'         },
-  { value: 'до 70 кг',  label: 'нагрузка на скрытые петли'         },
-  { value: '3 слоя',    label: 'краски принимает грунтованная поверхность' },
-  { value: '1–2 дня',   label: 'срок монтажа нашей бригадой'       },
-  { value: '2,5 пог. м','label': 'алюминиевого профиля в коробе'   },
+  { value: '1–2 мм',    label: 'ориентир по зазору между полотном и стеной'     },
+  { value: 'от 90 мм',  label: 'ориентир по толщине стены'         },
+  { value: 'до 2700 мм', label: 'высота полотна «Секрет» и «Секрет Реверс»' },
+  { value: `до ${REFLEX_MAX_HEIGHT} мм`, label: 'высота полотна «Рефлекс»' },
+  { value: '1–2 дня',   label: 'ориентировочный срок монтажа'       },
+  { value: '2 петли',   label: 'в базовом комплекте короба'        },
 ] as const

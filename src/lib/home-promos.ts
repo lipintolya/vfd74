@@ -122,10 +122,8 @@ export async function getHomePromos(): Promise<{
 
   const secret: HomePromo = {
     id:     'secret',
-    /* В наличии — кромки чёрная и серебро («хром»), см. SECRET_PRICES;
-       минимальные цены ниже — как раз у них (золото дороже) */
     title:  'Скрытые двери «Секрет»',
-    text:   'Полотно вровень со стеной, под покраску в её цвет. Чёрная и хромированная кромки — в наличии в Челябинске.',
+    text:   'Полотно вровень со стеной, под покраску в её цвет. Наличие нужного размера и цвета кромки уточните в салоне.',
     offer:  SECRET_PROMO_ACTIVE
       ? `Акция −${Math.round(SECRET_PROMO_DISCOUNT * 100)}% до ${formatDate(SECRET_PROMO_VALID_UNTIL)}`
       : SECRET_ROW_PROMO

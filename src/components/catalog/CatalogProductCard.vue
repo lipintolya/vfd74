@@ -5,7 +5,7 @@
  * название, покрытие и цена. Вся карточка — ссылка на модель (растянутая
  * ссылка у названия); кружки цветов лежат выше неё и переключают фото и цену.
  *
- * Статус — цветная плашка в углу фото: «Новинка» красной, «В наличии»
+ * Статус — цветная плашка в углу фото: «Новинка» красной, «Со склада»
  * зелёной, «Под заказ» графитовой (src/lib/made-to-order.ts).
  */
 import { computed, ref, watch } from 'vue'
@@ -102,7 +102,7 @@ const kitPrice = computed(() =>
    повторяем, если оно уже в названии цвета («Эмалекс белый») */
 const meta = computed(() => {
   const coatingInColor = activeColorName.value.toLowerCase().includes(props.card.coating.toLowerCase())
-  const mirror = isReflexModel(props.card.id) ? 'Зеркало' : ''
+  const mirror = isReflexModel(props.card.id) ? 'Зеркало с одной стороны' : ''
   return [coatingInColor ? '' : props.card.coating, mirror, props.card.trim].filter(Boolean).join(' · ')
 })
 const colorLine = computed(() =>
@@ -215,7 +215,7 @@ const status = computed(() => modelStatus(props.card, activeColorName.value))
 
 /* Статус — плашка в углу фото, прямые углы как у подложки. Белый текст на
    цвете держит контраст ≥ 4.5:1. Палитра (решение владельца, 05.11.2026):
-   «Новинка» — красный, «В наличии» — зелёный, «Под заказ» — графит. */
+   «Новинка» — красный, «Со склада» — зелёный, «Под заказ» — графит. */
 .pc__status {
   position: absolute;
   top: 0;

@@ -1,64 +1,122 @@
 ---
-/**
- * Яндекс Метрика — загружается только в production.
- * Счётчик: 106993554
- *
- * Почему такая установка:
- * - is:inline — Astro/Vite не трогает и не бандлит скрипт
- * - import.meta.env.PROD — в dev счётчик молчит (статистика чистая, консоль не шумит)
- * - dataLayer инициализируется до ym() — ecommerce события не потеряются
- * - ssr:true убран — нужен только для Next.js/Nuxt SSR, не для Astro SSG
- * - referrer/url убраны из init — Метрика детектит их автоматически
- * - инициализация отложена до window 'load': вебвизор (webvisor: true) сканирует
- *   и трогает DOM сразу после старта, и если это происходит одновременно
- *   с гидратацией client:load Vue-островов (каталог, галереи), Vue видит DOM,
- *   отличающийся от отрендеренного на сервере → "Hydration completed but
- *   contains mismatches" в проде. К моменту window.load гидратация уже
- *   гарантированно завершена.
- *
- * Цели (JS-события): делегированный обработчик кликов по контактным ссылкам.
- * Он стоит на странице, а не в компонентах, поэтому ловит ссылки везде —
- * в Vue-островах (шапка, подвал, модалки), на статических страницах и в
- * статьях. Названия целей — идентификаторы JS-событий; в интерфейсе
- * Метрики (Цели → Добавить цель → «JavaScript-событие») их нужно завести
- * с теми же идентификаторами. Список — в CLAUDE.md, раздел «Analytics».
- * До загрузки tag.js (событие window.load) `ym` ещё не функция — клик
- * молча пропускается, на работу страницы это не влияет.
- */
-const isProd = import.meta.env.PROD
+import { companyLegalInfo } from '../../lib/contacts-data'
 ---
 
-{isProd && (
-  <script is:inline>
-    window.addEventListener('load', function () {
-      window.dataLayer = window.dataLayer || [];
+<aside id="cookie-banner" hidden aria-labelledby="cookie-title"
+  class="fixed z-[9999] inset-x-3 mx-auto max-w-lg rounded-2xl bg-white text-ink shadow-xl border border-ink/15 p-5 overflow-auto">
+  <h2 id="cookie-title" class="t-h3">Аналитика сайта</h2>
+  <p class="mt-2 text-sm leading-relaxed">
+    С вашего согласия {companyLegalInfo.fullName} использует Яндекс Метрику для анализа посещаемости.
+    Яндекс получит IP-адрес, данные браузера, идентификаторы cookie, сведения о страницах и кликах.
+    Отказ не влияет на работу каталога. Изменить выбор можно внизу страницы.
+  </p>
+  <a class="inline-flex min-h-11 items-center text-sm font-medium" href="/privacy/#analytics" target="_blank" rel="noopener">
+    Подробнее об обработке данных ↗
+  </a>
+  <div class="grid gap-2 sm:grid-cols-2">
+    <button id="cookie-accept" type="button" class="btn btn-primary">Разрешить аналитику</button>
+    <button id="cookie-decline" type="button" class="btn btn-outline">Отказаться</button>
+  </div>
+  <p id="cookie-error" hidden role="status" class="mt-2 text-sm">
+    Браузер не сохранил выбор. Аналитика отключена на этой странице.
+    Чтобы сбросить прошлый выбор, очистите данные сайта в браузере.
+  </p>
+</aside>
 
-      (function(m,e,t,r,i,k,a){
-        m[i]=m[i]||function(){(m[i].a=m[i].a||[]).push(arguments)};
-        m[i].l=1*new Date();
-        for(var j=0;j<document.scripts.length;j++){if(document.scripts[j].src===r){return;}}
-        k=e.createElement(t);a=e.getElementsByTagName(t)[0];
-        k.async=1;k.src=r;a.parentNode.insertBefore(k,a)
-      })(window,document,'script','https://mc.yandex.ru/metrika/tag.js','ym');
+<style>
+  #cookie-banner {
+    bottom: calc(0.75rem + env(safe-area-inset-bottom));
+    max-height: 85dvh;
+  }
+</style>
 
-      ym(106993554,'init',{
-        clickmap:            true,
-        trackLinks:          true,
-        accurateTrackBounce: true,
-        webvisor:            true,
-        ecommerce:           'dataLayer',
-      });
+<script define:vars={{ production: import.meta.env.PROD, siteOrigin: companyLegalInfo.contacts.website }}>
+  (function () {
+    // Older versions treated closing the banner as acceptance. Never reuse that flag.
+    const key = 'vfd-analytics-v2';
+    const banner = document.getElementById('cookie-banner');
+    const decline = document.getElementById('cookie-decline');
+    const error = document.getElementById('cookie-error');
+    let opener;
+    let updateConsent = () => {};
+    function readChoice() {
+      try { return localStorage.getItem(key); }
+      catch { return null; }
+    }
+
+    function sync() {
+      const choice = readChoice();
+      banner.hidden = choice === 'allow' || choice === 'deny' || location.pathname === '/privacy/';
+      decline.textContent = choice === 'allow' ? 'Отозвать согласие' : 'Отказаться';
+      updateConsent(choice === 'allow');
+    }
+
+    function choose(choice) {
+      try {
+        localStorage.setItem(key, choice);
+      } catch {
+        updateConsent(false);
+        try { localStorage.removeItem(key); }
+        catch { /* The warning below also covers blocked storage. */ }
+        error.hidden = false;
+        if (choice === 'deny') banner.hidden = true;
+        return;
+      }
+      sync();
+      opener?.focus({ preventScroll: true });
+    }
+
+    document.getElementById('cookie-accept').addEventListener('click', () => choose('allow'));
+    decline.addEventListener('click', () => choose('deny'));
+    document.addEventListener('click', event => {
+      const button = event.target.closest('[data-analytics-settings]');
+      if (!button) return;
+      opener = button;
+      error.hidden = true;
+      banner.hidden = false;
+      decline.focus();
     });
-  </script>
-)}
-{isProd && (
-  <script is:inline>
-    (function () {
-      var COUNTER = 106993554;
-      /* Первое совпадение выигрывает. Короткая ссылка yandex.ru/maps/-/… ведёт на
-         карточку салона (маршрут), поиск yandex.ru/maps/?text=… и 2gis.ru — на
-         страницы отзывов. */
-      var GOALS = [
+    window.addEventListener('storage', event => {
+      if (event.key === key || event.key === null) sync();
+    });
+    window.addEventListener('pageshow', event => { if (event.persisted) sync(); });
+
+    if (production && location.origin === siteOrigin) {
+      const COUNTER = 106993554;
+      let active = false;
+      let allowed = false;
+      function updateCounter() {
+        if (!allowed) {
+          if (active) {
+            active = false;
+            window.ym(COUNTER, 'destruct');
+          }
+          return;
+        }
+        if (active || document.readyState !== 'complete') return;
+        if (!window.ym) {
+          window.ym = function () { (window.ym.a = window.ym.a || []).push(arguments); };
+          window.ym.l = Date.now();
+          const tag = document.createElement('script');
+          tag.src = 'https://mc.yandex.ru/metrika/tag.js';
+          tag.async = true;
+          document.head.appendChild(tag);
+        }
+        active = true;
+        window.ym(COUNTER, 'init', {
+          webvisor: false,
+          clickmap: false,
+          trackLinks: true,
+          accurateTrackBounce: true,
+        });
+      }
+      window.addEventListener('load', updateCounter, { once: true });
+      updateConsent = consent => {
+        allowed = consent;
+        updateCounter();
+      };
+
+      const GOALS = [
         ['phone_click',    /^tel:/i],
         ['email_click',    /^mailto:/i],
         ['telegram_click', /^https?:\/\/(t|telegram)\.me\//i],
@@ -69,7 +127,7 @@ const isProd = import.meta.env.PROD
         ['review_platform_click', /^https?:\/\/(yandex\.ru\/maps\/\?|(go\.)?2gis\.(ru|com)\/)/i]
       ];
       document.addEventListener('click', function (e) {
-        if (typeof window.ym !== 'function') return;
+        if (!active || typeof window.ym !== 'function') return;
         var el = e.target && e.target.closest ? e.target.closest('a[href]') : null;
         if (!el) return;
         var href = el.getAttribute('href') || '';
@@ -80,13 +138,7 @@ const isProd = import.meta.env.PROD
           }
         }
       }, true);
-    })();
-  </script>
-)}
-{isProd && (
-  <noscript>
-    <div>
-      <img src="https://mc.yandex.ru/watch/106993554" style="position:absolute;left:-9999px;" alt="" />
-    </div>
-  </noscript>
-)}
+    }
+    sync();
+  })();
+</script>

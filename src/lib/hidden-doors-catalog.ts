@@ -14,6 +14,7 @@
  * короб) и «Секрет Лайт» (комбинированный: алюминий + массив сосны).
  * Комплект скрытой двери — короб с петлями, без наличников.
  */
+import { isPromoActive } from './promo-dates'
 import {
   SECRET_PRICES_DISPLAY, REFLEX_PRICES, BOX_PRO_IMAGE, BOX_LITE_IMAGE,
   type SecretEdgeColor,
@@ -45,6 +46,14 @@ export const HIDDEN_MODELS: Record<string, HiddenModel> = {
 
 export const isHiddenSeries = (seriesSlug: string | undefined) => seriesSlug === HIDDEN_SERIES_SLUG
 export const isReflexModel = (modelId?: string) => !!modelId && HIDDEN_MODELS[modelId]?.reflex === true
+export function hiddenPriceValidUntil(modelId: string): string | undefined {
+  const model = HIDDEN_MODELS[modelId]
+  if (!model || model.reflex) return
+  const row = SECRET_PRICES_DISPLAY.find(r => r.edgeColor === model.edge && r.reverse === model.reverse)
+  const until = row?.promo?.validUntil
+  return until && isPromoActive(until) ? until : undefined
+}
+
 export const hiddenOpening = (modelId: string) => HIDDEN_MODELS[modelId]?.reverse ? 'Обратное' : 'Прямое'
 
 /** Текущие цены модели: полотно и короб (комплект минус полотно). null — не скрытая дверь. */
@@ -82,7 +91,7 @@ export const HIDDEN_BOX_INFO: Record<HiddenBox, { name: string; image: string; c
     image:   BOX_PRO_IMAGE,
     caption: 'Короб «Секрет» — профиль',
     alt:     'Профиль короба «Секрет»: монолитный алюминиевый сплав со штукатурным крылом',
-    text:    'Монолитный алюминиевый профиль со штукатурным крылом: переход к стене без трещин при усадке.',
+    text:    'Штукатурное крыло алюминиевого профиля помогает оформить стык со стеной. При усадке стены на стыке возможны трещины.',
   },
 }
 

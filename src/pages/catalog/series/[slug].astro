@@ -13,7 +13,7 @@ import { getSeriesSpec } from '../../../data/series-descriptions'
 import type { CatalogCardItem } from '../../../components/catalog/types'
 import { merchantPolicy } from '../../../lib/contacts-data'
 import { coatingInline, hasWords, pluralRu } from '../../../lib/product-text'
-import { isReflexModel } from '../../../lib/hidden-doors-catalog'
+import { isHiddenSeries, hiddenPriceValidUntil } from '../../../lib/hidden-doors-catalog'
 
 export async function getStaticPaths() {
   const { cards } = await getCatalogCards()
@@ -35,7 +35,9 @@ const { series, cards } = Astro.props as Props
 const seriesCards   = getSeriesCards(cards, series.slug)
 const spec          = getSeriesSpec(series.slug, series.coatingSlug)
 const heroImage     = spec.heroImage || seriesCards[0]?.photo || ''
-const paletteColors = await getColorsByCoatingSlug(series.coatingSlug, series.slug)
+// The hidden series uses a single catalog finish for both primed and mirrored variants.
+const hiddenSeries = isHiddenSeries(series.slug)
+const paletteColors = hiddenSeries ? [] : await getColorsByCoatingSlug(series.coatingSlug, series.slug)
 
 const fmt = (n: number) => n.toLocaleString('ru-RU') + ' ₽'
 
@@ -73,7 +75,7 @@ const jumpLinks = [
 /* Покрытие — из карточек серии (у серии одно покрытие). Пропускаем, если
    оно уже звучит в названии серии («Урбан ПЭТ», «Эмалекс Модерн»). */
 const coatingName    = seriesCards[0]?.coating ?? ''
-const coatingPhrase  = coatingName && !hasWords(series.name, coatingName)
+const coatingPhrase  = !hiddenSeries && coatingName && !hasWords(series.name, coatingName)
   ? coatingInline({ coatingName, coatingSlug: series.coatingSlug })
   : ''
 const modelsPhrase   = `${series.modelCount} ${pluralRu(series.modelCount, ['модель', 'модели', 'моделей'])}`
@@ -131,9 +133,9 @@ const structuredData = canonicalUrl ? [
                 '@type':                 'Offer',
                 price:                   card.price,
                 priceCurrency:           'RUB',
-                ...(!isReflexModel(card.id) && { availability: 'https://schema.org/InStoreOnly' }),
+                priceValidUntil:         hiddenPriceValidUntil(card.id),
+                ...(!hiddenSeries && { availability: 'https://schema.org/InStoreOnly' }),
                 seller:                  { '@type': 'Organization', name: 'Салон дверей ВФД' },
-                hasMerchantReturnPolicy: merchantPolicy.returnPolicy,
                 shippingDetails:         merchantPolicy.shipping,
               },
             }
@@ -344,8 +346,7 @@ const structuredData = canonicalUrl ? [
       <div class="container">
         <h2 class="sr-h2">Доступные цвета</h2>
         <p class="sr-p sr-p--tight">
-          Полная палитра покрытия — фабрика делает двери в любом из этих цветов,
-          даже если фото конкретной модели в этом оттенке пока нет в каталоге.
+          Здесь собраны оттенки покрытия. Доступность выбранного цвета для конкретной модели и размера уточните до оформления заказа.
         </p>
         <!-- Точка в белом боксе смотрелась слабо — маленький акцент в
              пустой карточке. Вместо этого структура настоящей товарной
