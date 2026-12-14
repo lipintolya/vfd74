@@ -8,9 +8,10 @@ import InfoImageViewer    from '../../components/catalog/InfoImageViewer.vue'
 import InfoImageViewerIsland from '../../components/catalog/InfoImageViewerIsland.astro'
 import WorksGallery      from '../../components/catalog/WorksGallery.vue'
 import PromoBanner       from '../../components/ui/PromoBanner.vue'
+import PhotoAutoplaySlider from '../../components/ui/PhotoAutoplaySlider.vue'
 import { INVISIBLE_WORKS } from '../../data/skrytye-dveri-works'
 import { PROMOS } from '../../data/promos'
-import { CUSTOM_DOOR_ORDER_TERMS } from '../../data/services'
+import { CUSTOM_DOOR_ORDER_TERMS, MADE_TO_ORDER_DELIVERY_TERMS } from '../../data/services'
 import { merchantPolicy } from '../../lib/contacts-data'
 import { articleImg } from '../../lib/article-images'
 import {
@@ -38,6 +39,16 @@ import {
   SECRET_PROMO_VALID_UNTIL,
   CUSTOM_HEIGHT_TIERS,
   calcCustomPrice,
+  REFLEX_IMAGE,
+  REFLEX_OPENING_DIAGRAM,
+  REFLEX_PRICES,
+  REFLEX_MIN_BLADE_PRICE,
+  REFLEX_MIN_KIT_PRICE,
+  REFLEX_REVERS_MIN_KIT_PRICE,
+  REFLEX_HEIGHT_TIERS,
+  REFLEX_MAX_HEIGHT,
+  REFLEX_SERIES_DESCRIPTION,
+  REFLEX_TWO_SIDED_MIRROR_SURCHARGE,
 } from '../../data/skrytye-dveri-products'
 
 import { formatDate } from '../../lib/promo-dates'
@@ -45,6 +56,14 @@ import { formatDate } from '../../lib/promo-dates'
 const promoUntil = SECRET_ROW_PROMO ? formatDate(SECRET_ROW_PROMO.validUntil) : ''
 
 const secretPromo = PROMOS.find(p => p.id === 3)
+
+/* Use the home preview as the first slide. The first three photos have responsive variants. */
+const REFLEX_IMAGES = [
+  '/renders/home/reflex-1.webp',
+  '/renders/home/reflex-2.webp',
+  '/renders/home/reflex-3.webp',
+  REFLEX_IMAGE,
+]
 
 /* Обложка hero и разрезы коробов: ресайзы из карты картинок статей
    (scripts/gen-article-images.mjs) — телефону не нужны 1920 px. */
@@ -79,7 +98,7 @@ const faq = [
   { q: 'Чем скрытая дверь отличается от обычной?',
     a: 'Нет видимых наличников и коробки — алюминиевая рама монтируется заподлицо, полотно располагается вровень со стеной. Петли скрытые. Дверь визуально растворяется в интерьере.' },
   { q: 'Двери скрытого монтажа, невидимые двери и двери-невидимки — это одно и то же?',
-    a: 'Да, это разные названия одной конструкции: полотно вровень со стеной, скрытый короб и скрытые петли, без наличников. В каталоге ВФД такие двери — «Секрет» и «Секрет Реверс».' },
+    a: 'Да, это разные названия одной конструкции: полотно вровень со стеной, скрытый короб и скрытые петли, без наличников. В каталоге ВФД такие двери — серии «Секрет», «Секрет Реверс» и «Рефлекс».' },
   { q: 'Что входит в комплект?',
     a: 'Полотно серии «Секрет» или «Секрет Реверс» и комплект скрытого короба: профиль 54×43 мм (2,5 пог. м), запил под ответную планку, ответная планка и две скрытые петли. Ручка, стопор, завёртка WC — опционально.' },
   { q: 'Можно покрасить в цвет стены?',
@@ -92,10 +111,12 @@ const faq = [
     a: 'Три варианта: чёрная (анодированный алюминий) — под тёмную фурнитуру и контрастный интерьер; серебро (натуральный алюминий) — нейтральный, для светлых стен; золото (золотистый анод) — под бронзу, латунь и арт-деко. Цена зависит от цвета кромки, открывания и комплектации. Стоимость каждого варианта указана в таблице цен.' },
   { q: 'Какой нужен проём?',
     a: 'Проём должен быть ровным, откосы — вровень с плоскостью стены. Минимальная толщина стены — 90 мм. Замерщик даёт конкретные рекомендации на месте; по Челябинску замер бесплатный при оформлении заказа.' },
-  { q: 'Есть нестандартные размеры?',
+  { q: 'Какие размеры доступны для «Секрета»?',
     a: `Стандарт в наличии: ширины ${SECRET_SIZES.join(', ')} мм, высота 2000 мм. Нестандартные высоты под заказ — от 2050 до 2700 мм, надбавка к цене полотна от +20% до +50%. ${CUSTOM_DOOR_ORDER_TERMS}` },
   { q: 'Сколько стоит установка скрытой двери?',
     a: `Монтаж скрытой двери нашей бригадой — от ${fmt(INSTALL_FROM_PRICE)} за дверь, обычно 1–2 дня, на работы гарантия 12 месяцев. Точную стоимость для вашего проёма назовёт менеджер.` },
+  { q: 'Как заказать «Рефлекс»?',
+    a: `${REFLEX_SERIES_DESCRIPTION} Выберите заводской вариант высоты, открывания, кромки и комплектации. ${MADE_TO_ORDER_DELIVERY_TERMS}` },
 ]
 
 const structuredData = canonicalUrl ? [
@@ -148,12 +169,33 @@ const structuredData = canonicalUrl ? [
       shippingDetails:         merchantPolicy.shipping,
     },
   },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'Product',
+    name: 'Скрытая дверь с зеркалом «Рефлекс»',
+    description: `${REFLEX_SERIES_DESCRIPTION} Дверь устанавливается вровень со стеной. Максимальная высота — ${REFLEX_MAX_HEIGHT} мм.`,
+    url: `${canonicalUrl}#reflex`,
+    brand: { '@type': 'Brand', name: 'ВФД' },
+    image: REFLEX_IMAGE,
+    offers: {
+      '@type': 'Offer',
+      name: 'Комплект «Рефлекс» с коробом',
+      description: 'Комплектация с минимальной ценой по таблице серии.',
+      priceCurrency: 'RUB',
+      price: REFLEX_MIN_KIT_PRICE,
+      areaServed: [
+        { '@type': 'City', name: 'Челябинск' },
+        { '@type': 'AdministrativeArea', name: 'Челябинская область' },
+      ],
+      shippingDetails: merchantPolicy.shipping,
+    },
+  },
 ] : undefined
 ---
 
 <BaseLayout
   title={`Скрытые двери в Челябинске — от ${fmt(SECRET_MIN_BLADE_PRICE)}, монтаж под ключ | ВФД`}
-  description={`Двери скрытого монтажа «Секрет» и «Секрет Реверс»: полотно вровень со стеной, без наличников и видимых петель. Полотно от ${fmt(SECRET_MIN_BLADE_PRICE)}, комплект с коробом от ${fmt(SECRET_MIN_KIT_PRICE)}, кромки чёрный и хром — в наличии. Замер по Челябинску бесплатно при заказе.`}
+  description={`Двери скрытого монтажа «Секрет», «Секрет Реверс» и «Рефлекс»: полотно вровень со стеной, без наличников и видимых петель. Полотно от ${fmt(SECRET_MIN_BLADE_PRICE)}, комплект с коробом от ${fmt(SECRET_MIN_KIT_PRICE)}, кромки чёрный и хром — в наличии. Замер по Челябинску бесплатно при заказе.`}
   ogImage={IMAGES.invisible}
   preloadImage={heroImg.src}
   preloadImageSrcset={heroImg.srcset}
@@ -448,6 +490,152 @@ const structuredData = canonicalUrl ? [
             </p>
           </div>
         </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══════════════════════════════════════════════
+       «РЕФЛЕКС» — СКРЫТАЯ ДВЕРЬ С ЗЕРКАЛОМ
+  ══════════════════════════════════════════════ -->
+  <section class="section" id="reflex" style="padding-top: 0">
+    <div class="container">
+      <div class="sd-products">
+
+        <article class="sd-product">
+          <div class="sd-product__photo">
+            <PhotoAutoplaySlider
+              client:visible
+              images={REFLEX_IMAGES}
+              responsive
+              alt="Скрытая дверь с зеркалом «Рефлекс» — полотно заподлицо со стеной"
+            />
+          </div>
+          <div class="sd-product__info">
+            <h2 class="sd-product__name">«Рефлекс»</h2>
+            <p class="sd-product__type">Скрытый монтаж, зеркальное полотно</p>
+            <p class="sd-product__desc">
+              {`${REFLEX_SERIES_DESCRIPTION} Высоту, сторону открывания, цвет кромки и комплектацию выбирают из заводских вариантов этой серии.`}
+            </p>
+            <div class="sd-product__specs">
+              <div class="sd-spec">
+                <span class="sd-spec__key">Открывание</span>
+                <span class="sd-spec__val">Прямое · Обратное</span>
+              </div>
+              <div class="sd-spec">
+                <span class="sd-spec__key">Высота</span>
+                <span class="sd-spec__val">До {REFLEX_MAX_HEIGHT} мм</span>
+              </div>
+              <div class="sd-spec">
+                <span class="sd-spec__key">Полотно</span>
+                <span class="sd-spec__val">Финиш-грунт + зеркало</span>
+              </div>
+              <div class="sd-spec">
+                <span class="sd-spec__key">Цвет кромки</span>
+                <span class="sd-spec__val">Чёрная · Серебро · Золото</span>
+              </div>
+            </div>
+            <div class="sd-product__price">
+              <div>
+                <span class="sd-price-label">Полотно</span>
+                <span class="sd-price-val">от {fmt(REFLEX_MIN_BLADE_PRICE)}</span>
+              </div>
+              <div>
+                <span class="sd-price-label">Комплект с коробом</span>
+                <span class="sd-price-val sd-price-val--accent">от {fmt(REFLEX_MIN_KIT_PRICE)}</span>
+              </div>
+              <div>
+                <span class="sd-price-label">Комплект, зеркало с двух сторон</span>
+                <span class="sd-price-val">от {fmt(REFLEX_MIN_KIT_PRICE + REFLEX_TWO_SIDED_MIRROR_SURCHARGE)}</span>
+              </div>
+            </div>
+            <a href={TG} target="_blank" rel="noopener" class="btn btn-primary sd-product__btn">
+              Рассчитать стоимость
+            </a>
+          </div>
+        </article>
+
+      </div>
+
+      <!-- Цены «Рефлекс» по кромке и стороне открывания -->
+      <h3 class="sd-h3" style="margin-top: 2.5rem">Цены «Рефлекс» по кромке и стороне открывания</h3>
+      <div class="sd-table-wrap sd-stack-table-wrap">
+        <table class="sd-compare sd-stack-table">
+          <thead>
+            <tr>
+              <th scope="col">Кромка</th>
+              <th scope="col">Открывание</th>
+              <th scope="col">Полотно</th>
+              <th scope="col">Комплект Стандарт</th>
+              <th scope="col">Комплект Лайт</th>
+              <th scope="col">Стандарт, зеркало с обеих сторон</th>
+              <th scope="col">Лайт, зеркало с обеих сторон</th>
+            </tr>
+          </thead>
+          <tbody>
+            {REFLEX_PRICES.map(row => (
+              <tr>
+                <td data-label="Кромка">{row.edgeLabel}</td>
+                <td data-label="Открывание">{row.reverse ? 'Обратное' : 'Прямое'}</td>
+                <td data-label="Полотно">{fmt(row.bladePrice)}</td>
+                <td data-label="Комплект Стандарт"><strong>{fmt(row.kitStandardPrice)}</strong></td>
+                <td data-label="Комплект Лайт">{row.kitLitePrice != null ? fmt(row.kitLitePrice) : '—'}</td>
+                <td data-label="Стандарт, зеркало с обеих сторон"><strong>{fmt(row.kitStandardPrice + REFLEX_TWO_SIDED_MIRROR_SURCHARGE)}</strong></td>
+                <td data-label="Лайт, зеркало с обеих сторон">{row.kitLitePrice != null ? fmt(row.kitLitePrice + REFLEX_TWO_SIDED_MIRROR_SURCHARGE) : '—'}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <p class="sd-table-foot">
+        Комплект Стандарт и Комплект Лайт отличаются комплектацией короба — уточняйте у менеджера.
+        Для кромки золото комплект Лайт не предлагается.
+        Состав выбранного комплекта и итоговую стоимость согласуем до заключения договора.
+      </p>
+
+      <!-- Схема определения стороны открывания — свой экземпляр InfoImageViewer:
+           client:only="vue", тот же безопасный паттерн, что уже используется
+           выше на этой странице (не хайдрейтим Teleport-модалку через SSR). -->
+      <InfoImageViewerIsland
+        variant="wide"
+        aspectRatio="16 / 9"
+        images={[
+          { src: REFLEX_OPENING_DIAGRAM, caption: 'Определение стороны открывания', alt: 'Схема определения стороны открывания для скрытой двери с зеркалом' },
+        ]}
+      />
+
+      <!-- Нестандартные высоты «Рефлекс» — тот же расчёт, что у «Секрет»,
+           но верхний тир урезан: максимум по «Рефлекс» — 2500 мм, не 2700. -->
+      <div class="sd-custom-section">
+        <h3 class="sd-h3">Варианты высоты под заказ</h3>
+        <p class="sd-p" style="margin-bottom: 1rem">
+          {`Надбавка применяется к полотну и коробу. ${MADE_TO_ORDER_DELIVERY_TERMS}`}
+        </p>
+        <div class="sd-table-wrap sd-stack-table-wrap">
+          <table class="sd-compare sd-stack-table">
+            <thead>
+              <tr>
+                <th scope="col">Высота</th>
+                <th scope="col">Надбавка</th>
+                <th scope="col">«Рефлекс», прямое</th>
+                <th scope="col">«Рефлекс», обратное</th>
+              </tr>
+            </thead>
+            <tbody>
+              {REFLEX_HEIGHT_TIERS.map(tier => (
+                <tr>
+                  <th scope="row">{tier.range} мм</th>
+                  <td class="sd-custom__pct" data-label="Надбавка">{tier.pct}</td>
+                  <td data-label="«Рефлекс», прямое">{fmt(calcCustomPrice(REFLEX_MIN_KIT_PRICE, tier.surcharge))}</td>
+                  <td data-label="«Рефлекс», обратное">{fmt(calcCustomPrice(REFLEX_REVERS_MIN_KIT_PRICE, tier.surcharge))}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        <p class="sd-table-foot" style="margin-top: 0.75rem">
+          Цена включает полотно и короб с той же надбавкой. Расчёт — от минимального
+          комплекта (Лайт, где предлагается) для соответствующего направления.
+        </p>
       </div>
     </div>
   </section>
@@ -1228,7 +1416,7 @@ const structuredData = canonicalUrl ? [
   .sd-product__btn { align-self: stretch; }
 }
 
-/* Таблицы цен по кромке и стороне открывания — несколько колонок,
+/* Таблицы цен «Секрет» и «Рефлекс» по кромке/стороне — 5-6 колонок,
    горизонтальный скролл технически работает, но незаметен (обрезанная
    последняя колонка выглядит как баг, а не как «свайпни вправо»).
    На узких экранах — карточками, по одной строке на комбинацию,

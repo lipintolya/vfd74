@@ -204,6 +204,54 @@ export const OPTIONAL_HARDWARE = [
   },
 ] as const
 
+// ── Секрет «Рефлекс» — скрытая дверь с зеркалом ──────────────
+// Shared preview for catalog pages and structured data.
+export const REFLEX_IMAGE           = '/renders/hidden-doors/reflex-900.webp'
+export const REFLEX_OPENING_DIAGRAM = '/media/invisible/opredelenie_storoni_otkrivaniya_dlya_zerkal.webp'
+export const REFLEX_SERIES_DESCRIPTION = '«Рефлекс» — серийная модель ВФД с зеркалом во всю высоту полотна.'
+
+export type ReflexEdgeColor = 'black' | 'silver' | 'gold'
+
+export interface ReflexPriceRow {
+  edgeColor:        ReflexEdgeColor
+  edgeLabel:        string
+  reverse:          boolean
+  bladePrice:        number
+  kitStandardPrice:  number
+  /** null — комплект «Лайт» для этой кромки не предлагается (сейчас так у золота) */
+  kitLitePrice:      number | null
+}
+
+export const REFLEX_PRICES: ReflexPriceRow[] = [
+  { edgeColor: 'black',  edgeLabel: 'Чёрная',  reverse: false, bladePrice: 19_790, kitStandardPrice: 41_690, kitLitePrice: 36_270 },
+  { edgeColor: 'black',  edgeLabel: 'Чёрная',  reverse: true,  bladePrice: 24_620, kitStandardPrice: 46_520, kitLitePrice: 41_100 },
+  { edgeColor: 'silver', edgeLabel: 'Серебро', reverse: false, bladePrice: 19_790, kitStandardPrice: 41_690, kitLitePrice: 36_270 },
+  { edgeColor: 'silver', edgeLabel: 'Серебро', reverse: true,  bladePrice: 24_620, kitStandardPrice: 46_520, kitLitePrice: 41_100 },
+  { edgeColor: 'gold',   edgeLabel: 'Золото',  reverse: false, bladePrice: 19_790, kitStandardPrice: 41_690, kitLitePrice: null },
+  { edgeColor: 'gold',   edgeLabel: 'Золото',  reverse: true,  bladePrice: 24_620, kitStandardPrice: 46_520, kitLitePrice: null },
+]
+
+// «От» для превью — самая доступная комбинация; комплект считаем по самому
+// дешёвому доступному уровню (Лайт дешевле Стандарта там, где он есть)
+export const REFLEX_MIN_BLADE_PRICE = Math.min(...REFLEX_PRICES.map(r => r.bladePrice))
+export const REFLEX_MIN_KIT_PRICE   = Math.min(...REFLEX_PRICES.map(r => r.kitLitePrice ?? r.kitStandardPrice))
+
+// Fixed surcharge for the two-sided mirror in supported configurations.
+export const REFLEX_TWO_SIDED_MIRROR_SURCHARGE = 5_200
+
+// «От» для обратного открывания — минимум среди строк реверса
+const REFLEX_REVERS_ROWS = REFLEX_PRICES.filter(r => r.reverse)
+export const REFLEX_REVERS_MIN_KIT_PRICE = Math.min(...REFLEX_REVERS_ROWS.map(r => r.kitLitePrice ?? r.kitStandardPrice))
+
+// Нестандартные высоты для «Рефлекс» — максимум 2500 мм (короче, чем у «Секрет»),
+// поэтому верхний тир урезан до +40% и тира +50% (2600–2700 мм) для неё нет
+export const REFLEX_HEIGHT_TIERS = [
+  { range: '2050–2250', from: 2050, to: 2250, surcharge: 0.20, pct: '+20%' },
+  { range: '2300–2350', from: 2300, to: 2350, surcharge: 0.30, pct: '+30%' },
+  { range: '2400–2500', from: 2400, to: 2500, surcharge: 0.40, pct: '+40%' },
+] as const
+export const REFLEX_MAX_HEIGHT = Math.max(...REFLEX_HEIGHT_TIERS.map(tier => tier.to))
+
 // ── Цифры и факты ────────────────────────────────────────────
 export const FACTS = [
   { value: '1–2 мм',    label: 'зазор между полотном и стеной'     },

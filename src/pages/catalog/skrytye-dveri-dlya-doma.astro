@@ -3,7 +3,8 @@
  * src/pages/catalog/skrytye-dveri-dlya-doma.astro
  * SEO-лендинг под сегмент «частные дома/коттеджи» — акцент на условиях,
  * специфичных для загородного строительства: толщина капитальных стен
- * и нестандартные высоты потолков.
+ * (не всегда 90 мм как в квартирах), нестандартные высоты потолков,
+ * возможность заказать «Рефлекс» с зеркалом для просторных прихожих.
  */
 import BaseLayout from '../../layouts/BaseLayout.astro'
 import Breadcrumbs from '../../components/ui/Breadcrumbs.astro'
@@ -17,8 +18,11 @@ import { CUSTOM_DOOR_ORDER_TERMS } from '../../data/services'
 import { merchantPolicy } from '../../lib/contacts-data'
 import {
   IMAGES,
+  REFLEX_IMAGE,
   SECRET_MIN_BLADE_PRICE,
   SECRET_MIN_KIT_PRICE,
+  REFLEX_MIN_KIT_PRICE,
+  REFLEX_SERIES_DESCRIPTION,
   CUSTOM_HEIGHT_TIERS,
 } from '../../data/skrytye-dveri-products'
 
@@ -32,7 +36,7 @@ const canonicalUrl = Astro.site
   : undefined
 
 const title       = 'Скрытые двери для частного дома в Челябинске, до 2700 мм | ВФД'
-const description = `Скрытые двери для частных домов и коттеджей в Челябинской области. Двери нестандартной высоты до 2700 мм под заказ. Комплект от ${fmt(SECRET_MIN_KIT_PRICE)}.`
+const description = `Скрытые двери для частных домов и коттеджей в Челябинской области: нестандартные высоты потолков до 2700 мм, зеркальная дверь «Рефлекс». Комплект от ${fmt(SECRET_MIN_KIT_PRICE)}.`
 
 const breadcrumbItems = [
   { label: 'Главная', href: '/' },
@@ -52,6 +56,10 @@ const faq = [
   {
     q: 'Какая нужна толщина стены в частном доме?',
     a: 'Минимум 90 мм — для газобетонных и кирпичных внутренних перегородок это обычно не проблема. Если перегородка каркасная и тоньше, потребуется небольшое утолщение в проёме — замерщик определит это на выезде и предложит решение.',
+  },
+  {
+    q: 'Можно ли поставить скрытую дверь с зеркалом в прихожей загородного дома?',
+    a: `Да. ${REFLEX_SERIES_DESCRIPTION} В прихожей она заменяет отдельное зеркало в полный рост. Комплект от ${fmt(REFLEX_MIN_KIT_PRICE)}.`,
   },
   {
     q: 'Выдержит ли скрытая петля тяжёлую входную межкомнатную дверь в доме?',
@@ -172,6 +180,33 @@ const structuredData = canonicalUrl ? [
             ))}
           </tbody>
         </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- РЕФЛЕКС ДЛЯ ПРИХОЖЕЙ -->
+  <section class="section bg-white">
+    <div class="container">
+      <div class="grid grid-cols-1 items-center gap-8 lg:grid-cols-2 lg:gap-12">
+        <div class="order-2 overflow-hidden rounded-3xl lg:order-1">
+          <img
+            src={REFLEX_IMAGE}
+            alt="Скрытая дверь с зеркалом «Рефлекс» для прихожей частного дома"
+            width="700"
+            height="525"
+            loading="lazy"
+            decoding="async"
+            class="aspect-4/3 w-full object-cover"
+          />
+        </div>
+        <div class="order-1 lg:order-2">
+          <h2 class="t-h2 mb-4">«Рефлекс» — дверь и зеркало в одном полотне</h2>
+          <p class="m-0 mb-4 text-sm leading-relaxed text-slate-600 sm:text-base">
+            Зеркальное полотно во всю высоту двери экономит место в прихожей.
+            Дверь устанавливается вровень со стеной, как и другие модели скрытого монтажа.
+          </p>
+          <a href="/catalog/skrytye-dveri/#reflex" class="btn btn-outline">Подробнее о «Рефлекс»</a>
+        </div>
       </div>
     </div>
   </section>
