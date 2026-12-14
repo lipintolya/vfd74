@@ -10,7 +10,7 @@
  */
 import { computed, ref, watch } from 'vue'
 import { calcKitPrice } from '../../data/accessories'
-import { kitLabel, isScenePhoto } from '../../lib/hidden-doors-catalog'
+import { kitLabel, isReflexModel, isScenePhoto } from '../../lib/hidden-doors-catalog'
 import { modelStatus, MODEL_STATUS_LABEL } from '../../lib/made-to-order'
 import { thumbSrcset } from '../../lib/model-thumbs.mjs'
 import type { ColorFamilySlug } from '../../data/color-families'
@@ -102,7 +102,8 @@ const kitPrice = computed(() =>
    повторяем, если оно уже в названии цвета («Эмалекс белый») */
 const meta = computed(() => {
   const coatingInColor = activeColorName.value.toLowerCase().includes(props.card.coating.toLowerCase())
-  return [coatingInColor ? '' : props.card.coating, props.card.trim].filter(Boolean).join(' · ')
+  const mirror = isReflexModel(props.card.id) ? 'Зеркало' : ''
+  return [coatingInColor ? '' : props.card.coating, mirror, props.card.trim].filter(Boolean).join(' · ')
 })
 const colorLine = computed(() =>
   `${activeColorName.value}${activeSwatch.value?.available === false ? ' · фото уточняется' : ''}`)

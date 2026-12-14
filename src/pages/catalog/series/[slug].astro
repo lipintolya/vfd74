@@ -13,6 +13,7 @@ import { getSeriesSpec } from '../../../data/series-descriptions'
 import type { CatalogCardItem } from '../../../components/catalog/types'
 import { merchantPolicy } from '../../../lib/contacts-data'
 import { coatingInline, hasWords, pluralRu } from '../../../lib/product-text'
+import { isReflexModel } from '../../../lib/hidden-doors-catalog'
 
 export async function getStaticPaths() {
   const { cards } = await getCatalogCards()
@@ -130,7 +131,7 @@ const structuredData = canonicalUrl ? [
                 '@type':                 'Offer',
                 price:                   card.price,
                 priceCurrency:           'RUB',
-                availability:            'https://schema.org/InStoreOnly',
+                ...(!isReflexModel(card.id) && { availability: 'https://schema.org/InStoreOnly' }),
                 seller:                  { '@type': 'Organization', name: 'Салон дверей ВФД' },
                 hasMerchantReturnPolicy: merchantPolicy.returnPolicy,
                 shippingDetails:         merchantPolicy.shipping,

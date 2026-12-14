@@ -11,7 +11,7 @@ import PromoBanner       from '../../components/ui/PromoBanner.vue'
 import PhotoAutoplaySlider from '../../components/ui/PhotoAutoplaySlider.vue'
 import { INVISIBLE_WORKS } from '../../data/skrytye-dveri-works'
 import { PROMOS } from '../../data/promos'
-import { CUSTOM_DOOR_ORDER_TERMS, MADE_TO_ORDER_DELIVERY_TERMS } from '../../data/services'
+import { CUSTOM_DOOR_ORDER_TERMS, DOOR_DELIVERY_TERMS } from '../../data/services'
 import { merchantPolicy } from '../../lib/contacts-data'
 import { articleImg } from '../../lib/article-images'
 import {
@@ -116,7 +116,7 @@ const faq = [
   { q: 'Сколько стоит установка скрытой двери?',
     a: `Монтаж скрытой двери нашей бригадой — от ${fmt(INSTALL_FROM_PRICE)} за дверь, обычно 1–2 дня, на работы гарантия 12 месяцев. Точную стоимость для вашего проёма назовёт менеджер.` },
   { q: 'Как заказать «Рефлекс»?',
-    a: `${REFLEX_SERIES_DESCRIPTION} Выберите заводской вариант высоты, открывания, кромки и комплектации. ${MADE_TO_ORDER_DELIVERY_TERMS}` },
+    a: `${REFLEX_SERIES_DESCRIPTION} Выберите заводской вариант высоты, открывания, кромки и комплектации. ${DOOR_DELIVERY_TERMS}` },
 ]
 
 const structuredData = canonicalUrl ? [
@@ -606,9 +606,9 @@ const structuredData = canonicalUrl ? [
       <!-- Нестандартные высоты «Рефлекс» — тот же расчёт, что у «Секрет»,
            но верхний тир урезан: максимум по «Рефлекс» — 2500 мм, не 2700. -->
       <div class="sd-custom-section">
-        <h3 class="sd-h3">Варианты высоты под заказ</h3>
+        <h3 class="sd-h3">Варианты высоты «Рефлекса»</h3>
         <p class="sd-p" style="margin-bottom: 1rem">
-          {`Надбавка применяется к полотну и коробу. ${MADE_TO_ORDER_DELIVERY_TERMS}`}
+          {`Надбавка применяется к полотну и коробу. ${DOOR_DELIVERY_TERMS}`}
         </p>
         <div class="sd-table-wrap sd-stack-table-wrap">
           <table class="sd-compare sd-stack-table">

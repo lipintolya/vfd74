@@ -15,7 +15,7 @@
  * Комплект скрытой двери — короб с петлями, без наличников.
  */
 import {
-  SECRET_PRICES, secretRowPrices, BOX_PRO_IMAGE, BOX_LITE_IMAGE,
+  SECRET_PRICES_DISPLAY, REFLEX_PRICES, BOX_PRO_IMAGE, BOX_LITE_IMAGE,
   type SecretEdgeColor,
 } from '../data/skrytye-dveri-products'
 
@@ -27,6 +27,7 @@ interface HiddenModel {
   edge:    SecretEdgeColor
   reverse: boolean
   box:     HiddenBox
+  reflex?: boolean
 }
 
 /** id моделей в Supabase (models.id) → какая строка прайса и какой короб. */
@@ -35,19 +36,27 @@ export const HIDDEN_MODELS: Record<string, HiddenModel> = {
   'b5580517-9dfa-46b9-9b86-29bdffeb82a0': { edge: 'black', reverse: false, box: 'lite' },     // Секрет Лайт, кромка чёрная
   '1476c27f-8830-4a8d-9219-3ea83474cc95': { edge: 'black', reverse: true,  box: 'standard' }, // Секрет Реверс Стандарт, кромка чёрная
   'ca0c7421-f0f4-4a90-afe9-554e87c27b87': { edge: 'black', reverse: true,  box: 'lite' },     // Секрет Реверс Лайт, кромка чёрная
+  // scripts/sql/2026-12-reflex-sekret-catalog.sql
+  '4c8cb911-286d-49e4-aad1-f7e0dba7d479': { edge: 'black', reverse: false, box: 'standard', reflex: true },
+  'c41852cc-4620-4d5d-aad2-016965aa45c2': { edge: 'black', reverse: false, box: 'lite',     reflex: true },
+  'd5056cab-2f0b-4070-a5c9-edadc91e72b0': { edge: 'black', reverse: true,  box: 'standard', reflex: true },
+  '2479bd2f-a10c-4357-a2b9-44adfb3eca2d': { edge: 'black', reverse: true,  box: 'lite',     reflex: true },
 }
 
 export const isHiddenSeries = (seriesSlug: string | undefined) => seriesSlug === HIDDEN_SERIES_SLUG
+export const isReflexModel = (modelId?: string) => !!modelId && HIDDEN_MODELS[modelId]?.reflex === true
+export const hiddenOpening = (modelId: string) => HIDDEN_MODELS[modelId]?.reverse ? 'Обратное' : 'Прямое'
 
 /** Текущие цены модели: полотно и короб (комплект минус полотно). null — не скрытая дверь. */
 export function hiddenModelPrices(modelId: string | undefined): { blade: number; box: number } | null {
   const m = modelId ? HIDDEN_MODELS[modelId] : undefined
   if (!m) return null
-  const row = SECRET_PRICES.find(r => r.edgeColor === m.edge && r.reverse === m.reverse)
-  if (!row) return null
-  const p   = secretRowPrices(row)
+  // Secret promotions do not apply to the mirrored blade.
+  const prices = m.reflex ? REFLEX_PRICES : SECRET_PRICES_DISPLAY
+  const p = prices.find(r => r.edgeColor === m.edge && r.reverse === m.reverse)
+  if (!p) throw new Error(`Missing hidden door price for model ${modelId}`)
   const kit = m.box === 'lite' ? p.kitLitePrice : p.kitStandardPrice
-  if (kit == null) return null
+  if (kit == null) throw new Error(`Unavailable hidden door kit for model ${modelId}`)
   return { blade: p.bladePrice, box: kit - p.bladePrice }
 }
 

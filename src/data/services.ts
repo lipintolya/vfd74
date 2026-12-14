@@ -17,6 +17,9 @@ export const SERVICES = {
   install: { priceFrom: 5800, singleFrom: 7500 },
 } as const
 
+export const DOOR_DELIVERY_TERMS =
+  'Срок передачи дверей согласуем до заключения договора и фиксируем в нём.'
+
 export const MADE_TO_ORDER_DELIVERY_TERMS =
   'Срок передачи дверей под заказ согласуем до заключения договора и фиксируем в нём.'
 

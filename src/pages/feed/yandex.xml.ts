@@ -20,7 +20,8 @@
 import type { APIRoute } from 'astro'
 import { getModelEntries } from '../../lib/model-entries'
 import type { ModelEntry } from '../../lib/model-entries'
-import { isMadeToOrder } from '../../lib/made-to-order'
+import { isInStock, isMadeToOrder } from '../../lib/made-to-order'
+import { isReflexModel } from '../../lib/hidden-doors-catalog'
 import { describeTrim } from '../../lib/trim-labels'
 import { companyLegalInfo } from '../../lib/contacts-data'
 import { getSeriesSpec } from '../../data/series-descriptions'
@@ -60,9 +61,11 @@ function feedDate(): string {
   return `${local.toISOString().slice(0, 19)}+05:00`
 }
 
-/** В наличии, если хоть один цвет модели не «под заказ» (как бейдж на сайте). */
+// Reflex has no stock badge. Only report availability for confirmed stock.
 const isAvailable = (e: ModelEntry) =>
-  e.colors.some(c => !isMadeToOrder(e.seriesSlug, e.model.id, c.name))
+  e.colors.some(c => isReflexModel(e.model.id)
+    ? isInStock(e.model.id, c.name)
+    : !isMadeToOrder(e.seriesSlug, e.model.id, c.name))
 
 function offerXml(e: ModelEntry, site: URL): string {
   const spec     = getSeriesSpec(e.seriesSlug, e.coatingSlug)

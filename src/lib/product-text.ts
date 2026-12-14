@@ -13,6 +13,8 @@
 import type { ModelEntry } from './model-entries'
 import { describeTrim, lowerFirst } from './trim-labels'
 import { getSeriesSpec } from '../data/series-descriptions'
+import { REFLEX_SERIES_DESCRIPTION } from '../data/skrytye-dveri-products'
+import { hiddenOpening, isReflexModel } from './hidden-doors-catalog'
 import { pluralRu } from './plural'
 /** Склонение по числу — в lib/plural.ts (без зависимостей, его берут и клиентские острова) */
 export { pluralRu }
@@ -30,7 +32,7 @@ export const coatingPhrase = (coatingSlug: string, coatingName: string) =>
 
 type NamingInput = Pick<ModelEntry, 'seriesName' | 'coatingName' | 'coatingSlug'> & {
   seriesSlug?: string
-  model: Pick<ModelEntry['model'], 'name' | 'trim'>
+  model: Pick<ModelEntry['model'], 'name' | 'trim'> & { id?: string }
 }
 
 /* Латинские буквы, неотличимые на глаз от кириллических. */
@@ -99,7 +101,8 @@ export function productName(m: NamingInput, opts: { withBrand?: boolean } = {}):
   const headline = productHeadline(m)
   const coating  = m.coatingName && !hasWords(headline, m.coatingName) ? coatingInline(m) : ''
   const trim     = describeTrim(m.model.trim)?.phrase ?? ''
-  const head     = [doorType(m.seriesSlug), opts.withBrand ? BRAND : '', headline].filter(Boolean).join(' ')
+  const mirror   = isReflexModel(m.model.id) ? 'с зеркалом' : ''
+  const head     = [doorType(m.seriesSlug), opts.withBrand ? BRAND : '', headline, mirror].filter(Boolean).join(' ')
   return [head, coating, trim].filter(Boolean).join(', ')
 }
 
@@ -133,6 +136,7 @@ export function productTitle(m: NamingInput): string {
     `${short(full)} — Челябинск | ВФД`,
     `${short(full)} — Челябинск`,
     `${short(noTrim)} — купить в Челябинске | ВФД`,
+    ...(isReflexModel(m.model.id) ? [`Скрытая дверь ${productHeadline(m)} с зеркалом | ВФД`] : []),
   ]
   return candidates.find(t => t.length <= TITLE_MAX) ?? candidates[candidates.length - 1]!
 }
@@ -152,8 +156,12 @@ const stripDot = (s: string) => s.trim().replace(/\.+$/, '')
  * Маркетинговый текст серии (spec.description) сюда намеренно не берётся.
  */
 export function productDescription(m: ModelEntry): string {
+  const trim = describeTrim(m.model.trim)
+  if (isReflexModel(m.model.id)) {
+    const finish = [coatingInline(m), trim?.phrase].filter(Boolean).join(', ')
+    return `${REFLEX_SERIES_DESCRIPTION} Скрытый монтаж. ${hiddenOpening(m.model.id)} открывание. Покрытие — ${finish}.`
+  }
   const spec  = getSeriesSpec(m.seriesSlug, m.coatingSlug)
-  const trim  = describeTrim(m.model.trim)
   const parts: string[] = []
 
   const intro = [

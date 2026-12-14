@@ -9,7 +9,8 @@ import { accessoriesFor, CATEGORY_LABELS, CATEGORY_NOTES, PRICE_LIST_UPDATED } f
 import type { AccessoryCategory } from '../../data/accessories'
 import InfoImageViewer from '../../components/catalog/InfoImageViewer.vue'
 import InfoImageViewerIsland from '../../components/catalog/InfoImageViewerIsland.astro'
-import { hiddenBoxOf, HIDDEN_BOX_INFO, isHiddenSeries } from '../../lib/hidden-doors-catalog'
+import { hiddenBoxOf, HIDDEN_BOX_INFO, hiddenOpening, isHiddenSeries, isReflexModel } from '../../lib/hidden-doors-catalog'
+import { REFLEX_SERIES_DESCRIPTION } from '../../data/skrytye-dveri-products'
 import { articleImg } from '../../lib/article-images'
 import { describeTrim } from '../../lib/trim-labels'
 import { merchantPolicy } from '../../lib/contacts-data'
@@ -109,6 +110,8 @@ const coatingLanding = DOOR_CATEGORIES.find(c => c.coatingSlug === coatingSlug)
 /* Скрытая дверь «Секрет»: короб — часть товара (Стандарт или Лайт), у
    карточки нет погонажа и калькулятора наличников. */
 const hidden    = isHiddenSeries(seriesSlug)
+const reflex    = isReflexModel(model.id)
+const pricesHref = reflex ? '/catalog/skrytye-dveri/#reflex' : '/catalog/skrytye-dveri/#secret-prices'
 const hiddenBox = hiddenBoxOf(model.id)
 const boxInfo   = hiddenBox ? HIDDEN_BOX_INFO[hiddenBox] : null
 const boxImg    = boxInfo ? articleImg(boxInfo.image) : null
@@ -116,6 +119,7 @@ const boxImg    = boxInfo ? articleImg(boxInfo.image) : null
 const facts: { label: string; value: string; href?: string }[] = [
   ...(seriesName ? [{ label: 'Серия', value: seriesName, href: `/catalog/series/${seriesSlug}/` }] : []),
   ...(coatingName ? [{ label: 'Покрытие', value: coatingName }] : []),
+  ...(reflex ? [{ label: 'Открывание', value: hiddenOpening(model.id) }] : []),
   ...(trim ? [{ label: trim.kind === 'glass' ? 'Остекление' : 'Кромка', value: trim.label }] : []),
   ...(boxInfo ? [{ label: 'Короб', value: boxInfo.name.replace(/^Короб /, '') }] : []),
   ...(spec.thickness ? [{ label: 'Толщина', value: `${spec.thickness} мм` }] : []),
@@ -156,7 +160,7 @@ const structuredData = [{
         offers: {
           '@type':                  'Offer',
           priceCurrency:            'RUB',
-          availability:             'https://schema.org/InStoreOnly',
+          ...(!reflex && { availability: 'https://schema.org/InStoreOnly' }),
           seller:                   { '@type': 'Organization', name: 'Салон дверей ВФД' },
           price:                    minPrice,
           priceValidUntil:          new Date(Date.now() + 90 * 24 * 60 * 60 * 1000).toISOString().split('T')[0],
@@ -193,15 +197,16 @@ const structuredData = [{
         modelId={model.id}
         seriesSlug={seriesSlug}
         isNew={model.isNew}
-        calcHref={hidden ? '/catalog/skrytye-dveri/#secret-prices' : undefined}
+        calcHref={hidden ? pricesHref : undefined}
       >
         <h1 slot="head" class="product-title">
           <span class="product-title__type">{doorType(seriesSlug)}</span>
           {' '}<span class="product-title__name">{displayName}</span>
-          {coatingName && <span class="product-title__coating">{` ${coatingPhrase(coatingSlug, coatingName)}`}</span>}
+          {coatingName && <span class="product-title__coating">{` ${reflex ? 'с зеркалом' : coatingPhrase(coatingSlug, coatingName)}`}</span>}
         </h1>
 
         <div slot="details" class="product-details">
+          {reflex && <p class="mb-5">{REFLEX_SERIES_DESCRIPTION}</p>}
           {facts.length > 0 && (
             <dl class="product-facts">
               {facts.map(fact => (
@@ -233,7 +238,7 @@ const structuredData = [{
         <div>
           <h2 id="hidden-box-title" class="t-h2">{boxInfo.name} в разрезе</h2>
           <p class="hidden-box__text">{boxInfo.text}</p>
-          <a href="/catalog/skrytye-dveri/#secret-prices" class="product-coating-link">Сравнить Стандарт и Лайт</a>
+          <a href={pricesHref} class="product-coating-link">Сравнить Стандарт и Лайт</a>
         </div>
         <InfoImageViewerIsland
           variant="wide"
