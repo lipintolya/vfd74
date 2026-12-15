@@ -4,6 +4,8 @@
  * скрипта): оба рисуют один и тот же набор пунктов и одинаково выбирают
  * активный.
  */
+import { PARTITION_LEAD_TIME } from '../data/partition-timing'
+
 export interface MenuItem { href: string; label: string; desc: string }
 
 export interface NavLink {
@@ -48,7 +50,7 @@ export const MOBILE_MENU: readonly MenuGroup[] = [
   { label: 'Каталог', items: CATALOG_DROPDOWN },
   {
     label: 'Перегородки',
-    items: [{ href: '/partitions/', label: 'Алюминиевые перегородки', desc: 'Изготовление до 45 рабочих дней' }],
+    items: [{ href: '/partitions/', label: 'Алюминиевые перегородки', desc: PARTITION_LEAD_TIME }],
   },
   {
     label: 'Компания',

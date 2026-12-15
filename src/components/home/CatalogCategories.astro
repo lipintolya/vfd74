@@ -15,6 +15,7 @@ import SectionHeader from './SectionHeader.astro'
 import PhotoTiles, { type PhotoTile } from '../ui/PhotoTiles.astro'
 import { ENTRANCE_DOOR_MODELS, minPriceOf } from '../../data/entrance-doors'
 import { rub } from '../../data/services'
+import { PARTITION_LEAD_TIME } from '../../data/partition-timing'
 
 interface Props {
   /** Минимальная цена полотна по каталогу (getHomePromos) */
@@ -53,7 +54,7 @@ const CATEGORIES: PhotoTile[] = [
   },
   {
     title: 'Алюминиевые перегородки',
-    fact:  'Изготовление до 45 рабочих дней',
+    fact:  PARTITION_LEAD_TIME,
     href:  '/partitions/',
     cta:   'Смотреть перегородки',
     img: {

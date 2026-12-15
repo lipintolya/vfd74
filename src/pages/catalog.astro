@@ -28,6 +28,7 @@ import { COLOR_LINKS, STYLE_LINKS, TYPE_LINKS } from '../lib/site-links'
 import { ENTRANCE_DOOR_MODELS, minPriceOf } from '../data/entrance-doors'
 import { SECRET_MIN_BLADE_PRICE } from '../data/skrytye-dveri-products'
 import { rub } from '../data/services'
+import { PARTITION_LEAD_TIME } from '../data/partition-timing'
 import { pluralRu } from '../lib/plural'
 import { typograph } from '../lib/typograph'
 import { inStockCards } from '../lib/in-stock'
@@ -120,7 +121,7 @@ const otherSections: PhotoTile[] = [
   },
   {
     title: 'Алюминиевые перегородки',
-    fact:  'Изготовление до 45 рабочих дней',
+    fact:  PARTITION_LEAD_TIME,
     href:  '/partitions/',
     img: {
       src:    '/renders/home/cat-partitions-960.webp',

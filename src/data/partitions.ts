@@ -5,6 +5,7 @@
    ============================================================ */
 
 import renderIds from './partition-render-ids.json' with { type: 'json' }
+import { PARTITION_DAYS, PARTITION_LEAD_TIME, PARTITION_PRODUCTION } from './partition-timing'
 
 const STORAGE = '/media'
 const BASE    = `${STORAGE}/alum`
@@ -47,11 +48,11 @@ export const imgs = {
   sectional: `${BASE}/alum-3.webp`,
 }
 
-export const PARTITION_TIMING = 'Изготовление занимает до 45 рабочих дней после оформления заказа и утверждения чертежей. Даты передачи и монтажа согласуем отдельно и укажем в договоре до оплаты.'
+export const PARTITION_TIMING = `${PARTITION_PRODUCTION} Даты передачи и монтажа согласуем отдельно и укажем в договоре до оплаты.`
 export const PARTITION_QUOTE = 'После замера и получения всех данных обычно готовим расчёт и чертежи за один рабочий день. Дату выезда согласуем отдельно.'
 
 export const heroStats = [
-  { val: 'до 45', lbl: 'рабочих дней на изготовление', desc: 'После оформления заказа и утверждения чертежей' },
+  { val: PARTITION_DAYS, lbl: 'рабочих дней на изготовление', desc: 'После оформления заказа и утверждения чертежей' },
   { val: '3',   lbl: 'типа направляющих', desc: '1, 2 или 3 трека на выбор' },
   { val: '13+', lbl: 'цветов профиля',    desc: 'Порошковые и анодированные', cta: 'Рассчитать', href: 'https://t.me/vfddoors74' },
 ]
@@ -233,7 +234,7 @@ export const steps: Step[] = [
     title: 'Производство и монтаж',
     text:  PARTITION_TIMING,
     details: [
-      'Срок производства — до 45 рабочих дней',
+      PARTITION_LEAD_TIME,
       'Доставка и монтаж по Челябинску и области',
       'Гарантия на материалы и монтажные работы',
       'Постгарантийное обслуживание',

@@ -24,10 +24,11 @@ import {
   partitionBenefits, steps, sectionalModels, sectionalDecor, overlayModels, overlayDecor, cases,
   renderGallery, aspenCase,
 } from '../data/partitions'
+import { PARTITION_PRODUCTION } from '../data/partition-timing'
 import '../styles/partitions.css'
 
 const title       = 'Межкомнатные алюминиевые перегородки в Челябинске — цены | ВФД'
-const description = 'Алюминиевые перегородки GRAFIA. Изготовление до 45 рабочих дней после оформления заказа и утверждения чертежей. Замер по Челябинску бесплатно при заказе.'
+const description = `Алюминиевые перегородки GRAFIA. ${PARTITION_PRODUCTION} Замер по Челябинску бесплатно при заказе.`
 const canonicalUrl = Astro.site ? new URL('/partitions/', Astro.site).href : undefined
 
 const breadcrumbItems = [
