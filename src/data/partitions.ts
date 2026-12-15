@@ -5,7 +5,7 @@
    ============================================================ */
 
 import renderIds from './partition-render-ids.json' with { type: 'json' }
-import { PARTITION_DAYS, PARTITION_LEAD_TIME, PARTITION_PRODUCTION } from './partition-timing'
+import { PARTITION_DAYS, PARTITION_LEAD_TIME, PARTITION_PRODUCTION, PARTITION_START } from './partition-timing'
 
 const STORAGE = '/media'
 const BASE    = `${STORAGE}/alum`
@@ -49,10 +49,10 @@ export const imgs = {
 }
 
 export const PARTITION_TIMING = `${PARTITION_PRODUCTION} Даты передачи и монтажа согласуем отдельно и укажем в договоре до оплаты.`
-export const PARTITION_QUOTE = 'После замера и получения всех данных обычно готовим расчёт и чертежи за один рабочий день. Дату выезда согласуем отдельно.'
+export const PARTITION_QUOTE = 'После замера и получения всех данных обычно готовим расчёт за один рабочий день. Дату выезда согласуем отдельно.'
 
 export const heroStats = [
-  { val: PARTITION_DAYS, lbl: 'рабочих дней на изготовление', desc: 'После оформления заказа и утверждения чертежей' },
+  { val: PARTITION_DAYS, lbl: 'рабочих дней на изготовление', desc: PARTITION_START.charAt(0).toUpperCase() + PARTITION_START.slice(1) },
   { val: '3',   lbl: 'типа направляющих', desc: '1, 2 или 3 трека на выбор' },
   { val: '13+', lbl: 'цветов профиля',    desc: 'Порошковые и анодированные', cta: 'Рассчитать', href: 'https://t.me/vfddoors74' },
 ]
@@ -224,7 +224,6 @@ export const steps: Step[] = [
     text:  PARTITION_QUOTE,
     details: [
       'Профессиональный конфигуратор перегородок',
-      'Чертежи с точными размерами для подрядчиков',
       'Полная спецификация материалов и фурнитуры',
       'Отдельный расчёт доставки и монтажа',
     ],
@@ -349,7 +348,7 @@ export const cases: ProjectCase[] = [
       'Декор — V02',
       'Дверь — на скрытом коробе',
     ],
-    noteHtml: 'Изготавливаем перегородки по универсальным чертежам — оперативный расчёт стоимости в течение дня.<br/><br/><strong class="text-ink">Не отдельные элементы. Одна архитектура.</strong>',
+    noteHtml: 'Рассчитаем стоимость перегородок в течение дня.<br/><br/><strong class="text-ink">Не отдельные элементы. Одна архитектура.</strong>',
     social: true,
     images: [
       { src: '/media/promo_main/19.08.26(1).webp', alt: 'Дверь и гардеробная Grafia в чёрном матовом профиле — фото 1' },
