@@ -7,7 +7,7 @@
 const NBSP = '\u00a0'
 
 /** Дата, на которую цены актуальны (ГГГГ-ММ-ДД) */
-export const PRICES_DATE = '2026-12-13'
+export const PRICES_DATE = '2026-12-15'
 
 export const SERVICES = {
   /** Замер межкомнатных дверей по Челябинску — бесплатно при оформлении
