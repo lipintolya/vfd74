@@ -27,7 +27,7 @@ const INFO_CDN  = `${CDN}invisible_info/`
 // ── Информационные изображения ─────────────────────────────────
 export const INFO_IMAGES = {
   kompl:  `${INFO_CDN}invisible-kit-morelli.svg`,
-  lr:     `${INFO_CDN}invisible_lr.webp`,
+  lr:     `${INFO_CDN}invisible-opening.svg`,
   constr: `${INFO_CDN}invisible_constr.webp`,
 } as const
 

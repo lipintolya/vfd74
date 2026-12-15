@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="1020" viewBox="0 0 600 510" role="img" aria-labelledby="title">
+  <title id="title">Левая и правая скрытые двери с прямым и обратным открыванием</title>
+  <defs>
+    <pattern id="hatch" width="11" height="11" patternUnits="userSpaceOnUse">
+      <path d="M0 11 11 0" stroke="#96928c" stroke-width="1.5"/>
+    </pattern>
+    <g id="wall" stroke-width="2">
+      <path d="M0-29H68V-12H57V0H0Z" fill="url(#hatch)"/>
+      <path d="M57 0h8v-12M0-48V18"/>
+    </g>
+    <g id="opening">
+      <use href="#wall"/>
+      <use href="#wall" transform="translate(252 0) scale(-1 1)"/>
+    </g>
+    <g id="leaf">
+      <rect x="0" y="-8" width="120" height="8" fill="#f6f4f0"/>
+      <path d="M92-17h15v9m0 8v9H92"/>
+      <circle cx="0" cy="-4" r="3" fill="#353433"/>
+    </g>
+    <g id="direct">
+      <use href="#opening"/>
+      <path d="M186-4A120 120 0 0 1 169 58" stroke-dasharray="4 5" stroke-width="1.8"/>
+      <use href="#leaf" transform="translate(66 -4) rotate(31) translate(0 4)"/>
+    </g>
+    <g id="reverse">
+      <use href="#opening"/>
+      <path d="M66-4A120 120 0 0 1 83-66" stroke-dasharray="4 5" stroke-width="1.8"/>
+      <use href="#leaf" transform="translate(186 -4) rotate(211) translate(0 4)"/>
+    </g>
+    <g id="labels" font-size="21">
+      <text x="150" y="67">Прямое открывание</text>
+      <text x="150" y="92">наружу</text>
+      <text x="450" y="67">Обратное открывание</text>
+      <text x="450" y="92">внутрь</text>
+      <path d="M250 211v-22m-6 7 6-7 6 7m94 15v-22m-6 7 6-7 6 7" fill="none" stroke="#353433" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+      <text x="300" y="238">Скрытая сторона</text>
+    </g>
+  </defs>
+  <rect width="600" height="510" fill="#f6f4f0"/>
+  <path d="M24 255H576" stroke="#d8d4cd"/>
+  <g font-family="Arial, sans-serif" font-weight="bold" font-size="23" text-anchor="middle" fill="#242424">
+    <text x="300" y="35">Левая дверь (L)</text>
+    <text x="300" y="290">Правая дверь (R)</text>
+    <g font-weight="normal">
+      <use href="#labels"/>
+      <use href="#labels" y="255"/>
+    </g>
+  </g>
+  <g fill="none" stroke="#353433" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
+    <use href="#direct" x="24" y="169"/>
+    <use href="#reverse" x="324" y="169"/>
+    <use href="#direct" transform="translate(276 424) scale(-1 1)"/>
+    <use href="#reverse" transform="translate(576 424) scale(-1 1)"/>
+  </g>
+</svg>
