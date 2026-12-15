@@ -49,4 +49,6 @@ npm run dev
 
 ## Деплой
 
-`git push production main` → `post-receive` хук на VPS (Beget) выполняет `npm ci && npm run build` и синкает `dist/` в веб-рут nginx через `rsync`. Конфигурация — в [`deploy/`](deploy/).
+`npm run deploy` отправляет коммит локальной ветки `main` в `production`. Хук [`post-receive`](deploy/post-receive) на VPS выполняет `npm ci && npm run build` и публикует `dist/` через `rsync`. После подтверждения публикации скрипт отправляет тот же коммит в `github/main`.
+
+Если сервер не подтвердил новую публикацию, скрипт завершится с ошибкой и пропустит GitHub. Если сбой произошёл только на этапе GitHub, сайт уже обновлён. Повторите команду `git push github` с указанием коммита из сообщения об ошибке.

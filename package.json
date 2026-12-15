@@ -34,7 +34,7 @@
     "gen:coatings-article": "node scripts/gen-coatings-article-images.mjs",
     "gen:partitions-swatches": "node scripts/gen-partitions-color-swatches.mjs",
     "gen:portfolio-category": "node scripts/gen-portfolio-category-thumb.mjs",
-    "deploy": "git push production main"
+    "deploy": "bash scripts/deploy.sh"
   },
   "dependencies": {
     "@astrojs/markdoc": "^2.0.9",

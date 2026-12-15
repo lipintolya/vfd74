@@ -55,7 +55,7 @@ npm run media:sync          # Localize Supabase/cloud media URLs and generate mo
 npm run gen:model-thumbs    # Generate catalog thumbnails in public/renders/models/
 npm run gen:responsive      # Generate srcset variants for slides, promos, categories, and baseboard schema
 npm run media:check         # Verify that referenced /media/... assets exist in sources and the database
-npm run deploy              # git push production main; production deployment action
+npm run deploy              # Publish main to production, then sync the published commit to GitHub
 ```
 
 ## Supabase and data security
@@ -312,9 +312,11 @@ A request to fix, build, test, type-check, commit, or push code does not by
 itself authorize a production deployment. By default, limit work to local
 verification and preview.
 
-`npm run deploy` runs `git push production main`. On the VPS, a `post-receive`
+`npm run deploy` pushes the current local `main` commit to `production`. On the VPS, a `post-receive`
 hook checks out `main`, runs `npm ci && npm run build`, and synchronizes `dist/`
-to the nginx web root with rsync.
+to the nginx web root with rsync. After the hook confirms publication, the
+script pushes the same commit to `github/main`. If only GitHub sync fails,
+report both outcomes and retry the GitHub push separately.
 
 Do not circumvent this boundary by directly running the deployment hook, rsync,
 or an equivalent publishing command.
