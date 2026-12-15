@@ -55,8 +55,10 @@ const hours = saturday!.time === sunday!.time
         <ul class="ct-phones" role="list">
           {phones.map((p) => (
             <li>
-              <a href={`tel:${p.raw}`} class="ct-phone">{p.label}</a>
-              <span class="ct-phone__note">{p.title}</span>
+              <a href={`tel:${p.raw}`} class="ct-phone">
+                {p.label}
+                <span class="ct-phone__note">{p.title}</span>
+              </a>
             </li>
           ))}
         </ul>
@@ -132,7 +134,7 @@ const hours = saturday!.time === sunday!.time
 
       <div class="ct-legal">
         <div>
-          <h3 class="ct-subhead">Способы оплаты</h3>
+          <h3 class="t-h3 ct-subhead">Способы оплаты</h3>
           <ul class="ct-list" role="list">
             {paymentMethods.map((m) => (
               <li>
@@ -144,7 +146,7 @@ const hours = saturday!.time === sunday!.time
         </div>
 
         <div>
-          <h3 class="ct-subhead">Реквизиты</h3>
+          <h3 class="t-h3 ct-subhead">Реквизиты</h3>
           <dl class="ct-req">
             <div class="ct-req__wide">
               <dt>Индивидуальный предприниматель</dt>
@@ -184,10 +186,13 @@ const hours = saturday!.time === sunday!.time
 }
 @media (min-width: 1024px) {
   .ct-hero {
-    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
     gap: clamp(2.5rem, 5vw, 4.5rem);
   }
 }
+
+.ct-hero__text { container-type: inline-size; }
+.ct-hero h1 { text-wrap: balance; }
 
 .ct-lead {
   margin: 1.25rem 0 0;
@@ -197,17 +202,16 @@ const hours = saturday!.time === sunday!.time
 .ct-phones {
   display: flex;
   flex-wrap: wrap;
-  gap: 1.25rem 2.5rem;
-  margin: 2.25rem 0 0;
+  gap: 1.25rem 1.5rem;
+  margin: 1.75rem 0 0;
   padding: 0;
   list-style: none;
 }
-.ct-phones li {
+.ct-phone {
   display: flex;
   flex-direction: column;
-  gap: 0.25rem;
-}
-.ct-phone {
+  gap: 0.375rem;
+  min-height: 2.75rem;
   font-family: var(--font-display);
   font-size: var(--text-step-4);
   font-weight: 500;
@@ -221,20 +225,24 @@ const hours = saturday!.time === sunday!.time
 }
 .ct-phone:hover { color: var(--color-accent-hover); }
 .ct-phone__note {
+  font-family: var(--font-sans);
+  font-weight: 400;
+  letter-spacing: normal;
+  line-height: 1.4;
   font-size: 0.875rem;
   color: var(--color-fg-muted);
 }
 
 .ct-actions {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 0.625rem;
   margin-top: 2rem;
 }
-/* Где три кнопки не влезают в строку (телефон, узкая левая колонка на
-   1024–1279) — Telegram во всю ширину, ВКонтакте и MAX пополам под ним */
 :global(.ct-actions > .ct-action:first-child) { grid-column: 1 / -1; }
-@media (min-width: 480px) and (max-width: 1023px), (min-width: 1280px) {
+
+@container (min-width: 28rem) {
+  .ct-phone { font-size: var(--text-step-3); }
   .ct-actions { display: flex; flex-wrap: wrap; }
 }
 
@@ -280,7 +288,7 @@ const hours = saturday!.time === sunday!.time
 }
 @media (min-width: 1024px) {
   .ct-visit {
-    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
     gap: clamp(2.5rem, 5vw, 4.5rem);
   }
 }
@@ -346,9 +354,6 @@ const hours = saturday!.time === sunday!.time
 }
 .ct-subhead {
   margin: 0 0 0.5rem;
-  font-size: var(--text-step-2);
-  font-weight: 600;
-  color: var(--color-ink);
 }
 .ct-list {
   margin: 0;
@@ -363,12 +368,12 @@ const hours = saturday!.time === sunday!.time
   border-bottom: 1px solid var(--color-border);
 }
 .ct-list__title {
-  font-size: 0.9375rem;
+  font-size: 1rem;
   font-weight: 500;
   color: var(--color-ink);
 }
 .ct-list__text {
-  font-size: 0.875rem;
+  font-size: 0.9375rem;
   line-height: 1.5;
   color: var(--color-fg-muted);
 }
@@ -379,21 +384,25 @@ const hours = saturday!.time === sunday!.time
   gap: 0;
   margin: 0;
 }
-@media (min-width: 480px) {
-  .ct-req { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 1.5rem; }
+@media (min-width: 400px) {
+  .ct-req { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 1rem; }
   .ct-req__wide { grid-column: 1 / -1; }
+}
+@media (max-width: 1023px) {
+  .ct-req > div:nth-last-child(-n + 2) { grid-column: 1 / -1; }
 }
 .ct-req > div {
   padding: 0.875rem 0;
   border-bottom: 1px solid var(--color-border);
 }
 .ct-req dt {
-  font-size: 0.8125rem;
+  font-size: 0.875rem;
   color: var(--color-fg-muted);
 }
 .ct-req dd {
+  overflow-wrap: anywhere;
   margin: 0.125rem 0 0;
-  font-size: 0.9375rem;
+  font-size: 1rem;
   font-weight: 500;
   line-height: 1.45;
   color: var(--color-ink);

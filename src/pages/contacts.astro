@@ -56,6 +56,12 @@ const breadcrumbItems = [
   { label: 'Контакты' },
 ]
 
+const purchaseTopics = [
+  { id: 'order', label: 'Оформление заказа' },
+  { id: 'returns', label: 'Обмен и возврат' },
+  { id: 'warranty', label: 'Гарантия и отказ от работ' },
+  { id: 'claims', label: 'Как подать претензию' },
+]
 
 const faq = [
   {
@@ -110,13 +116,29 @@ const structuredData = [localBusinessSchema, faqSchema]
 
   <ContactsSection />
 
-  <section id="purchase" class="section pt-0 scroll-mt-28" aria-labelledby="purchase-title">
-    <div class="container">
-      <h2 id="purchase-title" class="t-h2 mb-6">Покупка, обмен и возврат</h2>
-      <div class="max-w-3xl space-y-4 leading-relaxed text-body">
-        <p>Продавец — {companyLegalInfo.fullName}. {companyLegalInfo.purchaseTerms}</p>
+  <section id="purchase" class="purchase bg-surface-warm" aria-labelledby="purchase-title">
+    <div class="container purchase-layout">
+      <div class="purchase-index">
+        <h2 id="purchase-title" class="t-h2">Покупка, обмен и возврат</h2>
+        <nav aria-labelledby="purchase-title">
+          {purchaseTopics.map(({ id, label }) => (
+            <a href={`#${id}`}>
+              {label}
+              <svg width="18" height="18" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                <path d="M4 10h12m-5-5 5 5-5 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+            </a>
+          ))}
+        </nav>
+      </div>
+      <div class="purchase-copy text-body">
+        <h3 id="order" class="t-h3">Оформление заказа</h3>
+        <p>Продавец — {companyLegalInfo.fullName}.</p>
+        <p>{companyLegalInfo.purchaseTerms}</p>
         <p>
           До заключения договора и оплаты сверьте изготовителя, размеры, цвет по образцу и состав комплекта.
+        </p>
+        <p>
           Для скрытых дверей проверьте расположение петель и зеркала, направление открывания и уровень пола.
           Для перегородок проверьте тип стекла, крепления и подготовку проёма. Рендер показывает пример интерьера.
         </p>
@@ -126,7 +148,7 @@ const structuredData = [localBusinessSchema, faqSchema]
           кроме случаев, когда закон допускает другую форму. В договоре укажите срок передачи товара
           и даты начала и окончания работ.
         </p>
-        <h3 class="t-h3 pt-3 text-ink">Если товар надлежащего качества</h3>
+        <h3 id="returns" class="t-h3">Если товар надлежащего качества</h3>
         <p>
           <strong>Покупка в салоне.</strong> Если товар не подошёл по форме, габаритам, фасону,
           расцветке, размеру или комплектации, потребитель вправе обменять его в течение 14 дней,
@@ -152,7 +174,7 @@ const structuredData = [localBusinessSchema, faqSchema]
           несёт покупатель. Деньги возвращают в течение десяти дней с предъявления требования
           за вычетом расходов продавца на доставку возвращаемого товара от покупателя.
         </p>
-        <h3 class="t-h3 pt-3 text-ink">Гарантия, недостатки и отказ от работ</h3>
+        <h3 id="warranty" class="t-h3">Гарантия, недостатки и отказ от работ</h3>
         <p>{companyLegalInfo.additional.warranty}</p>
         <p>
           При недостатках товара потребитель вправе потребовать замену, уменьшение цены,
@@ -160,6 +182,8 @@ const structuredData = [localBusinessSchema, faqSchema]
           на условиях статьи 18 Закона РФ «О защите прав потребителей». Продавец принимает товар
           и при необходимости проводит проверку качества. Покупатель вправе участвовать в ней.
           Если при отказе от покупки продавец требует вернуть товар с недостатками, он оплачивает возврат.
+        </p>
+        <p>
           Если товар с недостатками крупногабаритный или весит более 5 кг, продавец организует
           и оплачивает его доставку для ремонта, уценки, замены и обратную доставку покупателю.
         </p>
@@ -170,7 +194,7 @@ const structuredData = [localBusinessSchema, faqSchema]
           От работ или услуг также можно отказаться в любое время с оплатой фактически понесённых
           исполнителем расходов по этому договору.
         </p>
-        <h3 class="t-h3 pt-3 text-ink">Как обратиться с претензией</h3>
+        <h3 id="claims" class="t-h3">Как обратиться с претензией</h3>
         <p>
           Напишите в свободной форме на <a class="font-medium text-ink" href={`mailto:${companyLegalInfo.contacts.email}`}>{companyLegalInfo.contacts.email}</a> или передайте обращение лично либо почтой по адресу {companyLegalInfo.address.postal}.
           Укажите, как с вами связаться, что произошло и чего вы требуете.
@@ -186,9 +210,97 @@ const structuredData = [localBusinessSchema, faqSchema]
     </div>
   </section>
 
-  <section class="section pt-0">
+  <section class="section">
     <div class="container">
       <FaqAccordion items={faq} />
     </div>
   </section>
 </BaseLayout>
+
+<style>
+  .purchase {
+    padding-block: clamp(2.5rem, 5vw, 5rem);
+    scroll-margin-top: var(--header-height);
+  }
+
+  .purchase-layout {
+    display: grid;
+    gap: 2rem;
+  }
+
+  .purchase-index h2,
+  .purchase-copy h3 {
+    text-wrap: balance;
+  }
+
+  .purchase-index nav {
+    margin-top: 1.5rem;
+    border-top: 1px solid var(--color-border);
+  }
+
+  .purchase-index a {
+    scroll-margin-top: calc(var(--header-height) + 1rem);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    min-height: 3.25rem;
+    padding-block: 0.75rem;
+    border-bottom: 1px solid var(--color-border);
+    font-weight: 500;
+    color: var(--color-ink);
+  }
+
+  .purchase-index svg {
+    flex: none;
+    transform: rotate(90deg);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .purchase-index svg { transition: translate 180ms ease-out; }
+    .purchase-index a:is(:hover, :focus-visible) svg { translate: 0 3px; }
+  }
+
+  .purchase-copy {
+    max-width: 46rem;
+    line-height: 1.65;
+    overflow-wrap: anywhere;
+  }
+
+  .purchase-copy h3 {
+    scroll-margin-top: calc(var(--header-height) + 1.5rem);
+  }
+
+  .purchase-copy h3:not(:first-child) {
+    margin-top: 2rem;
+    border-top: 1px solid var(--color-border);
+    padding-top: 2rem;
+  }
+
+  .purchase-copy p { margin-top: 1rem; }
+  .purchase-copy strong { color: var(--color-ink); }
+
+  @media (width < 60rem) {
+    .purchase-layout { max-width: 50rem; }
+  }
+
+  @media (min-width: 60rem) {
+    .purchase-layout {
+      grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
+      align-items: start;
+      gap: clamp(2.5rem, 5vw, 5rem);
+    }
+
+    .purchase-index svg { transform: none; }
+    @media (prefers-reduced-motion: no-preference) {
+      .purchase-index a:is(:hover, :focus-visible) svg { translate: 3px 0; }
+    }
+  }
+
+  @media (min-width: 60rem) and (min-height: 36rem) {
+    .purchase-index {
+      position: sticky;
+      top: calc(var(--header-height) + 1.5rem);
+    }
+  }
+</style>
