@@ -26,7 +26,7 @@ const INFO_CDN  = `${CDN}invisible_info/`
 
 // ── Информационные изображения ─────────────────────────────────
 export const INFO_IMAGES = {
-  kompl:  `${INFO_CDN}invisible_kompl.webp`,
+  kompl:  `${INFO_CDN}invisible-kit-morelli.svg`,
   lr:     `${INFO_CDN}invisible_lr.webp`,
   constr: `${INFO_CDN}invisible_constr.webp`,
 } as const
@@ -153,7 +153,7 @@ export const FRAME_KIT = {
     'Алюминиевый профиль 54×43 мм',
     'Запил под ответную планку',
     'Ответная планка',
-    'Две скрытые петли №1',
+    'Две скрытые петли Morelli HH-24',
   ],
   colors: [
     { label: 'Чёрный',  inStock: 22 },
@@ -210,7 +210,7 @@ export const REFLEX_IMAGE           = '/renders/hidden-doors/reflex-900.webp'
 export const REFLEX_OPENING_DIAGRAM = '/media/invisible/opredelenie_storoni_otkrivaniya_dlya_zerkal.webp'
 export const REFLEX_SERIES_DESCRIPTION = '«Рефлекс» — серийная модель ВФД с зеркалом во всю высоту полотна.'
 export const REFLEX_FINISH = 'Финиш-грунт и зеркало с одной стороны'
-export const HIDDEN_KIT_TERMS = 'Комплект включает полотно, выбранный короб, ответную планку и две скрытые петли. Ручку, замок, отделку, доставку и монтаж согласуйте отдельно. До оплаты проверьте наличие, размеры, открывание и состав комплекта по спецификации.'
+export const HIDDEN_KIT_TERMS = 'Комплект включает полотно, выбранный короб, ответную планку и две скрытые петли Morelli HH-24. Ручку, замок, отделку, доставку и монтаж согласуйте отдельно. До оплаты проверьте наличие, размеры, открывание и состав комплекта по спецификации.'
 
 export type ReflexEdgeColor = 'black' | 'silver' | 'gold'
 

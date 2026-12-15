@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="1020" viewBox="0 0 600 510" role="img" aria-labelledby="title">
+  <title id="title">Комплект короба Invisible со скрытыми петлями Morelli HH-24</title>
+  <rect width="600" height="510" fill="#f6f4f0"/>
+  <path d="M24 148H576M24 240H576M24 332H576M24 424H576" stroke="#d8d4cd"/>
+  <g fill="none" stroke="#353433" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
+    <g transform="translate(24 46)">
+      <path d="M0 10h52v7h6V0h9M5 10v43h53V17M5 29h53M5 18h6m-6 26h6m47 0h-6M42 10v8H29"/>
+      <path d="M12 29h36l-5 5H17z" fill="#353433"/>
+    </g>
+    <g transform="translate(34 163)">
+      <rect x="0" y="0" width="19" height="62" rx="8"/>
+      <rect x="27" y="0" width="19" height="62" rx="8"/>
+      <path d="M9 21h28v20H9z" fill="#f6f4f0"/>
+      <path d="M9 10h1m26 0h1M9 52h1m26 0h1"/>
+    </g>
+    <rect x="46" y="255" width="22" height="62" rx="10"/>
+    <path d="M52 269h10v34H52zM31 404v-52h52" />
+    <g transform="translate(58 467) rotate(30)">
+      <path d="M-9-30H9v8H-9zM-5-22v40l5 8 5-8v-40M-6-12l12-4M-6-3l12-4M-6 6l12-4M-6 15l12-4"/>
+    </g>
+    <path d="M28 448h12l6 10-6 10H28l-6-10zM74 468h12l6 10-6 10H74l-6-10z"/>
+    <circle cx="34" cy="458" r="4"/><circle cx="80" cy="478" r="4"/>
+  </g>
+  <g font-family="Arial, sans-serif" font-size="21" fill="#242424">
+    <g font-weight="bold" font-size="23">
+      <text x="112" y="35">Алюминиевый короб Invisible</text>
+      <text x="112" y="188">Скрытые петли</text>
+      <text x="112" y="280">Ответная планка</text>
+      <text x="112" y="372">Алюминиевые уголки</text>
+      <text x="112" y="475">Комплект крепежа</text>
+    </g>
+    <text x="112" y="66">Петельная стойка с отверстиями</text>
+    <text x="112" y="93">под петли Morelli HH-24, беспетельная</text>
+    <text x="112" y="120">стойка и перемычка 1000 мм</text>
+    <text x="112" y="217">Morelli HH-24 — 2 шт.</text>
+    <text x="112" y="309">Для замка Morelli M1895</text>
+    <text x="112" y="401">Для крепления короба — 2 шт.</text>
+  </g>
+</svg>
