@@ -7,7 +7,7 @@ import { absolutizeAssets } from '../lib/media-path.mjs'
 import YandexMetrika from '../components/analytics/YandexMetrika.astro'
 import BackToTop from '../components/ui/BackToTop.astro'
 import SiteLinks from '../components/layout/SiteLinks.astro'
-import { HERO_COVER_IMAGE } from '../data/hero-image'
+import { DEFAULT_OG_IMAGE } from '../data/hero-image'
 
 interface Props {
   title?:         string
@@ -34,7 +34,7 @@ interface Props {
 const {
   title        = 'Двери ВФД на Кашириных — Салон дверей в Челябинске',
   description  = 'Фирменный салон дверей и алюминиевых перегородок на Братьев Кашириных 131Б. Работаем с 2014 года.',
-  ogImage      = HERO_COVER_IMAGE,
+  ogImage      = DEFAULT_OG_IMAGE,
   ogType       = 'website',
   noIndex      = false,
   canonical,
