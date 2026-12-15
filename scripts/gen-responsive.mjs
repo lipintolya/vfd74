@@ -30,6 +30,8 @@ const PUBLIC = new URL('../public/', import.meta.url)
 const S = [640, 960]
 
 const JOBS = [
+  { src: '/media/factory/factory_main.webp', out: '/renders/hero/factory', widths: [640, 960, 1440] },
+
   // HeroSlider.vue, слайды 2–4 (Иннова, Урбан)
   { src: '/media/Main_page_perfomance-covers/innova_render.webp', out: '/renders/hero/innova-render',      widths: S },
   { src: '/media/Main_page/left_bento/render_urban2.webp',        out: '/renders/hero/urban2-render',      widths: S },

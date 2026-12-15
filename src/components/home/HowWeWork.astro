@@ -3,6 +3,8 @@ import ProcessSteps from '../partitions/ProcessSteps.astro'
 import { howItWorksSteps } from '../../data/how-it-works'
 import { PRICES_DATE_LABEL } from '../../data/services'
 
+interface Props { compact?: boolean }
+const { compact = false } = Astro.props
 const hasMarks = howItWorksSteps.some((s) => s.price?.mark)
 ---
 
@@ -12,13 +14,13 @@ const hasMarks = howItWorksSteps.some((s) => s.price?.mark)
      следующая секция тоже останется без padding-top, белый зазор под
      полосой даёт этот margin. -->
 <section
-  class="section how-band bg-graphite"
+  class:list={['section how-band bg-graphite', { compact }]}
   aria-labelledby="how-we-work-heading"
 >
   <div class="container">
 
-    <header class="mb-10 grid gap-4 sm:mb-14 lg:mb-20 lg:grid-cols-12 lg:items-end lg:gap-8">
-      <h2 id="how-we-work-heading" class="t-h2 text-step-6 text-white lg:col-span-7">
+    <header class:list={['grid gap-4 lg:grid-cols-12 lg:items-end lg:gap-8', compact ? 'mb-8' : 'mb-10 sm:mb-14 lg:mb-20']}>
+      <h2 id="how-we-work-heading" class:list={['t-h2 text-white lg:col-span-7', !compact && 'text-step-6']}>
         Как мы работаем
       </h2>
       <p class="t-lead max-w-sm text-white/55 lg:col-span-5 lg:justify-self-end">
@@ -29,7 +31,7 @@ const hasMarks = howItWorksSteps.some((s) => s.price?.mark)
     <ProcessSteps items={howItWorksSteps} dark noteId="how-we-work-note" />
 
     {hasMarks && (
-      <p id="how-we-work-note" class="t-meta mt-10 max-w-xl text-white/45 sm:mt-14">
+      <p id="how-we-work-note" class:list={['t-meta max-w-xl', compact ? 'mt-8 text-white/65' : 'mt-10 sm:mt-14 text-white/45']}>
         * Цены актуальны на&nbsp;{PRICES_DATE_LABEL} Точную стоимость рассчитаем после замера.
       </p>
     )}
@@ -42,4 +44,20 @@ const hasMarks = howItWorksSteps.some((s) => s.price?.mark)
     padding-block: clamp(3.5rem, 8vw, 6.5rem);  /* без слоя — перебивает @layer components */
     margin-bottom: clamp(2.5rem, 4vw, 3.5rem);
   }
+  .how-band.compact { padding-block: clamp(2.5rem, 4vw, 3.5rem); }
+  .compact :global(.ps) {
+    --ps-signal: #fff;
+    --ps-num: rgb(255 255 255 / 0.8);
+  }
+  .compact :global(.ps-mark) {
+    display: inline-grid;
+    place-items: center;
+    vertical-align: middle;
+    width: 2.75rem;
+    height: 2.75rem;
+    border: 1px solid rgb(255 255 255 / 0.5);
+    border-radius: 50%;
+    padding-top: 0.25em;
+  }
+  .compact #how-we-work-note { scroll-margin-top: calc(var(--header-height) + 1rem); }
 </style>

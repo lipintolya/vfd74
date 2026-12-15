@@ -1,0 +1,17 @@
+---
+import { companyLegalInfo } from '../../lib/contacts-data'
+import { typograph } from '../../lib/typograph'
+
+const { address, workingHours } = companyLegalInfo
+const street = address.legal.replace(/^г\.\s*[^,]+,\s*/, '')
+---
+
+<div class="mt-6 grid gap-2 text-step-1 leading-relaxed">
+  <p>
+    <strong class="block font-semibold">{typograph(street)}</strong>
+    {typograph(address.entrance)}
+  </p>
+  <p class="flex flex-wrap gap-x-5">
+    {workingHours.shortDisplay.split(', ').map(period => <span>{period}</span>)}
+  </p>
+</div>

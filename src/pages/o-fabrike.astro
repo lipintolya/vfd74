@@ -9,58 +9,59 @@
  * официальный дилер, не сам завод.
  */
 import BaseLayout from '../layouts/BaseLayout.astro'
-import Breadcrumbs from '../components/ui/Breadcrumbs.astro'
-import SectionHeading from '../components/partitions/SectionHeading.astro'
+import AboutHero from '../components/about/AboutHero.astro'
+import VisitDetails from '../components/about/VisitDetails.astro'
+import Action from '../components/ui/Action.astro'
+import { FACADE_IMAGE } from '../lib/facade-image'
+import { typograph } from '../lib/typograph'
 import { companyLegalInfo } from '../lib/contacts-data'
 
 const HERO_IMAGE = '/media/factory/factory_main.webp'
-const FACTORY_CDN = '/media/factory/'
+const FACTORY_DIR = '/media/factory/'
 
 const title       = 'Фабрика дверей ВФД — о производителе, официальный дилер в Челябинске'
 const description = 'Кто производит двери ВФД: производство с 2002 года, собственные цеха и обработка стекла, 1200+ моделей. Официальный дилер в Челябинске — салон на Братьев Кашириных: замер, доставка, монтаж.'
 const canonicalUrl = Astro.site ? new URL('/o-fabrike/', Astro.site).href : undefined
 
-const phones = companyLegalInfo.contacts.phone
-const hours = companyLegalInfo.workingHours
-
-const breadcrumbItems = [
-  { label: 'Главная', href: '/' },
-  { label: 'О фабрике' },
-]
+const { address, contacts } = companyLegalInfo
 
 const factoryStats = [
-  { val: '2002',   lbl: 'год основания', desc: 'Первый деревообрабатывающий цех во Владимирской области' },
-  { val: '38 000', lbl: 'м² площадок',   desc: 'Собственные цеха, без аутсорса основного производства' },
-  { val: '850',    lbl: 'специалистов',  desc: 'Деревообработка, сборка, контроль качества' },
-  { val: '1200+',  lbl: 'моделей',       desc: 'Модельный ряд обновляется каждый сезон' },
+  { val: '2002', lbl: 'год основания фабрики' },
+  { val: '38 000 м²', lbl: 'площадь производства' },
+  { val: '850', lbl: 'специалистов' },
+  { val: '1 200+', lbl: 'моделей дверей' },
 ]
 
 const scaleStats = [
-  { val: '2000+', lbl: 'точек продаж',       desc: 'Дилерская сеть по всей России' },
-  { val: '10',    lbl: 'региональных складов', desc: 'Популярные модели не ждут неделями' },
-  { val: '10',    lbl: 'стран поставки',     desc: 'Продукция фабрики и за пределами России' },
+  { val: '2 000+', lbl: 'точек продаж' },
+  { val: '10', lbl: 'региональных складов' },
+  { val: '10', lbl: 'стран поставки' },
 ]
 
 const productionFeatures = [
   {
-    title: 'Автоматизированные линии',
-    text: 'Основное оборудование — немецкое и итальянское: точная геометрия полотна, ровные примыкания и одинаковый результат от партии к партии.',
-    image: `${FACTORY_CDN}card_1.webp`,
+    title: 'Обработка полотна',
+    text: 'Немецкие и итальянские автоматизированные линии помогают точно выдерживать размеры дверных полотен.',
+    image: `${FACTORY_DIR}card_1.webp`,
+    alt: 'Оператор у пульта управления станком',
   },
   {
-    title: 'Собственная обработка стекла',
-    text: 'Стекло для остеклённых моделей фабрика режет и обрабатывает сама — свобода в рисунке и размерах вставок, без срывов сроков по вине стороннего поставщика.',
-    image: `${FACTORY_CDN}card_2.webp`,
+    title: 'Работа со стеклом',
+    text: 'Фабрика сама режет и обрабатывает стекло для дверей с разными рисунками и размерами вставок.',
+    image: `${FACTORY_DIR}card_2.webp`,
+    alt: 'Мастера за рабочим столом в стекольном цехе',
   },
   {
-    title: 'Контроль на входе и на выходе',
-    text: 'Проверяется и сырьё, и готовое полотно перед отгрузкой — минимальный процент брака при приёмке, из-за которого обычно сдвигается монтаж.',
-    image: `${FACTORY_CDN}card_3.webp`,
+    title: 'Покрытия',
+    text: 'На фабрике испытывают новые материалы и текстуры. Среди собственных разработок ВФД — Эмалекс и Протач.',
+    image: `${FACTORY_DIR}card_4.webp`,
+    alt: 'Обработка детали на производственной линии ВФД',
   },
   {
-    title: 'Собственная разработка покрытий',
-    text: 'Фабрика тестирует новые материалы и текстуры и выпускает свои линейки покрытий — например, Эмалекс и Протач, помимо классических ПВХ, полипропилена и эмали.',
-    image: `${FACTORY_CDN}card_4.webp`,
+    title: 'Контроль качества',
+    text: 'Сначала специалисты проверяют сырьё при поступлении на фабрику, затем готовые двери перед отгрузкой.',
+    image: `${FACTORY_DIR}card_3.webp`,
+    alt: 'Сотрудник фабрики перемещает продукцию на складе',
   },
 ]
 
@@ -83,138 +84,107 @@ const structuredData = canonicalUrl ? [
   structuredData={structuredData}
 >
 
-  <div class="breadcrumb-bar">
-    <div class="container">
-      <Breadcrumbs items={breadcrumbItems} />
-    </div>
-  </div>
+  <AboutHero
+    breadcrumb="О фабрике"
+    title="Владимирская фабрика дверей"
+    image={{
+      src: HERO_IMAGE,
+      srcset: `/renders/hero/factory-640.webp 640w, /renders/hero/factory-960.webp 960w, /renders/hero/factory-1440.webp 1440w, ${HERO_IMAGE} 2205w`,
+      width: 2205,
+      height: 1103,
+      alt: 'Вид на производственные корпуса Владимирской фабрики дверей',
+    }}
+  >
+    С&nbsp;2002&nbsp;года ВФД выпускает межкомнатные двери во&nbsp;Владимирской области. Древесину и&nbsp;стекло обрабатывают в&nbsp;собственных цехах.
+    <Fragment slot="actions">
+      <Action href="/catalog/" variant="light">Каталог дверей</Action>
+      <Action href="#salon" variant="ghost" arrow={false}>Салон в Челябинске</Action>
+    </Fragment>
+  </AboutHero>
 
-  <!-- HERO — фото рядом с текстом, не отдельным блоком снизу: на мобильном
-       фото идёт первым (задаёт контекст сразу), на десктопе — справа. -->
-  <section class="section bg-white">
+  <section class="section" aria-label="Фабрика в цифрах">
     <div class="container">
-      <div class="grid grid-cols-1 items-center gap-8 lg:grid-cols-2 lg:gap-12">
-        <div class="order-2 lg:order-1">
-          <h1 class="t-h1 mb-5">Владимирская фабрика дверей: кто производит двери ВФД</h1>
-          <p class="m-0 mb-4 t-lead text-slate-600">
-            ВФД — российский производитель межкомнатных дверей с полным циклом: от обработки
-            материала до готового полотна. Производство началось в 2002 году с небольшого
-            деревообрабатывающего цеха во Владимирской области, сегодня это одно из крупнейших
-            предприятий отрасли в России и СНГ.
-          </p>
-          <p class="m-0 mb-6 t-lead text-slate-600">
-            Эта страница — о самом производителе. Мы — официальный дилер фабрики в Челябинске:
-            салон на Братьев Кашириных с живой экспозицией, замером и монтажом
-            собственной бригадой.
-          </p>
-          <a href="/catalog/" class="btn btn-primary">Смотреть каталог дверей ВФД</a>
-        </div>
-        <div class="order-1 overflow-hidden rounded-3xl lg:order-2">
-          <img
-            src={HERO_IMAGE}
-            alt="Производство Владимирской фабрики дверей"
-            width="1200"
-            height="900"
-            loading="eager"
-            fetchpriority="high"
-            decoding="async"
-            class="aspect-4/3 w-full object-cover lg:aspect-auto lg:h-full"
-          />
-        </div>
-      </div>
-
-      <div class="mt-12 lg:mt-16">
-        <p class="mb-4 text-xs text-slate-400">Данные приведены по материалам производителя.</p>
-        <div class="grid grid-cols-2 gap-x-6 gap-y-6 sm:grid-cols-4 sm:gap-x-8">
-          {factoryStats.map((s, i) => (
-            <div class:list={['flex flex-col', i > 0 && 'border-t pt-5 sm:border-t-0 sm:border-l sm:pt-0 sm:pl-6 border-slate-200']}>
-              <span class="t-stat block">{s.val}</span>
-              <span class="block text-sm font-semibold text-ink mt-1.5 leading-snug">{s.lbl}</span>
-              <span class="block text-xs text-slate-500 leading-snug mt-1">{s.desc}</span>
-            </div>
-          ))}
-        </div>
-      </div>
+      <dl class="grid grid-cols-2 gap-x-4 gap-y-6 md:grid-cols-[1fr_1.2fr_1fr_1fr] lg:grid-cols-4 lg:gap-8">
+        {factoryStats.map(s => (
+          <div class="flex flex-col gap-2 border-l border-border pl-2 sm:pl-3 xl:pl-6">
+            <dt class="text-step-1 text-body">{typograph(s.lbl)}</dt>
+            <dd class="t-stat order-first">{s.val}</dd>
+          </div>
+        ))}
+      </dl>
+      <p class="mt-5 text-step-0 text-body">По данным производителя</p>
     </div>
   </section>
 
-  <!-- ПРОИЗВОДСТВО -->
-  <section class="section bg-slate-50">
+  <section class="section" aria-labelledby="production-heading">
     <div class="container">
-      <SectionHeading title="Как фабрика производит двери" />
-      <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:gap-5">
+      <h2 id="production-heading" class="t-h2 mb-7 text-balance">Как производят двери ВФД</h2>
+      <div class="grid gap-x-6 gap-y-8 sm:grid-cols-2 lg:grid-cols-4">
         {productionFeatures.map(f => (
-          <article class="group overflow-hidden rounded-2xl border border-slate-200 bg-white transition-shadow duration-300 hover:shadow-lg hover:shadow-slate-200/60">
-            <div class="aspect-video w-full overflow-hidden bg-slate-100">
-              <img
-                src={f.image}
-                alt={f.title}
-                loading="lazy"
-                decoding="async"
-                width="640"
-                height="360"
-                class="h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-105"
-              />
-            </div>
-            <div class="p-[clamp(1.25rem,2.5vw,1.75rem)]">
-              <h3 class="mb-2 text-step-2 font-medium text-ink">{f.title}</h3>
-              <p class="m-0 text-sm leading-relaxed text-slate-600">{f.text}</p>
-            </div>
+          <article>
+            <img
+              src={f.image}
+              alt={f.alt}
+              loading="lazy"
+              decoding="async"
+              width="850"
+              height="850"
+              class="aspect-video w-full rounded-2xl object-cover lg:aspect-square"
+            />
+            <h3 class="t-h3 mt-5 mb-2">{typograph(f.title)}</h3>
+            <p class="leading-relaxed text-pretty text-body">{typograph(f.text)}</p>
           </article>
         ))}
       </div>
     </div>
   </section>
 
-  <!-- ЛОГИСТИКА — короткий текст + цифры рядом, не голый абзац. -->
-  <section class="section bg-white">
-    <div class="container">
-      <SectionHeading
-        title="Почему двери ВФД доступны в Челябинске быстро"
-        subtitle="Фабрика работает через дилерскую сеть, а склады распределены по регионам — популярные модели не нужно ждать с завода неделями. Наш салон в Челябинске обслуживается с ближайшего склада, а редкие артикулы и нестандарт мы заказываем под конкретный проект."
-      />
-      <div class="grid grid-cols-1 gap-3.5 sm:grid-cols-3 lg:gap-5">
+  <section class="bg-graphite text-white" aria-labelledby="delivery-heading">
+    <div class="container grid items-center gap-8 py-10 lg:grid-cols-2 lg:gap-14 lg:py-14">
+      <div>
+        <h2 id="delivery-heading" class="t-h2 mb-4 text-balance text-white">Как двери попадают в&nbsp;Челябинск</h2>
+        <p class="t-lead max-w-xl text-pretty text-white/80">
+          Популярные модели поступают в&nbsp;наш салон с&nbsp;ближайшего регионального склада.
+          Редкие модели и&nbsp;двери нестандартных размеров заказываем на&nbsp;фабрике под ваш проект.
+        </p>
+      </div>
+      <dl class="grid gap-4 sm:grid-cols-3">
         {scaleStats.map(s => (
-          <div class="rounded-2xl bg-graphite p-[clamp(1.5rem,3vw,2rem)] text-white">
-            <span class="block text-3xl font-medium leading-none sm:text-4xl">{s.val}</span>
-            <span class="mt-2 block text-sm font-semibold leading-snug">{s.lbl}</span>
-            <span class="mt-1 block text-xs leading-snug text-white/65">{s.desc}</span>
+          <div class="grid grid-cols-[6rem_1fr] items-baseline gap-2 border-t border-white/25 pt-4 sm:flex sm:flex-col">
+            <dt class="text-step-1 text-white/80">{typograph(s.lbl)}</dt>
+            <dd class="t-stat order-first text-white">{s.val}</dd>
           </div>
         ))}
-      </div>
+      </dl>
     </div>
   </section>
 
-  <!-- ДИЛЕР В ЧЕЛЯБИНСКЕ -->
-  <section class="section bg-slate-50">
-    <div class="container">
-      <div class="rounded-3xl border border-slate-200 bg-white p-[clamp(1.5rem,4vw,3rem)]">
-        <h2 class="t-h2 mb-3">Официальный дилер ВФД в Челябинске — салон на Братьев Кашириных</h2>
-        <p class="m-0 mb-6 max-w-2xl text-sm leading-relaxed text-slate-600 sm:text-base">
-          Мы не завод и не посредник с наценкой поверх наценки: мы фирменный салон, который
-          работает с фабрикой напрямую.
+  <section id="salon" class="section scroll-mt-24" aria-labelledby="salon-heading">
+    <div class="container grid items-center gap-6 lg:grid-cols-2 lg:gap-14">
+      <div>
+        <h2 id="salon-heading" class="t-h2 text-balance">Официальный дилер ВФД в&nbsp;Челябинске</h2>
+        <p class="t-lead mt-4 text-pretty text-body">
+          В&nbsp;<a href="/about/" class="text-link">нашем салоне</a> можно сравнить двери и&nbsp;покрытия вживую.
+          Поможем с&nbsp;выбором, организуем замер, доставку и&nbsp;монтаж.
         </p>
-
-        <div class="mb-6 flex flex-col gap-2 text-sm text-slate-600 sm:text-base">
-          <p class="m-0"><strong class="font-medium text-ink">Адрес:</strong> {companyLegalInfo.address.legal}</p>
-          <p class="m-0">
-            <strong class="font-medium text-ink">Телефон:</strong>{' '}
-            {phones.map((p, i) => (
-              <>
-                {i > 0 && ', '}
-                <a href={`tel:${p.raw}`} class="text-emerald-700 hover:text-emerald-800">{p.label}</a>
-              </>
-            ))}
-          </p>
-          <p class="m-0"><strong class="font-medium text-ink">Часы работы:</strong> {hours.weekdays.label}, Сб–Вс: {hours.saturday.opens}–{hours.saturday.closes}</p>
+        <VisitDetails />
+        <div class="flex flex-wrap gap-x-6">
+          {contacts.phone.map(p => (
+            <Action variant="text" href={`tel:${p.raw}`}>{p.label}</Action>
+          ))}
         </div>
-
-        <div class="flex gap-2.5 flex-wrap">
-          <a href="https://yandex.ru/maps/-/CPTwZPi-" target="_blank" rel="noopener noreferrer" class="btn btn-outline">Построить маршрут</a>
-          <a href="/contacts/" class="btn btn-primary">Записаться на замер</a>
+        <div class="mt-4 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
+          <Action href={address.routeUrl} target="_blank" rel="noopener noreferrer">Построить маршрут</Action>
+          <Action href="/contacts/" variant="outline" arrow={false}>Записаться на замер</Action>
         </div>
       </div>
+      <img
+        {...FACADE_IMAGE}
+        alt="Вывеска ВФД и лестница ко входу в салон со стороны улицы Чичерина"
+        loading="lazy"
+        decoding="async"
+        class="w-full rounded-3xl"
+      />
     </div>
   </section>
-
 </BaseLayout>

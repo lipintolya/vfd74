@@ -1,20 +1,10 @@
 ---
-/**
- * /about/ — «О салоне». Статичная страница без Vue-острова: всё содержимое в
- * HTML, JS только у лайтбокса (общий PhotoLightbox, client:only — тот же,
- * что на /partitions/).
- *
- * Порядок: кто мы и зачем приходить (первый экран с фото зала и тремя
- * фактами) → зал (лента фото) → как работаем (общая тёмная полоса главной)
- * → руководитель → оплата и реквизиты → вопросы.
- *
- * Факты — только из данных сайта: год, гарантия и реквизиты из
- * contacts-data.ts, «60+ моделей» — то же, что в FAQ и meta description.
- */
 import BaseLayout from '../layouts/BaseLayout.astro'
-import Breadcrumbs from '../components/ui/Breadcrumbs.astro'
+import AboutHero from '../components/about/AboutHero.astro'
+import VisitDetails from '../components/about/VisitDetails.astro'
+import Action from '../components/ui/Action.astro'
+import IconExpand from '../components/ui/icons/IconExpand.astro'
 import FaqAccordion from '../components/ui/FaqAccordion.astro'
-import SectionHeader from '../components/home/SectionHeader.astro'
 import HowWeWork from '../components/home/HowWeWork.astro'
 import PhotoLightbox from '../components/ui/PhotoLightbox.vue'
 import { companyLegalInfo } from '../lib/contacts-data'
@@ -28,11 +18,6 @@ const title       = 'О салоне дверей ВФД в Челябинске
 const description = 'Салон дверей ВФД на Братьев Кашириных, 131Б — официальный дилер Владимирской фабрики дверей в Челябинске с 2014 года. 60+ моделей в выставочном зале, замер и монтаж.'
 const canonicalUrl = Astro.site ? new URL('/about/', Astro.site).href : undefined
 
-const breadcrumbItems = [
-  { label: 'Главная', href: '/' },
-  { label: 'О нас' },
-]
-
 /* ── Фото зала ─────────────────────────────────────────────────
    Ресайзы 480/700/960/1280 — scripts/gen-about-images.mjs (оригиналы
    1920×2560 в public/media/about_page). 1280 открывается в лайтбоксе. */
@@ -40,31 +25,13 @@ const showroomSrcset = (name: string) =>
   [480, 700, 960, 1280].map((w) => `/renders/about/${name}-${w}.webp ${w}w`).join(', ')
 const showroomFull = (name: string) => `/renders/about/${name}-1280.webp`
 
-const HERO_PHOTO = {
-  name: 'g-1',
-  alt:  'Выставочный зал салона ВФД: межкомнатные двери в экспозиции и стенд с ручками',
-}
-/* Колонка фото на первом экране — 5/12 контейнера (80rem, поля 2rem, зазор
-   4rem ≈ 480px; на ≥1920px контейнер 96rem ≈ 590px). На телефоне — во всю
-   ширину контейнера. */
-const HERO_SIZES = '(min-width: 1920px) 590px, (min-width: 1280px) 480px, (min-width: 1024px) 38vw, calc(100vw - 2rem)'
-
 const SHOWROOM = [
   { name: 'g-2', alt: 'Классические двери с филёнками в экспозиции салона ВФД' },
   { name: 'g-3', alt: 'Стенды с дверными ручками в салоне ВФД' },
   { name: 'g-5', alt: 'Двери с тёмным полотном в зале салона ВФД' },
   { name: 'g-6', alt: 'Двери со стеклом и в синем цвете в зале салона ВФД' },
 ]
-/* Лента: на телефоне колонка 72%, на планшете 40%, на десктопе 4 в ряд */
-const SHOWROOM_SIZES = '(min-width: 1280px) 290px, (min-width: 1024px) 23vw, (min-width: 640px) 40vw, 72vw'
 const lightboxImages = SHOWROOM.map((p) => ({ src: showroomFull(p.name), alt: p.alt }))
-
-/* ── Факты первого экрана: цифра крупно, пояснение той же строкой ── */
-const FACTS = [
-  { value: String(founded), text: 'работаем с фабрикой напрямую' },
-  { value: '60+',           text: 'моделей в выставочном зале' },
-  { value: '12 мес.',       text: 'гарантия на монтаж' },
-]
 
 const DIRECTOR = {
   name:     director.fullName,
@@ -165,86 +132,52 @@ const faqSchema = {
   ogImage="https://vfd74.ru/renders/about/vfd-out-900.webp"
   structuredData={[storeSchema, aboutPageSchema, faqSchema]}
 >
-  <div class="breadcrumb-bar">
+  <AboutHero
+    breadcrumb="О нас"
+    title="Салон дверей ВФД в Челябинске"
+    image={{
+      src: '/renders/about/g-1-960.webp',
+      srcset: showroomSrcset('g-1'),
+      width: 1920,
+      height: 2560,
+      alt: 'Межкомнатные двери и стенд с ручками в салоне ВФД',
+    }}
+  >
+    Официальный дилер <a class="text-link" href="/o-fabrike/">Владимирской фабрики дверей</a> с&nbsp;{founded}&nbsp;года. Подбираем двери, замеряем проёмы и&nbsp;выполняем монтаж.
+    <Fragment slot="actions">
+      <Action href={address.routeUrl} variant="light" target="_blank" rel="noopener noreferrer">
+        Построить маршрут
+      </Action>
+      <Action href={`tel:${phone.raw}`} variant="ghost" arrow={false}>{phone.label}</Action>
+    </Fragment>
+    <VisitDetails slot="details" />
+  </AboutHero>
+
+  <section class="section" aria-labelledby="showroom-heading">
     <div class="container">
-      <Breadcrumbs items={breadcrumbItems} />
-    </div>
-  </div>
-
-  <!-- ── Первый экран: кто мы, три факта, как прийти ── -->
-  <section class="section" aria-labelledby="about-h1">
-    <div class="container ab-hero">
-      <div class="ab-hero-body">
-        <h1 id="about-h1" class="t-h1 ab-h1">Салон дверей ВФД в&nbsp;Челябинске</h1>
-
-        <!-- Строки внутри абзаца не переносить: сжатие HTML в Astro съедает
-             пробел на переносе рядом с тегом («скрытыеи входные»). -->
-        <p class="ab-lead">Фирменный салон <a href="/o-fabrike/">Владимирской фабрики дверей</a> с&nbsp;{founded}&nbsp;года. В&nbsp;одном зале&nbsp;— <a href="/catalog/">межкомнатные</a>, <a href="/catalog/skrytye-dveri/">скрытые</a> и&nbsp;<a href="/vhodnye-dveri/">входные двери</a>, <a href="/partitions/">алюминиевые перегородки</a> и&nbsp;<a href="/catalog/decor/">погонаж</a>. Замер и&nbsp;монтаж делаем сами, без посредников и&nbsp;субподрядчиков.</p>
-
-        <dl class="ab-facts">
-          {FACTS.map((f) => (
-            <div class="ab-fact">
-              <dt class="t-stat ab-fact-num">{f.value}</dt>
-              <dd class="ab-fact-text">{typograph(f.text)}</dd>
-            </div>
-          ))}
-        </dl>
-
-        <div class="ab-actions">
-          <a href={address.routeUrl} class="btn btn-primary ab-cta" target="_blank" rel="noopener noreferrer">
-            Построить маршрут
-            <svg class="btn-arrow-icon" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-              <path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
-            </svg>
-          </a>
-          <a href={`tel:${phone.raw}`} class="btn btn-outline ab-cta">{phone.label}</a>
-        </div>
-
-        <p class="ab-visit">
-          {address.legal.replace(/^г\. Челябинск, /, '')}, {address.entrance.charAt(0).toLowerCase() + address.entrance.slice(1)}.<br />
-          {workingHours.shortDisplay}, без выходных.
-        </p>
+      <div class="mb-6 grid gap-4 lg:mb-8 lg:grid-cols-2 lg:items-end lg:gap-10">
+        <h2 id="showroom-heading" class="t-h2 text-balance">Более 60&nbsp;моделей в&nbsp;выставочном зале</h2>
+        <p class="t-lead text-pretty text-body">Сравните <a class="text-link" href="/catalog/">межкомнатные</a>, <a class="text-link" href="/catalog/skrytye-dveri/">скрытые</a> и&nbsp;<a class="text-link" href="/vhodnye-dveri/">входные двери</a>. В&nbsp;зале также есть <a class="text-link" href="/partitions/">алюминиевые перегородки</a>, <a class="text-link" href="/catalog/decor/">погонаж</a>, образцы покрытий и&nbsp;фурнитуры.</p>
       </div>
 
-      <figure class="ab-hero-media">
-        <img
-          src={`/renders/about/${HERO_PHOTO.name}-960.webp`}
-          srcset={showroomSrcset(HERO_PHOTO.name)}
-          sizes={HERO_SIZES}
-          width="1920"
-          height="2560"
-          alt={HERO_PHOTO.alt}
-          loading="eager"
-          fetchpriority="high"
-          decoding="async"
-        />
-      </figure>
-    </div>
-  </section>
-
-  <!-- ── Зал: лента фото, по клику — лайтбокс ── -->
-  <section class="section rail-scope" aria-labelledby="showroom-heading">
-    <div class="container">
-      <SectionHeader
-        id="showroom-heading"
-        title="Выставочный зал"
-        lead="Более 60 моделей дверей, образцы покрытий, фурнитуры и профилей перегородок — всё можно посмотреть и сравнить до заказа."
-      />
-
-      <ul class="rail ab-rail" role="list" data-ab-gallery>
+      <ul class="grid grid-cols-2 gap-3 md:grid-cols-4 lg:gap-5" role="list" data-ab-gallery>
         {SHOWROOM.map((p, i) => (
           <li>
-            <button type="button" class="ab-shot" data-ab-open={i} aria-label={`Открыть фото: ${p.alt}`}>
+            <button type="button" class="ab-shot group" data-ab-open={i} aria-label={`Открыть фото: ${p.alt}`}>
               <img
                 src={`/renders/about/${p.name}-700.webp`}
                 srcset={showroomSrcset(p.name)}
-                sizes={SHOWROOM_SIZES}
+                sizes="(min-width: 1920px) 353px, (min-width: 1280px) 289px, (min-width: 768px) 24vw, 46vw"
                 width="1920"
                 height="2560"
                 alt={p.alt}
                 loading="lazy"
                 decoding="async"
+                class="w-full motion-safe:transition-transform motion-safe:duration-500 motion-safe:group-hover:scale-105"
               />
+              <span class="absolute right-3 bottom-3 grid size-8 place-items-center rounded-full bg-graphite/75 text-white">
+                <IconExpand />
+              </span>
             </button>
           </li>
         ))}
@@ -252,60 +185,48 @@ const faqSchema = {
     </div>
   </section>
 
-  <HowWeWork />
+  <HowWeWork compact />
 
-  <!-- ── Руководитель ── -->
   <section class="section" aria-label="Руководитель салона">
-    <div class="container ab-director">
-      <img
-        class="ab-director-photo"
-        src="/renders/about/director-500.webp"
-        srcset="/renders/about/director-500.webp 500w, /media/about_page/director.webp 853w"
-        sizes="(min-width: 1024px) 20rem, (min-width: 640px) 18rem, calc(100vw - 2rem)"
-        width="853"
-        height="1280"
-        alt={DIRECTOR.name}
-        loading="lazy"
-        decoding="async"
-      />
-
-      <figure class="ab-director-body">
-        <blockquote class="ab-quote">
-          <p>«{typograph(DIRECTOR.quote)}»</p>
+    <div class="container">
+      <figure class="mx-auto grid max-w-5xl grid-cols-[5rem_1fr] items-center gap-x-4 gap-y-6 sm:grid-cols-[30%_1fr] sm:gap-x-10 lg:gap-x-16">
+        <img
+          class="aspect-square w-full rounded-full object-cover object-top sm:row-span-2 sm:aspect-4/5 sm:rounded-3xl"
+          src="/renders/about/director-500.webp"
+          srcset="/renders/about/director-500.webp 500w, /media/about_page/director.webp 853w"
+          sizes="(min-width: 1100px) 290px, (min-width: 640px) 27vw, 80px"
+          width="853"
+          height="1280"
+          alt={DIRECTOR.name}
+          loading="lazy"
+          decoding="async"
+        />
+        <blockquote class="col-span-2 row-start-1 self-end sm:col-span-1 sm:col-start-2 text-step-4 leading-snug text-pretty text-ink">
+          «{typograph(DIRECTOR.quote)}»
         </blockquote>
-        <figcaption class="ab-sign">
-          <span class="ab-sign-name">{DIRECTOR.name}</span>
-          <span class="ab-sign-role">{typograph(DIRECTOR.position)}</span>
+        <figcaption class="grid gap-1 text-step-1 text-body sm:self-start">
+          <strong class="text-step-2 font-semibold text-ink">{DIRECTOR.name}</strong>
+          <span>{typograph(DIRECTOR.position)}</span>
+          <span>{typograph(director.experience)}</span>
         </figcaption>
-        <p class="ab-director-fact">
-          <span class="t-stat">20+ лет</span>
-          <span class="ab-fact-text">в&nbsp;дверной отрасли</span>
-        </p>
       </figure>
     </div>
   </section>
 
-  <!-- ── Оплата и реквизиты: фактами в тексте, без плиток ── -->
-  <section class="section" aria-labelledby="pay-heading">
-    <div class="container">
-      <SectionHeader id="pay-heading" title="Оплата и реквизиты" />
-
-      <div class="ab-pay">
-        <div>
-          <h3 class="t-h3 ab-pay-title">Оплата</h3>
-          <p class="ab-pay-text">
-            {typograph('Наличными или картой в салоне, по QR-коду СБП. Для юрлиц и ИП — по счёту, без НДС.')}
-          </p>
-        </div>
-        <div>
-          <h3 class="t-h3 ab-pay-title">Реквизиты</h3>
-          <p class="ab-pay-text ab-req">
-            {legalName}<br />
-            ИНН&nbsp;{requisites.inn}<br />
-            ОГРНИП&nbsp;{requisites.ogrnip}<br />
-            {address.legal}
-          </p>
-        </div>
+  <section class="section ab-pay bg-surface-warm" aria-labelledby="pay-heading">
+    <div class="container grid gap-6 md:grid-cols-2 lg:grid-cols-3 lg:gap-12">
+      <h2 id="pay-heading" class="t-h2 text-balance md:col-span-2 lg:col-span-1">Оплата и&nbsp;реквизиты</h2>
+      <div class="text-base leading-relaxed text-body">
+        <p>{typograph('В салоне можно оплатить заказ наличными, банковской картой или по QR-коду СБП. Для юридических лиц и ИП — по счёту без НДС.')}</p>
+        <Action href="/contacts/#purchase" variant="text">Покупка, обмен и возврат</Action>
+      </div>
+      <div class="text-base leading-relaxed text-body">
+        <p class="font-semibold text-ink">{legalName}</p>
+        <dl class="my-2 tabular-nums">
+          <div class="grid grid-cols-[6rem_1fr]"><dt>ИНН</dt><dd>{requisites.inn}</dd></div>
+          <div class="grid grid-cols-[6rem_1fr]"><dt>ОГРНИП</dt><dd>{requisites.ogrnip}</dd></div>
+        </dl>
+        <p>{typograph(address.legal).replace(/, (\d)/g, ', $1')}</p>
       </div>
     </div>
   </section>
@@ -313,7 +234,11 @@ const faqSchema = {
   <section class="section">
     <div class="container">
       <FaqAccordion items={faq} />
-      <p class="ab-more">Ещё по&nbsp;теме: <a href="/o-fabrike/">о&nbsp;фабрике-производителе</a>, <a href="/designers/">партнёрская программа для дизайнеров</a>, <a href="/contacts/">контакты и&nbsp;схема проезда</a>.</p>
+      <nav class="mt-8 flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:gap-6" aria-label="Подробнее о салоне">
+        <Action href="/contacts/" variant="primary">Контакты и схема проезда</Action>
+        <Action href="/o-fabrike/" variant="text">О фабрике ВФД</Action>
+        <Action href="/designers/" variant="text">Партнёрская программа для дизайнеров</Action>
+      </nav>
     </div>
   </section>
 
@@ -330,229 +255,21 @@ const faqSchema = {
 </script>
 
 <style>
-  /* ── Первый экран ── */
-  .ab-hero {
-    display: grid;
-    gap: 2rem;
-  }
-  @media (width >= 64rem) {
-    .ab-hero {
-      grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
-      gap: 4rem;
-      align-items: center;
-    }
-  }
-
-  .ab-h1 { margin: 0; text-wrap: balance; }
-
-  .ab-lead {
-    margin: 1.25rem 0 0;
-    max-width: 36rem;
-    font-size: var(--text-step-2);
-    line-height: 1.6;
-    color: #475569;  /* slate-600 */
-    text-wrap: pretty;
-  }
-  .ab-lead a,
-  .ab-more a {
-    color: var(--color-ink);
-    text-decoration: none;
-    transition: color var(--duration-base) var(--ease-out);
-  }
-  .ab-lead a:hover,
-
-
-  /* Факты: цифра крупно, пояснение той же строкой; на телефоне — столбиком,
-     с 40rem — в ряд. Без рамок и плашек. */
-  .ab-facts {
-    display: grid;
-    gap: 0.875rem;
-    margin: 2rem 0 0;
-  }
-  @media (width >= 40rem) {
-    .ab-facts {
-      grid-template-columns: repeat(3, auto);
-      justify-content: start;
-      gap: 2.5rem;
-    }
-  }
-  .ab-fact {
-    display: flex;
-    align-items: baseline;
-    gap: 0.625rem;
-  }
-  @media (width >= 40rem) {
-    .ab-fact { flex-direction: column; gap: 0.5rem; }
-  }
-  .ab-fact-num { margin: 0; white-space: nowrap; }
-  .ab-fact-text {
-    margin: 0;
-    max-width: 11rem;
-    font-size: var(--text-step-1);
-    line-height: 1.35;
-    color: #64748b;  /* slate-500 */
-  }
-
-  .ab-actions {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.75rem;
-    margin-top: 2.25rem;
-  }
-  .ab-cta:hover .btn-arrow-icon { transform: translateX(2px); }
-  @media (width < 30rem) {
-    .ab-cta { flex: 1 1 100%; }
-  }
-
-  .ab-visit {
-    margin: 1.25rem 0 0;
-    font-size: var(--text-step-1);
-    line-height: 1.55;
-    color: #64748b;
-  }
-
-  .ab-hero-media {
-    margin: 0;
-    overflow: hidden;
-    border-radius: 1.25rem;
-    background: #f1f5f9;  /* место под кадр, пока грузится */
-    aspect-ratio: 4 / 3;
-  }
-  @media (width >= 40rem) {
-    .ab-hero-media { border-radius: 1.5rem; }
-  }
-  @media (width >= 64rem) {
-    .ab-hero-media { aspect-ratio: 4 / 5; }
-  }
-  .ab-hero-media img {
-    display: block;
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    object-position: 50% 60%;
-  }
-
-  /* ── Лента зала ── */
-  .ab-rail {
-    --rail-col: 72%;
-    --rail-col-md: 40%;
-    --rail-cols-lg: 4;
-  }
   .ab-shot {
+    position: relative;
     display: block;
     width: 100%;
-    padding: 0;
-    border: 0;
     overflow: hidden;
-    border-radius: 1.25rem;
-    background: #f1f5f9;
-    aspect-ratio: 3 / 4;
+    border-radius: clamp(0.875rem, 2vw, var(--radius-card));
+    background: var(--color-surface-warm);
     cursor: zoom-in;
   }
   .ab-shot:focus-visible {
-    outline: 2px solid var(--color-accent-hover);
+    outline: 2px solid var(--color-ink);
     outline-offset: 3px;
   }
-  .ab-shot img {
-    display: block;
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    transition: transform 600ms var(--ease-out);
-  }
-  @media (hover: hover) {
-    .ab-shot:hover img { transform: scale(1.03); }
-  }
-
-  /* ── Руководитель: фото и цитата, открыто, без рамок ── */
-  .ab-director {
-    display: grid;
-    gap: 2rem;
-  }
-  @media (width >= 40rem) {
-    .ab-director {
-      grid-template-columns: 18rem minmax(0, 1fr);
-      gap: 2.5rem;
-      align-items: end;
-    }
-  }
-  @media (width >= 64rem) {
-    .ab-director {
-      grid-template-columns: 20rem minmax(0, 1fr);
-      gap: clamp(3rem, 6vw, 6rem);
-      align-items: center;
-    }
-  }
-  .ab-director-photo {
-    display: block;
-    width: 100%;
-    max-width: 20rem;
-    aspect-ratio: 3 / 4;
-    object-fit: cover;
-    object-position: 50% 22%;
-    border-radius: 1.25rem;
-    background: #f1f5f9;
-  }
-  .ab-director-body { margin: 0; }
-  .ab-quote { margin: 0; }
-  .ab-quote p {
-    margin: 0;
-    max-width: 40rem;
-    font-size: var(--text-step-4);
-    font-weight: 400;
-    line-height: 1.4;
-    letter-spacing: -0.01em;
-    color: var(--color-ink);
-    text-wrap: pretty;
-  }
-  .ab-sign {
-    display: flex;
-    flex-direction: column;
-    gap: 0.125rem;
-    margin-top: 1.5rem;
-  }
-  .ab-sign-name {
-    font-size: var(--text-step-2);
-    font-weight: 600;
-    color: var(--color-ink);
-  }
-  .ab-sign-role {
-    font-size: var(--text-step-1);
-    color: #64748b;
-  }
-  .ab-director-fact {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    gap: 0.625rem;
-    margin: 2rem 0 0;
-  }
-
-  /* ── Оплата и реквизиты ── */
   .ab-pay {
-    display: grid;
-    gap: 2rem;
-  }
-  @media (width >= 48rem) {
-    .ab-pay {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: clamp(2rem, 5vw, 4rem);
-    }
-  }
-  .ab-pay-title { margin: 0 0 0.75rem; }
-  .ab-pay-text {
-    margin: 0;
-    max-width: 30rem;
-    font-size: var(--text-step-2);
-    line-height: 1.6;
-    color: #475569;
-    text-wrap: pretty;
-  }
-  .ab-req { font-variant-numeric: tabular-nums; }
-
-  .ab-more {
-    margin: 1.5rem 0 0;
-    font-size: var(--text-step-1);
-    color: #64748b;
+    padding-block: clamp(2.5rem, 4vw, 3.5rem);
+    margin-bottom: clamp(2.5rem, 4vw, 3.5rem);
   }
 </style>

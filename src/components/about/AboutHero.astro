@@ -1,0 +1,88 @@
+---
+import Breadcrumbs from '../ui/Breadcrumbs.astro'
+import { typograph } from '../../lib/typograph'
+
+interface Props {
+  breadcrumb: string
+  title: string
+  image: {
+    src: string
+    srcset: string
+    alt: string
+    width: number
+    height: number
+  }
+}
+
+const { breadcrumb, title, image } = Astro.props
+---
+
+<div class="container about-crumbs">
+  <Breadcrumbs items={[{ label: 'Главная', href: '/' }, { label: breadcrumb }]} />
+</div>
+
+<section class="about-hero bg-graphite text-white" aria-labelledby="about-h1">
+  <img
+    {...image}
+    sizes="(min-width: 48rem) 68vw, 100vw"
+    loading="eager"
+    fetchpriority="high"
+    decoding="async"
+  />
+  <div class="container">
+    <div class="hero-copy">
+      <h1 id="about-h1" class="t-h1 text-balance text-white">{typograph(title)}</h1>
+      <p class="t-lead mt-4 text-pretty text-white/90"><slot /></p>
+      <div class="mt-6 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
+        <slot name="actions" />
+      </div>
+      <slot name="details" />
+    </div>
+  </div>
+</section>
+
+<style>
+  .about-crumbs { padding-block: 0.75rem; }
+  .about-crumbs :global(.breadcrumbs) { margin: 0; }
+  .about-crumbs :global(.breadcrumbs__link) {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+  }
+
+  .about-hero {
+    position: relative;
+    isolation: isolate;
+    display: grid;
+    align-items: center;
+    padding-block: clamp(9rem, 40vw, 15rem) 2rem;
+  }
+  .about-hero img {
+    position: absolute;
+    z-index: -1;
+    top: 0;
+    right: 0;
+    width: 100%;
+    height: clamp(14rem, 60vw, 22rem);
+    object-fit: cover;
+    mask-image: linear-gradient(black 30%, rgb(0 0 0 / 0.4) 63%, transparent 98%);
+  }
+  @media (width >= 48rem) {
+    .about-hero {
+      min-height: clamp(27rem, 36vw, 35rem);
+      padding-block: 3rem;
+    }
+    .about-hero img {
+      width: 68%;
+      height: 100%;
+      mask-image: linear-gradient(to right, transparent, rgb(0 0 0 / 0.2) 37%, black 70%);
+    }
+    .hero-copy { max-width: min(60%, 36rem); }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .hero-copy { animation: arrive 400ms var(--ease-out); }
+    @keyframes arrive {
+      from { opacity: 0; transform: translateY(0.5rem); }
+    }
+  }
+</style>
