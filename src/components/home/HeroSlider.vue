@@ -32,6 +32,8 @@ interface Slide {
   imagePosition?: string
   /** Подпись отрезка навигации — коротко, что на кадре */
   nav:    string
+  cta:    string
+  href:   string
   /** Текст под H1 — про то, что на фото. Факты — из series-descriptions.ts */
   lead:   string
 }
@@ -41,6 +43,8 @@ const slides: Slide[] = [
     id: 1,
     image: HERO_COVER_IMAGE,
     nav:  'Под дерево',
+    cta:  'Смотреть каталог',
+    href: '/catalog/',
     lead: 'Гладкое полотно под дерево и лаконичная чёрная ручка. Поможем подобрать цвет и фурнитуру под ваш интерьер.',
   },
   {
@@ -48,13 +52,17 @@ const slides: Slide[] = [
     image: '/media/Main_page_perfomance-covers/innova_render.webp',
     srcset: '/renders/hero/innova-render-640.webp 640w, /renders/hero/innova-render-960.webp 960w, /media/Main_page_perfomance-covers/innova_render.webp 1448w',
     nav:  'Иннова',
-    lead: 'Иннова в покрытии ПЭТ: мягкая на ощупь поверхность не собирает отпечатки, а полотно 39 мм из массива сосны и МДФ хорошо глушит звук.',
+    cta:  'Смотреть Иннова',
+    href: '/catalog/series/innova/',
+    lead: 'Иннова — глубокий цвет и мягкая на ощупь поверхность без следов от пальцев.',
   },
   {
     id: 3,
     image: '/media/Main_page/left_bento/render_urban2.webp',
     srcset: '/renders/hero/urban2-render-640.webp 640w, /renders/hero/urban2-render-960.webp 960w, /media/Main_page/left_bento/render_urban2.webp 1254w',
     nav:  'Урбан 2ГР',
+    cta:  'Смотреть Урбан',
+    href: '/catalog/series/urban/',
     lead: 'Урбан — строгая геометрия и алюминиевая кромка. Покрытие Эмалекс выглядит как эмаль и не боится царапин.',
   },
 ]
@@ -90,9 +98,12 @@ const tiles: Tile[] = [
 
 /* ── Slider state ── */
 const activeIndex     = ref(0)
+const activeSlide     = computed(() => slides[activeIndex.value]!)
+const ctaFocused      = ref(false)
 const touchStartX     = ref(0)
 const touchStartY     = ref(0)
-const isPaused        = ref(false)
+const pointerPaused   = ref(false)
+const isPaused        = computed(() => pointerPaused.value || ctaFocused.value)
 const autoplayEnabled = ref(true)
 /* Номер «прогона» таймера: ключ полоски прогресса — при каждом перезапуске
    таймера анимация начинается заново и идёт ровно в такт смене кадра */
@@ -118,7 +129,7 @@ let timer: ReturnType<typeof setInterval> | null = null
 const stop  = () => { if (timer !== null) { clearInterval(timer); timer = null } }
 const start = () => {
   stop()
-  if (!autoplayEnabled.value) return
+  if (!autoplayEnabled.value || isPaused.value) return
   cycle.value++
   timer = setInterval(() => {
     activeIndex.value = (activeIndex.value + 1) % slides.length
@@ -129,15 +140,15 @@ const next  = () => { activeIndex.value = (activeIndex.value + 1) % slides.lengt
 const prev  = () => { activeIndex.value = (activeIndex.value - 1 + slides.length) % slides.length }
 
 const goTo = (i: number) => { activeIndex.value = i; if (!isPaused.value) start() }
-const onMouseEnter = () => { isPaused.value = true;  stop() }
-const onMouseLeave = () => { isPaused.value = false; start() }
+watch(isPaused, paused => paused ? stop() : start())
+const onMouseEnter = () => { pointerPaused.value = true }
+const onMouseLeave = () => { pointerPaused.value = false }
 
 const onTouchStart = (e: TouchEvent) => {
   if (!e.touches[0]) return
   touchStartX.value = e.touches[0].clientX
   touchStartY.value = e.touches[0].clientY
-  isPaused.value = true
-  stop()
+  pointerPaused.value = true
 }
 
 const onTouchEnd = (e: TouchEvent) => {
@@ -147,7 +158,7 @@ const onTouchEnd = (e: TouchEvent) => {
   if (Math.abs(dx) > Math.abs(dy) && Math.abs(dx) > SWIPE_THRESHOLD) {
     dx > 0 ? next() : prev()
   }
-  setTimeout(() => { isPaused.value = false; start() }, 400)
+  setTimeout(onMouseLeave, 400)
 }
 
 const onKeyDown = (e: KeyboardEvent) => {
@@ -225,8 +236,13 @@ onUnmounted(stop)
               </div>
 
               <div class="hero-actions">
-                <a href="/catalog/" class="btn btn-light btn-split hero-cta">
-                  Смотреть каталог
+                <a
+                  :href="activeSlide.href"
+                  class="btn btn-light btn-split hero-cta"
+                  @focus="ctaFocused = true"
+                  @blur="ctaFocused = false"
+                >
+                  {{ activeSlide.cta }}
                   <svg class="btn-arrow-icon" viewBox="0 0 16 16" fill="none" aria-hidden="true">
                     <path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
                   </svg>
