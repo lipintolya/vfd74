@@ -24,6 +24,7 @@ const until = (iso: string) =>
 {active.length > 0 && (
   <section
     id="promo"
+    tabindex="-1"
     class="section promo-band bg-graphite"
     aria-labelledby="promo-heading"
     data-promo-section
@@ -107,6 +108,7 @@ const until = (iso: string) =>
 
 <style>
   .promo-band {
+    scroll-margin-top: var(--header-height);
     padding-block: clamp(3rem, 5vw, 4.5rem);
     border-bottom: 1px solid rgb(255 255 255 / 0.12);
   }

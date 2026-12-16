@@ -1,152 +1,250 @@
 ---
-/**
- * src/components/home/PromoStripBanner.astro
- *
- * Полоса «Бесплатный замер» на главной — во всю ширину экрана, тот же тёмный
- * тон, что у «Как мы работаем». Слева предложение и условие, справа действие:
- * оба номера салона кнопками (на десктопе tel: не набрать — номер виден
- * целиком; клик считается целью phone_click в Метрике). Основной — белая
- * кнопка, дополнительный — контурная: сразу видно, какой набирать первым.
- * Рядом ссылка на все акции.
- *
- * «Все акции» — не обычный якорь: страница длинная (~9-10к px), а ниже
- * лежат client:visible/client:idle острова — пока плавный скролл едет вниз,
- * их разметка догружается и меняет высоту документа под ногами (замерено:
- * +~440px за первые ~300мс), и скролл приземлялся мимо #promo. Мгновенный
- * прыжок (behavior:'instant') гонки не допускает.
- */
 import { companyLegalInfo } from '../../lib/contacts-data'
+import Action from '../ui/Action.astro'
+import IconArrowRight from '../ui/icons/IconArrowRight.astro'
 
 const phones = companyLegalInfo.contacts.phone
 ---
 
 <section class="measure-band" aria-labelledby="measure-band-heading">
   <div class="container measure-band__inner">
-    <div>
-      <h2 id="measure-band-heading" class="measure-band__title">
-        Бесплатный замер по&nbsp;Челябинску
-      </h2>
-      <p class="measure-band__text">
-        При заказе межкомнатных дверей в&nbsp;нашем салоне. Замерщик снимет
-        размеры проёма, а&nbsp;мы подготовим расчёт с&nbsp;учётом выбранной комплектации.
-      </p>
+    <h2 id="measure-band-heading" class="t-h2 measure-band__title">
+      Бесплатный замер в&nbsp;Челябинске
+    </h2>
+    <svg
+      class="measure-band__door"
+      viewBox="0 0 202 220"
+      width="202"
+      height="220"
+      fill="none"
+      stroke="currentColor"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+      aria-hidden="true"
+      data-measure-door
+    >
+      <path opacity=".24" d="M5 206h192M20 40h160M58 6v208M150 6v208" />
+      <path opacity=".35" stroke-dasharray="3 5" d="M104 10v204M18 127h165" />
+      <path class="measure-band__frame" pathLength="1" stroke-width="1.6" d="M58 206V40h92v166" />
+      <g class="measure-band__leaf">
+        <path stroke-width="1.6" d="M64 206V46h80v160" />
+        <path opacity=".7" d="M67 205V49h74v156zM75 57h58v62H75zM75 136h58v61H75z" />
+        <path opacity=".38" d="M78 60h52v56H78zM78 139h52v55H78z" />
+        <circle cx="76" cy="127" r="3" />
+        <path stroke-width="2.5" d="M76 127h12" />
+      </g>
+      <g class="measure-band__width">
+        <path d="M58 19h92M58 12v14M150 12v14" />
+        <path stroke-width="2" d="m54 23 8-8m84 8 8-8" />
+      </g>
+      <g class="measure-band__height">
+        <path d="M36 40v166M29 40h14M29 206h14" />
+        <path stroke-width="2" d="m32 44 8-8m-8 174 8-8" />
+      </g>
+    </svg>
+    <p class="measure-band__text">
+      При заказе межкомнатных дверей в&nbsp;нашем салоне.
+      Измерим проёмы и&nbsp;рассчитаем стоимость выбранного комплекта.
+    </p>
+
+    <div class="measure-band__calls" role="group" aria-labelledby="measure-booking">
+      <p id="measure-booking">Записаться на замер</p>
+      {phones.map((phone, i) => (
+        <Action
+          href={`tel:${phone.raw}`}
+          variant={i === 0 ? 'light' : 'ghost'}
+          arrow={false}
+          aria-label={`Записаться на замер, ${phone.title.toLowerCase()} ${phone.label}`}
+        >
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true">
+            <path d="M6.7 2.8H4.4a2 2 0 0 0-2 2.2 19 19 0 0 0 16.7 16.6 2 2 0 0 0 2.2-2v-2.4a2 2 0 0 0-1.5-2l-3.1-.8a2 2 0 0 0-1.9.5l-1.5 1.5a15 15 0 0 1-5.7-5.7l1.5-1.5a2 2 0 0 0 .5-1.9l-.9-3a2 2 0 0 0-2-1.5Z" />
+          </svg>
+          {phone.label}
+        </Action>
+      ))}
     </div>
 
-    <div class="measure-band__actions">
-      {phones.map((phone, i) => (
-        <a
-          href={`tel:${phone.raw}`}
-          class:list={['btn measure-band__call', i === 0 ? 'measure-band__call--main' : 'btn-ghost']}
-          aria-label={`Записаться на замер: ${phone.label}`}
-        >
-          {phone.label}
-        </a>
-      ))}
-      <a href="#promo" class="measure-band__link" data-promo-jump>
-        Все акции
-        <svg class="btn-arrow-icon" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-          <path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
-        </svg>
-      </a>
-    </div>
+    <Action href="/akcii/" variant="text-inverse" class="measure-band__link" data-promo-jump>
+      Все акции <IconArrowRight size={16} />
+    </Action>
   </div>
 </section>
 
 <script>
-  document.querySelectorAll<HTMLAnchorElement>('[data-promo-jump]').forEach((el) => {
-    el.addEventListener('click', (e) => {
-      const target = document.getElementById('promo')
-      if (!target) return
-      e.preventDefault()
-      target.scrollIntoView({ behavior: 'instant', block: 'start' })
-      history.pushState(null, '', '#promo')
-    })
+  const door = document.querySelector<SVGSVGElement>('[data-measure-door]')
+  // Keep the illustration complete on anchor navigation and without JS.
+  if (door && 'IntersectionObserver' in window &&
+      !matchMedia('(prefers-reduced-motion: reduce)').matches &&
+      door.getBoundingClientRect().top >= innerHeight) {
+    const threshold = 0.5
+    const observer = new IntersectionObserver(([entry]) => {
+      if (!entry || entry.intersectionRatio < threshold) return
+      door.dataset.measureDoor = 'shown'
+      observer.disconnect()
+    }, { threshold })
+    door.dataset.measureDoor = 'waiting'
+    observer.observe(door)
+  }
+
+  // Jump before lazy islands can shift the target. Keep the promotions page as a fallback.
+  document.querySelector<HTMLAnchorElement>('[data-promo-jump]')?.addEventListener('click', (event) => {
+    const target = document.getElementById('promo')
+    if (!target || target.hidden ||
+        event.ctrlKey || event.metaKey || event.altKey || event.shiftKey) return
+    event.preventDefault()
+    target.scrollIntoView({ behavior: 'instant', block: 'start' })
+    target.focus({ preventScroll: true })
+    history.pushState(null, '', '#promo')
   })
 </script>
 
 <style>
-  /* Не .section: соседняя секция ниже сохраняет свой padding-top (общее
-     правило зануляет его только после .section), а сверху воздух даёт
-     padding-bottom секции «Новинки» */
   .measure-band {
     background: var(--color-graphite);
     color: #fff;
+    scroll-margin-top: var(--header-height);
+    container: measure / inline-size;
   }
   .measure-band__inner {
     display: grid;
-    gap: 1.75rem;
-    padding-block: clamp(2.5rem, 6vw, 4rem);
+    grid-template-areas:
+      "title title"
+      "text door"
+      "calls calls"
+      "link link";
+    grid-template-columns: minmax(0, 1fr) clamp(5rem, 25vw, 8rem);
+    gap: 0.875rem 0.75rem;
+    align-items: center;
+    padding-block: 2rem 1rem;
   }
-  /* Два номера и ссылка рядом с текстом помещаются только на широком
-     экране; уже — действия под текстом */
-  @media (width >= 80rem) {
+  .measure-band__title {
+    grid-area: title;
+    color: inherit;
+    text-wrap: balance;
+  }
+  .measure-band__door {
+    grid-area: door;
+    width: 100%;
+    height: auto;
+    color: #ded8ce;
+  }
+  .measure-band__text {
+    grid-area: text;
+    max-width: 34rem;
+    font-size: var(--text-step-1);
+    line-height: 1.55;
+    color: rgb(255 255 255 / 0.76);
+    text-wrap: pretty;
+  }
+  .measure-band__calls {
+    grid-area: calls;
+    display: grid;
+    gap: 0.75rem;
+    padding-top: 1.25rem;
+    border-top: 0.0625rem solid rgb(255 255 255 / 0.2);
+    font-variant-numeric: tabular-nums;
+  }
+  .measure-band__calls p {
+    font-size: var(--text-step-2);
+    font-weight: 600;
+    text-align: center;
+  }
+  .measure-band__link {
+    grid-area: link;
+    justify-self: center;
+  }
+
+  @container measure (width < 20rem) {
     .measure-band__inner {
-      grid-template-columns: minmax(0, 1fr) auto;
-      align-items: center;
-      gap: 3rem;
+      grid-template-areas: "title" "door" "text" "calls" "link";
+      grid-template-columns: minmax(0, 1fr);
+      overflow-wrap: anywhere;
+    }
+    .measure-band__door { width: 5rem; justify-self: center; }
+    .measure-band__calls { grid-template-columns: minmax(0, 1fr); }
+  }
+  @container measure (width < 32rem) {
+    .measure-band__door { stroke-width: 1.8; }
+  }
+  @container measure (32rem <= width < 64rem) {
+    .measure-band__inner {
+      grid-template-areas:
+        "title door"
+        "text  door"
+        "calls calls"
+        "link  link";
+      grid-template-columns: minmax(0, 1fr) clamp(7rem, 22vw, 10rem);
+      column-gap: 1.5rem;
+    }
+    .measure-band__title { align-self: end; }
+    .measure-band__text { align-self: start; font-size: var(--text-step-2); }
+    .measure-band__calls {
+      grid-template-columns: 1fr 1fr;
+    }
+    .measure-band__calls p {
+      grid-column: 1 / -1;
+    }
+  }
+  @container measure (width >= 64rem) {
+    .measure-band__inner {
+      grid-template-areas:
+        "title door calls"
+        "text  door calls"
+        "link  door calls";
+      grid-template-columns: minmax(0, 1fr) clamp(8rem, 16vw, 13rem) clamp(14rem, 21vw, 17rem);
+      gap: 0.75rem clamp(1.5rem, 4vw, 4.5rem);
+      padding-block: clamp(2rem, 4vw, 3rem);
+    }
+    .measure-band__title { align-self: end; }
+    .measure-band__text { font-size: var(--text-step-2); }
+    .measure-band__calls {
+      grid-template-columns: 1fr;
+      border-top: 0;
+      padding: 0;
+    }
+    .measure-band__link { place-self: start; }
+  }
+  @media (height <= 30rem) {
+    @container measure (48rem <= width < 64rem) {
+      .measure-band__inner {
+        grid-template-areas:
+          "title door calls"
+          "text  door calls"
+          "link  door calls";
+        grid-template-columns: minmax(0, 1fr) 7rem 14rem;
+        gap: 0.5rem 1.25rem;
+        padding-block: 1.5rem;
+      }
+      .measure-band__text { font-size: var(--text-step-1); }
+      .measure-band__calls {
+        grid-template-columns: 1fr;
+        border-top: 0;
+        padding: 0;
+      }
+      .measure-band__link { place-self: start; }
     }
   }
 
-  .measure-band__title {
-    margin: 0;
-    font-size: var(--text-step-5);
-    font-weight: 500;
-    line-height: 1.15;
-    letter-spacing: -0.025em;
-    color: #fff;
-    text-wrap: balance;
-  }
-  .measure-band__text {
-    margin: 0.75rem 0 0;
-    max-width: 36rem;
-    font-size: var(--text-step-2);
-    line-height: 1.55;
-    color: rgb(255 255 255 / 0.62);
-    text-wrap: pretty;
-  }
+  @media (prefers-reduced-motion: no-preference) {
+    .measure-band__frame {
+      stroke-dasharray: 1;
+      transition: stroke-dashoffset 620ms var(--ease-out);
+    }
+    .measure-band__leaf {
+      transition: opacity 400ms 300ms ease-out;
+    }
+    .measure-band__width, .measure-band__height {
+      transform-box: fill-box;
+      transform-origin: center;
+      color: white;
+      transition: transform 440ms var(--ease-out) 480ms;
+    }
+    .measure-band__height { transition-delay: 660ms; }
 
-  .measure-band__actions {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 1rem 1.75rem;
-  }
-
-  /* Номера — цифрами одинаковой ширины, чтобы читались как номер.
-     Основной — белая кнопка, дополнительный — системная .btn-ghost */
-  .measure-band__call {
-    font-variant-numeric: tabular-nums;
-  }
-  .measure-band__call--main {
-    background: #fff;
-    color: var(--color-ink);
-  }
-  .measure-band__call--main:hover { background: #d1fae5; }  /* emerald-100 */
-  .measure-band__call:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
-
-  .measure-band__link {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.375rem;
-    min-height: 2.75rem;
-    padding-block: 0.5rem;  /* зона нажатия */
-    font-size: var(--text-step-1);
-    font-weight: 600;
-    color: rgb(255 255 255 / 0.75);
-    text-decoration: none;
-    touch-action: manipulation;
-    transition: color var(--duration-base) var(--ease-out);
-  }
-  .measure-band__link:hover { color: #fff; }
-  .measure-band__link:hover .btn-arrow-icon { transform: translateX(2px); }
-  .measure-band__link:focus-visible {
-    outline: 2px solid #fff;
-    outline-offset: 3px;
-    border-radius: 2px;
-  }
-
-  /* Телефон: кнопки во всю ширину, одна под другой — под большой палец */
-  @media (width < 30rem) {
-    .measure-band__call { width: 100%; }
+    [data-measure-door="waiting"] .measure-band__frame { stroke-dashoffset: 1; }
+    [data-measure-door="waiting"] .measure-band__leaf { opacity: 0; }
+    [data-measure-door="waiting"] .measure-band__width { transform: scaleX(0); }
+    [data-measure-door="waiting"] .measure-band__height { transform: scaleY(0); }
+    [data-measure-door="waiting"] > * { transition: none; }
   }
 </style>
