@@ -1,5 +1,5 @@
 /**
- * Генерирует public/renders/hero/hero-classic-mobile.webp — уменьшенную
+ * Генерирует public/renders/hero/hero-wood-mobile.webp — уменьшенную
  * (800w) версию обложки первого слайда HeroSlider (src/data/hero-image.ts).
  *
  * Зачем: оригинал на Yandex Cloud storage — storage не поддерживает resize
@@ -16,9 +16,9 @@ import sharp from 'sharp'
 import { writeFile, mkdir } from 'node:fs/promises'
 import { readMedia } from './lib/media.mjs'
 
-const SRC = '/media/Main_page_perfomance-covers/hero_classic.webp'
-const OUT = new URL('../public/renders/hero/hero-classic-mobile.webp', import.meta.url)
-const OUT_960 = new URL('../public/renders/hero/hero-classic-960.webp', import.meta.url)
+const SRC = '/media/Main_page_perfomance-covers/hero_wood.webp'
+const OUT = new URL('../public/renders/hero/hero-wood-mobile.webp', import.meta.url)
+const OUT_960 = new URL('../public/renders/hero/hero-wood-960.webp', import.meta.url)
 const WIDTH = 800
 const QUALITY = 72
 
@@ -39,4 +39,4 @@ await writeFile(OUT, thumb)
 const full960 = await sharp(buf).resize({ width: 960, withoutEnlargement: true }).webp({ quality: 76 }).toBuffer()
 await writeFile(OUT_960, full960)
 
-console.log(`hero-classic-mobile.webp: ${(buf.length / 1024).toFixed(0)}KB -> ${(thumb.length / 1024).toFixed(0)}KB, 960w: ${(full960.length / 1024).toFixed(0)}KB`)
+console.log(`hero-wood-mobile.webp: ${(buf.length / 1024).toFixed(0)}KB -> ${(thumb.length / 1024).toFixed(0)}KB, 960w: ${(full960.length / 1024).toFixed(0)}KB`)
