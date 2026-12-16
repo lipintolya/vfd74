@@ -12,7 +12,8 @@
  * Фото — ресайзы 640/960 (scripts/gen-responsive.mjs cat-) + оригинал.
  */
 import SectionHeader from './SectionHeader.astro'
-import PhotoTiles, { type PhotoTile } from '../ui/PhotoTiles.astro'
+import HomePhotoTiles from './HomePhotoTiles.astro'
+import type { PhotoTile } from '../ui/PhotoTiles.astro'
 import { ENTRANCE_DOOR_MODELS, minPriceOf } from '../../data/entrance-doors'
 import { rub } from '../../data/services'
 import { PARTITION_LEAD_TIME } from '../../data/partition-timing'
@@ -68,73 +69,13 @@ const CATEGORIES: PhotoTile[] = [
 ]
 ---
 
-<section class="section bg-white catalog-home" aria-labelledby="cat-heading">
+<section class="section bg-white" aria-labelledby="cat-heading">
   <div class="container">
-
     <SectionHeader
       id="cat-heading"
       title="Купить двери в Челябинске"
       lead="Межкомнатные и входные двери, алюминиевые перегородки — от официального дилера фабрики, с ценами в каталоге."
     />
-
-    <PhotoTiles items={CATEGORIES} />
-
+    <HomePhotoTiles items={CATEGORIES} />
   </div>
 </section>
-
-<style>
-  /* Mobile-first: карточки остаются достаточно низкими для быстрого
-     просмотра, но текст и действие не конкурируют с изображением. */
-  .catalog-home :global(.pt-grid) {
-    gap: 1rem;
-  }
-  .catalog-home :global(.pt-tile) {
-    aspect-ratio: 16 / 11;
-    min-height: 19rem;
-  }
-  .catalog-home :global(.pt-tile::before) { background: var(--tile-shade); }
-  .catalog-home :global(.pt-body) { padding: var(--tile-padding); }
-  .catalog-home :global(.pt-title) {
-    max-width: 18ch;
-  }
-  .catalog-home :global(.pt-fact) {
-    max-width: 32rem;
-  }
-
-  .catalog-home :global(.pt-link) { display: flex; }
-
-  /* Планшет: главная категория получает целую строку, две остальные —
-     равные колонки. Так текст не зажимается в три узких столбца. */
-  @media (width >= 48rem) {
-    .catalog-home :global(.pt-grid) {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 1.25rem;
-    }
-    .catalog-home :global(.pt-tile) {
-      min-height: 22rem;
-      aspect-ratio: 4 / 3;
-    }
-    .catalog-home :global(.pt-tile:first-child) {
-      grid-column: 1 / -1;
-      min-height: 25rem;
-      aspect-ratio: 2 / 1;
-    }
-  }
-
-  /* Десктоп: спокойный равный триптих в полную ширину контейнера. */
-  @media (width >= 64rem) {
-    .catalog-home :global(.pt-grid) {
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: clamp(1rem, 1.6vw, 1.5rem);
-    }
-    .catalog-home :global(.pt-tile),
-    .catalog-home :global(.pt-tile:first-child) {
-      grid-column: auto;
-      min-height: 31rem;
-      aspect-ratio: 4 / 5;
-    }
-    .catalog-home :global(.pt-title) {
-      font-size: var(--text-step-4);
-    }
-  }
-</style>

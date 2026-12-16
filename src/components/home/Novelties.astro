@@ -1,15 +1,8 @@
 ---
-/**
- * New products as a static editorial showcase.
- *
- * Product imagery and buying information live on separate surfaces so the
- * section remains visually distinct from the image-overlay home-page hero.
- * All products, prices and links are visible in the server-rendered document
- * without interaction or client-side JavaScript.
- */
-import Action from '../ui/Action.astro'
-import { rub } from '../../data/services'
+import HomePhotoTiles from './HomePhotoTiles.astro'
 import { typograph } from '../../lib/typograph'
+import type { PhotoTile } from '../ui/PhotoTiles.astro'
+import { rub } from '../../data/services'
 import type { HomePromo, PromoPrice } from '../../lib/home-promos'
 
 interface Props {
@@ -33,197 +26,114 @@ const imageSrcset = (src: string) => {
   const { width } = imageMeta(src)
   return `${base}-640.webp 640w, ${base}-960.webp 960w, ${src} ${width}w`
 }
+
+const tiles = items.map((item, index): PhotoTile => {
+  const prices: NonNullable<PhotoTile['prices']> = []
+  if (item.price) {
+    prices.push({
+      label: 'Полотно',
+      value: money(item.price),
+      old: item.price.old ? rub(item.price.old) : undefined,
+    })
+  }
+  if (item.kit) {
+    prices.push({
+      label: 'Комплект',
+      value: money(item.kit),
+      old: item.kit.old ? rub(item.kit.old) : undefined,
+    })
+  }
+
+  return {
+    title: item.title,
+    fact: [item.text, item.offer].filter(Boolean).join(' '),
+    prices,
+    href: item.cta.href,
+    cta: item.cta.label,
+    img: {
+      src: item.image,
+      srcset: imageSrcset(item.image),
+      alt: item.alt,
+      ...imageMeta(item.image),
+      sizes: `auto, (min-width: 64rem) min(33vw, 30rem), (min-width: 48rem) ${index === 0 ? '100vw' : '50vw'}, 100vw`,
+    },
+  }
+})
+
+const kits = items.flatMap(({ title, kit }) =>
+  kit ? [{ title, contents: `Полотно ${kit.includes}` }] : []
+)
 ---
 
 {items.length > 0 && (
   <section class="section bg-white" aria-labelledby="novelties-heading">
-    <div class="container nv-showcase">
-      <h2 id="novelties-heading" class="t-h2 nv-heading">Новинки</h2>
-
-      <div class="nv-grid">
-        {items.map((item) => {
-          const meta = imageMeta(item.image)
-
-          return (
-            <article class="nv-tile">
-              <div class="nv-media">
-                <img
-                  class="nv-image"
-                  src={item.image}
-                  srcset={imageSrcset(item.image)}
-                  sizes="auto, (min-width: 64rem) min(33vw, 30rem), (min-width: 40rem) 46vw, 100vw"
-                  alt={item.alt}
-                  width={meta.width}
-                  height={meta.height}
-                  loading="lazy"
-                  decoding="async"
-                />
-              </div>
-
-              <div class="nv-content">
-                <h3 class="t-h3">{typograph(item.title)}</h3>
-                <p class="nv-text">{typograph(item.text)}</p>
-
-                {item.offer && <p class="nv-offer">{typograph(item.offer)}</p>}
-
-                {(item.price || item.kit) && (
-                  <dl class="nv-buy">
-                    {item.price && (
-                      <div class="nv-row">
-                        <dt>Полотно</dt>
-                        <dd>
-                          {item.price.old && <s>{rub(item.price.old)}</s>}
-                          <span class="t-price">{money(item.price)}</span>
-                        </dd>
-                      </div>
-                    )}
-                    {item.kit && (
-                      <div class="nv-row">
-                        <dt>{typograph(`Комплект ${item.kit.includes}`)}</dt>
-                        <dd>
-                          {item.kit.old && <s>{rub(item.kit.old)}</s>}
-                          <span class="t-price--sm">{money(item.kit)}</span>
-                        </dd>
-                      </div>
-                    )}
-                  </dl>
-                )}
-
-                <Action href={item.cta.href} variant="outline" class="nv-cta">
-                  {item.cta.label}
-                </Action>
-              </div>
-            </article>
-          )
-        })}
+    <div class="container">
+      <div class="nv-header">
+        <h2 id="novelties-heading" class="t-h2">Новинки</h2>
+        {kits.length > 0 && (
+          <details class="nv-kits">
+            <summary class="btn btn-text">
+              Что в комплекте?
+              <svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true">
+                <path d="M4 10h12" />
+                <path class="nv-plus" d="M10 4v12" />
+              </svg>
+            </summary>
+            <dl class="nv-kit-list">
+              {kits.map(item => (
+                <div>
+                  <dt>{typograph(item.title)}</dt>
+                  <dd>{typograph(item.contents)}</dd>
+                </div>
+              ))}
+            </dl>
+          </details>
+        )}
       </div>
+      <HomePhotoTiles items={tiles} />
     </div>
   </section>
 )}
 
 <style>
-  .nv-showcase {
-    container: novelties / inline-size;
-  }
-  .nv-heading {
-    margin-bottom: clamp(1.25rem, 2.5vw, 2rem);
-  }
-  .nv-grid {
+  .nv-header {
     display: grid;
-    gap: 2.5rem;
+    container: novelty-heading / inline-size;
+    margin-bottom: clamp(1rem, 2vw, 1.75rem);
   }
-  .nv-tile {
-    position: relative;
+  .nv-header h2 {
+    align-self: start;
+    justify-self: start;
+    line-height: 3rem;
+  }
+  .nv-kits summary {
     display: flex;
-    flex-direction: column;
-    gap: 1.25rem;
-    min-width: 0;
+    width: fit-content;
+    list-style: none;
   }
-  .nv-media {
-    aspect-ratio: 1;
-    overflow: hidden;
-    border-radius: var(--radius-card);
-    background: var(--color-border);
-  }
-  .nv-image {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-  }
-  .nv-content {
-    display: flex;
-    flex: 1;
-    flex-direction: column;
-    color: var(--color-body);
+  .nv-kits summary::-webkit-details-marker { display: none; }
+  .nv-kits[open] .nv-plus { display: none; }
+  .nv-kit-list {
+    display: grid;
+    gap: 1rem;
+    padding-top: 1rem;
+    border-top: 0.0625rem solid var(--color-border);
     font-size: var(--text-step-1);
     line-height: 1.5;
+    color: var(--color-body);
   }
-  .nv-text, .nv-offer {
-    margin-top: 0.5rem;
-    text-wrap: pretty;
-  }
-  .nv-offer {
+  .nv-kit-list dt {
+    color: var(--color-ink);
     font-weight: 600;
   }
-  .nv-buy {
-    margin-top: auto;
-    padding-top: 1.25rem;
+  @container novelty-heading (width >= 18rem) {
+    .nv-header > * { grid-area: 1 / 1; }
+    .nv-kits summary { margin-inline-start: auto; }
   }
-  .nv-row {
-    display: flex;
-    justify-content: space-between;
-    align-items: baseline;
-    gap: 0.75rem;
-  }
-  .nv-row:first-child {
-    border-top: 0.0625rem solid var(--color-border);
-    padding-top: 1rem;
-  }
-  .nv-row + .nv-row {
-    margin-top: 0.5rem;
-  }
-  .nv-row dt {
-    text-wrap: balance;
-  }
-  .nv-row dd {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: flex-end;
-    align-items: baseline;
-    gap: 0.25rem 0.5rem;
-    white-space: nowrap;
-    color: var(--color-ink);
-  }
-  .nv-row s {
-    color: var(--color-body);
-    font-size: var(--text-step-0);
-  }
-  .nv-cta {
-    margin-top: 1.25rem;
-  }
-  /* Keep the stretched link anchored to the article during button interactions. */
-  .nv-grid .nv-tile .btn.nv-cta:is(:hover, :active) {
-    translate: none;
-  }
-  .nv-cta::after {
-    content: '';
-    position: absolute;
-    inset: 0;
-  }
-  @container novelties (36rem <= width < 56rem) {
-    .nv-tile {
-      display: grid;
-      grid-template-columns: 0.9fr 1.1fr;
-      gap: 1.5rem;
-    }
-    .nv-media {
-      position: relative;
-      aspect-ratio: auto;
-      min-height: 20rem;
-    }
-    .nv-image {
-      position: absolute;
-      inset: 0;
-    }
-    .nv-content {
-      align-self: center;
-    }
-  }
-  @container novelties (width >= 56rem) {
-    .nv-grid {
+  @container novelty-heading (width >= 56rem) {
+    .nv-kit-list {
       grid-template-columns: repeat(auto-fit, minmax(30%, 1fr));
-      gap: clamp(1rem, 1.8vw, 2rem);
-    }
-    .nv-tile:only-child .nv-media {
-      aspect-ratio: 2;
-    }
-  }
-  @media (hover: hover) and (prefers-reduced-motion: no-preference) {
-    .nv-image {
-      transition: transform 450ms var(--ease-out);
-    }
-    .nv-tile:hover .nv-image {
-      transform: scale(1.03);
+      gap: clamp(1rem, 1.6vw, 1.5rem);
     }
   }
 </style>

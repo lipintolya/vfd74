@@ -12,14 +12,15 @@ import { typograph } from '../../lib/typograph'
 
 export interface PhotoTile {
   title: string
-  /** Цена «от» или срок — одной строкой под названием */
+  /** Short product fact, price or lead time below the heading. */
   fact:  string | null
+  prices?: { label: string; value: string; old?: string }[]
   href:  string
   /** Короткая подпись назначения; по умолчанию — «Смотреть» */
   cta?:  string
   img:   {
     src: string
-    srcset: string
+    srcset?: string
     alt: string
     width: number
     height: number
@@ -40,7 +41,7 @@ const Heading = headingTag
 
 <ul class="pt-grid" role="list" data-tile-reveal>
   {items.map((c) => (
-    <li class="pt-tile" data-reveal-tile>
+    <li class:list={['pt-tile', { 'pt-tile--priced': c.prices?.length }]} data-reveal-tile>
       <img
         class="pt-img"
         data-reveal-img
@@ -55,10 +56,20 @@ const Heading = headingTag
       />
       <div class="pt-body" data-reveal-body>
         <Heading class="pt-title">{typograph(c.title)}</Heading>
-        {c.fact && <p class="pt-fact">{typograph(c.fact)}</p>}
-        <!-- Название уже на плитке — ссылка коротко «Смотреть»;
-             для скринридера её имя — название раздела -->
-        <a class="pt-link" href={c.href} aria-label={c.title}>
+        {(c.fact || !!c.prices?.length) && (
+          <div>
+            {c.fact && <p class="pt-fact">{typograph(c.fact)}</p>}
+            {!!c.prices?.length && <dl class="pt-prices">
+              {c.prices.map((price) => (
+                <div>
+                  <dt>{typograph(price.label)}</dt>
+                  <dd>{price.old && <s>{price.old}</s>}<strong>{price.value}</strong></dd>
+                </div>
+              ))}
+            </dl>}
+          </div>
+        )}
+        <a class="pt-link" href={c.href} aria-label={`${c.cta ?? 'Смотреть'} — ${c.title}`}>
           {c.cta ?? 'Смотреть'}
           <svg class="btn-arrow-icon" viewBox="0 0 16 16" fill="none" aria-hidden="true">
             <path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
@@ -153,6 +164,34 @@ const Heading = headingTag
     font-variant-numeric: tabular-nums;
     color: rgb(255 255 255 / 0.82);
   }
+
+  .pt-prices {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(7rem, 100%), 1fr));
+    max-width: 22rem;
+    gap: 0.75rem 1.5rem;
+    margin-top: 1rem;
+    font-variant-numeric: tabular-nums;
+  }
+  .pt-prices dt {
+    color: rgb(255 255 255 / 0.84);
+    font-size: var(--text-step-0);
+  }
+  .pt-prices dd {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    align-items: baseline;
+    margin-top: 0.125rem;
+    line-height: 1.25;
+    white-space: nowrap;
+  }
+  .pt-prices strong {
+    font-size: var(--text-step-3);
+    font-weight: 600;
+    letter-spacing: -0.02em;
+  }
+  .pt-prices s { opacity: 0.8; }
 
   /* Ссылка — вся плитка: ::after растянут на неё */
   .pt-link {

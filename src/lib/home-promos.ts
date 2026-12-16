@@ -34,7 +34,7 @@ export interface HomePromo {
   /** Стабильный ключ записи. */
   id:      string
   title:   string
-  /** Две короткие фразы живым текстом: что это и есть ли на складе.
+  /** На фото — один короткий факт о модели или наличии.
       Статус и свойства — словами, без плашек, списков и цветных строк */
   text:    string
   /** Условие акции — фразой над ценой */
@@ -51,7 +51,7 @@ export interface HomePromo {
 
 /** Состав комплекта межкомнатной двери (BASE_KIT_DESCRIPTION — короб
     2,5 шт, наличники 5 шт) — коротко для строки под ценой */
-const KIT_INTERIOR = 'с коробом и наличниками'
+const KIT_INTERIOR = 'с коробом и наличниками с обеих сторон'
 /** У скрытых дверей наличников нет — комплект: полотно и алюминиевый короб */
 const KIT_HIDDEN = 'с алюминиевым коробом'
 
@@ -102,7 +102,7 @@ export async function getHomePromos(): Promise<{
   const tehno: HomePromo = {
     id:     'tehno',
     title:  'Серия «Техно»',
-    text:   'Голубой, зелёный и тёмно-бежевый — три оттенка Эмалекса, доступные только в этой серии. В белом цвете — на складе.',
+    text:   'В белом цвете — на складе.',
     ...catalogPrices(tehnoCard),
     cta:    { label: 'Смотреть серию', href: '/catalog/series/tehno/' },
     image:  '/renders/home/tehno-1.webp',
@@ -112,7 +112,7 @@ export async function getHomePromos(): Promise<{
   const shtrih: HomePromo | null = shtrihCard ? {
     id:      'shtrih',
     title:   'Урбан Штрих 2А',
-    text:    'Чёрный молдинг подчёркивает высоту двери, а алюминиевая кромка защищает торцы. В наличии — модель в цвете «Эмалекс бежевый».',
+    text:    'Бежевый Эмалекс — на складе.',
     ...catalogPrices(shtrihCard),
     cta:     { label: 'Смотреть модель', href: `/models/${shtrihCard.slug}/` },
     image:   '/renders/home/shtrih-2a-1.webp',
@@ -140,9 +140,9 @@ export async function getHomePromos(): Promise<{
   const reflex: HomePromo = {
     id:      'reflex',
     title:   'Скрытая дверь «Рефлекс»',
-    text:    'Зеркало во всю высоту полотна скрывает вход в гардеробную. А в узкой прихожей остаётся место для шкафа или консоли.',
+    text:    'Зеркало во всю высоту полотна.',
     price:   { value: REFLEX_MIN_BLADE_PRICE, from: true },
-    kit:     { value: REFLEX_MIN_KIT_PRICE,   from: true, includes: KIT_HIDDEN },
+    kit:     { value: REFLEX_MIN_KIT_PRICE,   from: true, includes: `${KIT_HIDDEN}, ответной планкой и двумя скрытыми петлями` },
     cta:     { label: 'Смотреть «Рефлекс»', href: '/catalog/skrytye-dveri/#reflex' },
     image:   '/renders/home/reflex-1.webp',
     alt:     'Скрытая дверь с зеркалом «Рефлекс» — полотно заподлицо со стеной',

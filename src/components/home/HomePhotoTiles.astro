@@ -1,0 +1,88 @@
+---
+import PhotoTiles, { type PhotoTile } from '../ui/PhotoTiles.astro'
+
+interface Props {
+  items: PhotoTile[]
+}
+
+const { items } = Astro.props
+---
+
+<div class="catalog-home">
+  <PhotoTiles items={items} />
+</div>
+
+<style>
+  /* Mobile-first: карточки остаются достаточно низкими для быстрого
+     просмотра, но текст и действие не конкурируют с изображением. */
+  .catalog-home :global(.pt-grid) {
+    gap: 1rem;
+  }
+  .catalog-home :global(.pt-tile) {
+    aspect-ratio: 16 / 11;
+    min-height: 19rem;
+  }
+  .catalog-home :global(.pt-tile::before) { background: var(--tile-shade); }
+  .catalog-home :global(.pt-body) { padding: var(--tile-padding); }
+  .catalog-home :global(.pt-title) {
+    max-width: 18ch;
+  }
+  .catalog-home :global(.pt-fact) {
+    max-width: 32rem;
+  }
+
+  .catalog-home :global(.pt-link) { display: flex; }
+
+  /* Планшет: главная категория получает целую строку, две остальные —
+     равные колонки. Так текст не зажимается в три узких столбца. */
+  @media (48rem <= width < 64rem) {
+    .catalog-home :global(.pt-grid) {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 1.25rem;
+    }
+    .catalog-home :global(.pt-tile) {
+      min-height: 22rem;
+      aspect-ratio: 4 / 3;
+    }
+    .catalog-home :global(.pt-tile:first-child:nth-last-child(odd)) {
+      grid-column: 1 / -1;
+      min-height: 25rem;
+      aspect-ratio: 2 / 1;
+    }
+  }
+
+  /* Десктоп: спокойный равный триптих в полную ширину контейнера. */
+  @media (width >= 64rem) {
+    .catalog-home :global(.pt-grid) {
+      grid-template-columns: repeat(auto-fit, minmax(30%, 1fr));
+      gap: clamp(1rem, 1.6vw, 1.5rem);
+    }
+    .catalog-home :global(.pt-tile) {
+      min-height: 31rem;
+      aspect-ratio: 4 / 5;
+    }
+    .catalog-home :global(.pt-title) {
+      font-size: var(--text-step-4);
+    }
+  }
+  /* Let priced tiles grow with the text, including at larger font sizes. */
+  .catalog-home :global(.pt-tile.pt-tile--priced) {
+    aspect-ratio: auto;
+    min-height: clamp(23rem, 61vw, 27rem);
+    --tile-shade: linear-gradient(to top, rgb(0 0 0 / 0.94), rgb(0 0 0 / 0.7) 43%, transparent 85%);
+  }
+  .catalog-home :global(.pt-tile--priced .pt-body) {
+    padding: 8rem clamp(1.25rem, 2vw, 1.75rem) 1.375rem;
+  }
+  .catalog-home :global(.pt-tile--priced .pt-title) {
+    max-width: none;
+  }
+  .catalog-home :global(.pt-tile--priced .pt-img) {
+    object-position: center 8%;
+  }
+  @media (width >= 64rem) {
+    .catalog-home :global(.pt-tile.pt-tile--priced) {
+      min-height: clamp(29rem, 36vw, 34rem);
+    }
+  }
+</style>
