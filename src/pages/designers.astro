@@ -1,4 +1,5 @@
 ---
+import { MAX_URL, VK_URL } from '../lib/contacts-data'
 import BaseLayout from '../layouts/BaseLayout.astro'
 import Breadcrumbs from '../components/ui/Breadcrumbs.astro'
 import FaqAccordion from '../components/ui/FaqAccordion.astro'
@@ -6,7 +7,6 @@ import SectionHeading from '../components/partitions/SectionHeading.astro'
 import ProcessSteps from '../components/partitions/ProcessSteps.astro'
 
 const PHONE = '+79000297888'
-const TG    = 'https://t.me/vfddoors74'
 
 /* ════════════════════════════════════════════════════════════
    ИЗОБРАЖЕНИЯ
@@ -52,7 +52,7 @@ const crossLinks = [
 const heroStats = [
   { val: '150+',  lbl: 'реализованных проектов', desc: 'с дизайнерами и архитекторами Челябинска' },
   { val: 'Бонус', lbl: 'за реализованный проект', desc: 'размеры бонусов определяются при встрече с руководителем салона' },
-  { val: '5 минут', lbl: 'на ответ менеджера', desc: 'Пришлите проект в Telegram или в любом удобном для вас мессенджере' },
+  { val: '5 минут', lbl: 'на ответ менеджера', desc: 'Пришлите проект в MAX или ВКонтакте' },
 ]
 
 const partnerEligibility = [
@@ -120,7 +120,7 @@ const steps: Step[] = [
   {
     num: '01',
     title: 'Вы отправляете проект',
-    text: 'Делитесь концепцией, планировкой или техническим заданием в Telegram — без долгих согласований.',
+    text: 'Делитесь концепцией, планировкой или техническим заданием в MAX или ВКонтакте — без долгих согласований.',
     details: ['Примеры понравившихся интерьеров', 'Можно прислать просто фото объекта'],
   },
   {
@@ -211,7 +211,7 @@ const faq = [
   },
   {
     q: 'Как получить консультацию по проекту?',
-    a: 'Напишите в Telegram или позвоните — пришлите проект или фото объекта, и мы предложим решения в течение рабочего дня.',
+    a: 'Напишите в MAX или ВКонтакте либо позвоните — пришлите проект или фото объекта, и мы предложим решения в течение рабочего дня.',
   },
 ]
 
@@ -283,7 +283,8 @@ const structuredData = canonicalUrl ? [
             и платим бонус за каждый реализованный проект.
           </p>
           <div class="flex gap-2.5 flex-wrap">
-            <a href={TG} target="_blank" rel="noopener" class="btn btn-primary">Стать партнёром</a>
+            <a href={MAX_URL} target="_blank" rel="noopener" class="btn btn-primary">Стать партнёром</a>
+            <a href={VK_URL} target="_blank" rel="noopener noreferrer" class="btn btn-outline">ВКонтакте</a>
             <a href={CATALOG_HREF} target="_blank" rel="noopener" class="btn btn-outline">Получить каталог</a>
           </div>
         </div>

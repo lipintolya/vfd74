@@ -75,7 +75,6 @@ const devTrigger = useTemplateRef<HTMLButtonElement>('devTriggerEl')
 const devPanel    = useTemplateRef<HTMLDivElement>('devPanelEl')
 
 const DEV_CONTACTS = {
-  telegram: 'https://t.me/tolyalipin',
   email:    'ttolyalipin@gmail.com',
   github:   'https://github.com/lipintolya',
 }
@@ -232,37 +231,15 @@ onUnmounted(() => {
             </p>
             <!-- Socials -->
             <div class="flex gap-4 mt-5" role="list" aria-label="Социальные сети">
-              <div role="listitem">
+              <div v-for="social in companyLegalInfo.socialMedia" :key="social.name" role="listitem">
                 <a
-                  href="https://vk.com/vfddoors74"
+                  :href="social.url"
                   target="_blank"
                   rel="noopener noreferrer"
-                  aria-label="ВКонтакте (открывается в новой вкладке)"
-                  class="opacity-60 hover:opacity-100 transition-opacity duration-200 block"
+                  :aria-label="`${social.label} (открывается в новой вкладке)`"
+                  class="flex size-11 items-center justify-center opacity-60 hover:opacity-100 transition-opacity duration-200"
                 >
-                  <img src="/icons/w_vk.webp" alt="" class="w-6 h-6" width="24" height="24" loading="eager" fetchpriority="high" />
-                </a>
-              </div>
-              <div role="listitem">
-                <a
-                  href="https://t.me/vfddoors74"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  aria-label="Telegram (открывается в новой вкладке)"
-                  class="opacity-60 hover:opacity-100 transition-opacity duration-200 block"
-                >
-                  <img src="/svg/w_tg_logo.svg" alt="" class="w-6 h-6" width="24" height="24" loading="eager" fetchpriority="high" />
-                </a>
-              </div>
-              <div role="listitem">
-                <a
-                  href="https://max.ru/id452402308842_biz"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  aria-label="Max (открывается в новой вкладке)"
-                  class="opacity-60 hover:opacity-100 transition-opacity duration-200 block"
-                >
-                  <img src="/icons/w_max.webp" alt="" class="w-6 h-6" width="24" height="24" loading="eager" fetchpriority="high" />
+                  <img :src="social.lightIcon" alt="" width="24" height="24" />
                 </a>
               </div>
             </div>
@@ -607,19 +584,6 @@ onUnmounted(() => {
 
             <!-- Контакты -->
             <div class="mt-6 flex flex-col gap-2">
-              <a
-                :href="DEV_CONTACTS.telegram"
-                target="_blank"
-                rel="noopener noreferrer"
-                class="group flex items-center justify-between gap-3 rounded-full bg-white py-1.5 pl-5 pr-1.5 text-sm font-semibold text-ink transition-colors duration-200 hover:bg-emerald-400"
-              >
-                Написать в Telegram
-                <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-ink text-white transition-transform duration-200 group-hover:translate-x-0.5">
-                  <svg class="h-3.5 w-3.5" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-                    <path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
-                  </svg>
-                </span>
-              </a>
               <div class="grid grid-cols-2 gap-2">
                 <a
                   :href="`mailto:${DEV_CONTACTS.email}`"

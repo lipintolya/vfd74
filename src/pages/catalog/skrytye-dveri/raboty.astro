@@ -5,7 +5,6 @@ import WorksGrid from '../../../components/catalog/WorksGrid.vue'
 import { INVISIBLE_WORKS } from '../../../data/skrytye-dveri-works'
 import { IMAGES } from '../../../data/skrytye-dveri-products'
 
-const TG = 'https://t.me/vfddoors74'
 
 const pluralWorks = (n: number) => {
   const mod100 = n % 100
@@ -69,7 +68,7 @@ const structuredData = canonicalUrl ? [
       <p class="sd-p" style="margin-top: -0.75rem; margin-bottom: 1.75rem">
         Все объекты нашей бригады в Челябинске и Челябинской области — {INVISIBLE_WORKS.length} {pluralWorks(INVISIBLE_WORKS.length)} с фото монтажа. Нажмите на фото, чтобы посмотреть полную спецификацию.
       </p>
-      <WorksGrid client:load works={INVISIBLE_WORKS} tgHref={TG} />
+      <WorksGrid client:load works={INVISIBLE_WORKS} />
     </div>
   </section>
 

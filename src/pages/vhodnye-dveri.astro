@@ -6,12 +6,9 @@ import RelatedArticleCard from '../components/articles/RelatedArticleCard.astro'
 import ProcessSteps from '../components/partitions/ProcessSteps.astro'
 import EntranceDoorShowcase from '../components/entrance-doors/EntranceDoorShowcase.vue'
 import { ENTRANCE_DOOR_MODELS, ENTRANCE_SKINS, minPriceOf } from '../data/entrance-doors'
-import { companyLegalInfo, merchantPolicy } from '../lib/contacts-data'
+import { companyLegalInfo, merchantPolicy, MAX_URL, VK_URL } from '../lib/contacts-data'
 
 const PHONE = companyLegalInfo.contacts.phone[0]!.raw
-const TG    = 'https://t.me/vfddoors74'
-const VK    = 'https://vk.com/vfddoors74'
-const MAX   = 'https://max.ru/id452402308842_biz'
 
 const heroModel = ENTRANCE_DOOR_MODELS[0]!
 const minPrice  = Math.min(...ENTRANCE_DOOR_MODELS.map(minPriceOf))
@@ -178,16 +175,11 @@ const structuredData = [faqSchema, serviceSchema, ...productSchemas]
             платите только за то, что выбрали.
           </p>
           <div class="flex gap-2.5 flex-wrap items-center">
-            <a href={TG} target="_blank" rel="noopener" class="btn btn-primary w-full sm:w-auto">Написать в Telegram</a>
+            <a href={MAX_URL} target="_blank" rel="noopener" class="btn btn-primary w-full sm:w-auto">Написать в MAX</a>
             <a href={`tel:${PHONE}`} class="btn btn-outline">Позвонить</a>
-            {/* VK+MAX — один флекс-элемент для переноса: на узких экранах должны
-               уезжать на новую строку вместе, а не по одной иконке-сироте. */}
             <div class="flex shrink-0 gap-2.5">
-              <a href={VK} target="_blank" rel="noopener" class="btn btn-outline btn-icon" aria-label="Написать в VK">
+              <a href={VK_URL} target="_blank" rel="noopener" class="btn btn-outline btn-icon" aria-label="Написать в VK">
                 <img src="/icons/b_vk_logo.webp" alt="" width="18" height="18" />
-              </a>
-              <a href={MAX} target="_blank" rel="noopener" class="btn btn-outline btn-icon" aria-label="Написать в MAX">
-                <img src="/icons/b_max_logo.webp" alt="" width="18" height="18" />
               </a>
             </div>
           </div>
@@ -345,14 +337,11 @@ const structuredData = [faqSchema, serviceSchema, ...productSchemas]
           </p>
         </div>
         <div class="flex flex-wrap gap-2.5">
-          <a href={TG} target="_blank" rel="noopener" class="btn btn-ghost w-full sm:w-auto">Написать в Telegram</a>
+          <a href={MAX_URL} target="_blank" rel="noopener" class="btn btn-ghost w-full sm:w-auto">Написать в MAX</a>
           <a href={`tel:${PHONE}`} class="btn btn-ghost">Позвонить</a>
           <div class="flex shrink-0 gap-2.5">
-            <a href={VK} target="_blank" rel="noopener" class="btn btn-ghost btn-icon" aria-label="Написать в VK">
+            <a href={VK_URL} target="_blank" rel="noopener" class="btn btn-ghost btn-icon" aria-label="Написать в VK">
               <img src="/icons/w_vk.webp" alt="" width="18" height="18" />
-            </a>
-            <a href={MAX} target="_blank" rel="noopener" class="btn btn-ghost btn-icon" aria-label="Написать в MAX">
-              <img src="/icons/w_max.webp" alt="" width="18" height="18" />
             </a>
           </div>
         </div>

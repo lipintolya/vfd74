@@ -3,6 +3,9 @@
  * Обновлено: июнь 2026 г.
  */
 
+export const MAX_URL = 'https://max.ru/id452402308842_biz'
+export const VK_URL = 'https://vk.com/vfddoors74'
+
 export const companyLegalInfo = {
   // Основные реквизиты
   fullName: 'Индивидуальный предприниматель Липина Надежда Анатольевна',
@@ -90,9 +93,8 @@ export const companyLegalInfo = {
 
   // Социальные сети
   socialMedia: [
-    { name: 'VK', label: 'ВКонтакте', url: 'https://vk.com/vfddoors74', icon: '/media/icons/vk_logo.svg' },
-    { name: 'Telegram', label: 'Telegram', url: 'https://t.me/vfddoors74', icon: '/media/icons/tg_logo.svg' },
-    { name: 'MAX', label: 'Max', url: 'https://max.ru/id452402308842_biz', icon: '/media/svg/max-logo.svg' },
+    { name: 'VK', label: 'ВКонтакте', url: VK_URL, icon: '/media/icons/vk_logo.svg', darkIcon: '/icons/b_vk_logo.webp', lightIcon: '/icons/w_vk.webp' },
+    { name: 'MAX', label: 'MAX', url: MAX_URL, icon: '/media/svg/max-logo.svg', darkIcon: '/icons/b_max_logo.webp', lightIcon: '/icons/w_max.webp' },
   ],
 
   // Дополнительная информация

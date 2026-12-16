@@ -26,7 +26,7 @@ export interface ColorVariant {
 import { calcKitPrice } from '../../data/accessories'
 import { REFLEX_FINISH } from '../../data/skrytye-dveri-products'
 import { kitLabel, isReflexModel, isScenePhoto } from '../../lib/hidden-doors-catalog'
-import { companyLegalInfo } from '../../lib/contacts-data'
+import { companyLegalInfo, MAX_URL, VK_URL } from '../../lib/contacts-data'
 import { modelStatus, MODEL_STATUS_LABEL } from '../../lib/made-to-order'
 import PriceCalculatorModal from './PriceCalculatorModal.vue'
 
@@ -212,15 +212,14 @@ const shareModel = async () => {
         <button v-else type="button" class="btn btn-primary pdp__cta" @click="calcOpen = true">
           Рассчитать комплект
         </button>
-        <a href="https://t.me/vfddoors74" target="_blank" rel="noopener" class="btn btn-outline pdp__cta">
-          Написать в Telegram
+        <a :href="MAX_URL" target="_blank" rel="noopener" class="btn btn-outline pdp__cta">
+          Написать в MAX
         </a>
       </div>
 
       <p class="pdp__contacts">
         <a :href="`tel:${phone.raw}`">{{ phone.label }}</a>
-        <a href="https://vk.com/vfddoors74" target="_blank" rel="noopener">VK</a>
-        <a href="https://max.ru/id452402308842_biz" target="_blank" rel="noopener">MAX</a>
+        <a :href="VK_URL" target="_blank" rel="noopener">VK</a>
         <button type="button" aria-live="polite" @click="shareModel">
           {{ shareCopied ? 'Ссылка скопирована' : 'Поделиться' }}
         </button>

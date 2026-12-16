@@ -2,7 +2,7 @@
 import BaseLayout from '../../layouts/BaseLayout.astro'
 import ProjectSlider from '../../components/portfolio/ProjectSlider.vue'
 import { PORTFOLIO_WORKS, CATEGORY_LABELS, OBJECT_TYPE_LABELS } from '../../data/portfolio-works'
-import { companyLegalInfo } from '../../lib/contacts-data'
+import { companyLegalInfo, MAX_URL, VK_URL } from '../../lib/contacts-data'
 
 export async function getStaticPaths() {
   return PORTFOLIO_WORKS.map((work) => ({
@@ -173,14 +173,11 @@ const breadcrumbSchema = {
               <a href={`tel:${phone.raw}`} class="btn pw-cta__phone">
                 {phone.label}
               </a>
-              <a href="https://t.me/vfddoors74" target="_blank" rel="noopener" class="btn btn-ghost">
-                Написать в Telegram
+              <a href={MAX_URL} target="_blank" rel="noopener" class="btn btn-ghost">
+                Написать в MAX
               </a>
-              <a href="https://vk.com/vfddoors74" target="_blank" rel="noopener" class="btn btn-ghost btn-icon" aria-label="Написать в VK">
+              <a href={VK_URL} target="_blank" rel="noopener" class="btn btn-ghost btn-icon" aria-label="Написать в VK">
                 <img src="/icons/w_vk.webp" alt="" width="18" height="18" />
-              </a>
-              <a href="https://max.ru/id452402308842_biz" target="_blank" rel="noopener" class="btn btn-ghost btn-icon" aria-label="Написать в MAX">
-                <img src="/icons/w_max.webp" alt="" width="18" height="18" />
               </a>
             </div>
           </div>

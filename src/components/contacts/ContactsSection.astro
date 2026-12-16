@@ -12,8 +12,7 @@
  * Все контакты — из contacts-data.ts (единый источник для футера, шапки,
  * /about/ и структурированных данных), не хардкодом.
  */
-import { companyLegalInfo, getFormattedHours } from '../../lib/contacts-data'
-import { SOCIAL_NETWORKS } from '../../lib/header-nav'
+import { companyLegalInfo, getFormattedHours, MAX_URL, VK_URL } from '../../lib/contacts-data'
 import SalonMap from '../ui/SalonMap.vue'
 import Action from '../ui/Action.astro'
 import { FACADE_IMAGE } from '../../lib/facade-image'
@@ -25,10 +24,6 @@ const director = companyLegalInfo.director
 const req      = companyLegalInfo.requisites
 const ROUTE    = address.routeUrl
 const paymentMethods = companyLegalInfo.paymentMethods
-
-/* Telegram — главный канал (отвечаем быстрее всего), остальные рядом */
-const telegram   = SOCIAL_NETWORKS.find((s) => s.name === 'Telegram')!
-const messengers = SOCIAL_NETWORKS.filter((s) => s.name !== 'Telegram')
 
 /* Улица и дом без «г. Челябинск,» — крупная строка адреса и карточка на карте */
 const street = address.legal.replace(/^г\.\s*[^,]+,\s*/, '')
@@ -63,15 +58,9 @@ const hours = saturday!.time === sunday!.time
           ))}
         </ul>
 
-        <div class="ct-actions">
-          <Action href={telegram.url} target="_blank" rel="noopener noreferrer" variant="primary" class="ct-action">
-            Написать в Telegram
-          </Action>
-          {messengers.map((s) => (
-            <Action href={s.url} target="_blank" rel="noopener noreferrer" variant="outline" arrow={false} class="ct-action">
-              {s.name === 'MAX' ? 'MAX' : s.label}
-            </Action>
-          ))}
+        <div id="messengers" class="ct-actions">
+          <Action href={MAX_URL} target="_blank" rel="noopener noreferrer">Написать в MAX</Action>
+          <Action href={VK_URL} target="_blank" rel="noopener noreferrer" variant="outline" arrow={false}>ВКонтакте</Action>
         </div>
 
         <p class="ct-email">
@@ -235,11 +224,12 @@ const hours = saturday!.time === sunday!.time
 
 .ct-actions {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: minmax(0, 1fr);
+  scroll-margin-top: calc(var(--header-height) + 1rem);
   gap: 0.625rem;
   margin-top: 2rem;
 }
-:global(.ct-actions > .ct-action:first-child) { grid-column: 1 / -1; }
+
 
 @container (min-width: 28rem) {
   .ct-phone { font-size: var(--text-step-3); }

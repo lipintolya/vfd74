@@ -4,6 +4,7 @@
    не требует правки разметки.
    ============================================================ */
 
+import { MAX_URL } from '../lib/contacts-data'
 import renderIds from './partition-render-ids.json' with { type: 'json' }
 import { PARTITION_DAYS, PARTITION_LEAD_TIME, PARTITION_PRODUCTION, PARTITION_START } from './partition-timing'
 
@@ -36,8 +37,8 @@ export interface ProjectCase {
   features?:  string[]
   featureSize?: 'md' | 'sm'             // плотность буллетов (по умолчанию sm)
   noteHtml?:  string                    // допускает <strong>
-  attribution?: { href: string; label: string }
-  social?:    boolean                   // блок соцсетей (VK/TG/Max)
+  attribution?: string
+  social?:    boolean                   // блок соцсетей (VK/MAX)
   images:     SlideImage[]
 }
 
@@ -54,7 +55,7 @@ export const PARTITION_QUOTE = 'После замера и получения в
 export const heroStats = [
   { val: PARTITION_DAYS, lbl: 'рабочих дней на изготовление', desc: PARTITION_START.charAt(0).toUpperCase() + PARTITION_START.slice(1) },
   { val: '3',   lbl: 'типа направляющих', desc: '1, 2 или 3 трека на выбор' },
-  { val: '13+', lbl: 'цветов профиля',    desc: 'Порошковые и анодированные', cta: 'Рассчитать', href: 'https://t.me/vfddoors74' },
+  { val: '13+', lbl: 'цветов профиля',    desc: 'Порошковые и анодированные', cta: 'Рассчитать', href: MAX_URL },
 ]
 
 /* ── Раздвижные системы — типы направляющих ─────────────── */
@@ -199,7 +200,7 @@ export const steps: Step[] = [
   {
     num:   '01',
     title: 'Заявка и консультация',
-    text:  'Позвоните, напишите в Telegram или посетите фирменный салон ВФД на Кашириных в Челябинске. Опишите задачу, пришлите фото помещения или дизайн-проект — проконсультируем бесплатно.',
+    text:  'Позвоните, напишите в MAX или ВКонтакте либо посетите фирменный салон ВФД на Кашириных в Челябинске. Опишите задачу, пришлите фото помещения или дизайн-проект — проконсультируем бесплатно.',
     details: [
       'Работаем с дизайнерами и дизайн-проектами',
       'Принимаем архитектурные задания и планировки',
@@ -309,7 +310,7 @@ export const cases: ProjectCase[] = [
       'Износостойкие покрытия для интенсивной ежедневной эксплуатации',
       'Продуманные решения по вентиляции и обслуживанию',
     ],
-    attribution: { href: 'https://t.me/VFD_Design', label: 'ВФД Дизайн' },
+    attribution: 'ВФД Дизайн',
     images: range(`${STORAGE}/stationar_alum/hotel`, 10, i => `Перегородки для отеля Waldorf Astoria Minsk — фото ${i}`),
   },
   {
@@ -329,7 +330,7 @@ export const cases: ProjectCase[] = [
       'Порошковое покрытие профиля',
     ],
     noteHtml: 'Дизайнер интерьера: <strong class="text-ink">Вера Никитина</strong>',
-    attribution: { href: 'https://t.me/VFD_Design/167', label: 'ВФД Дизайн' },
+    attribution: 'ВФД Дизайн',
     images: range(`${STORAGE}/alum/saint_p_alum/tg`, 10, i => `ЖК Лахта парк — алюминиевые перегородки, фото ${i}`),
   },
   {

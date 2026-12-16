@@ -15,7 +15,7 @@ import { HIDDEN_DOOR_LINKS } from '../../lib/site-links'
 import SectionHeading from '../../components/partitions/SectionHeading.astro'
 import { INVISIBLE_WORKS } from '../../data/skrytye-dveri-works'
 import { CUSTOM_DOOR_ORDER_TERMS } from '../../data/services'
-import { merchantPolicy } from '../../lib/contacts-data'
+import { merchantPolicy, MAX_URL, VK_URL } from '../../lib/contacts-data'
 import {
   IMAGES,
   REFLEX_IMAGE,
@@ -27,7 +27,6 @@ import {
 } from '../../data/skrytye-dveri-products'
 
 const PHONE = '+79000297888'
-const TG    = 'https://t.me/vfddoors74'
 
 const fmt = (n: number) => n.toLocaleString('ru-RU') + ' ₽'
 
@@ -133,7 +132,7 @@ const structuredData = canonicalUrl ? [
             в частные дома и коттеджные посёлки.
           </p>
           <div class="flex gap-2.5 flex-wrap">
-            <a href={TG} target="_blank" rel="noopener" class="btn btn-primary">Рассчитать стоимость</a>
+            <a href={MAX_URL} target="_blank" rel="noopener" class="btn btn-primary">Рассчитать стоимость</a>
             <a href={`tel:${PHONE}`} class="btn btn-outline">Позвонить</a>
           </div>
         </div>
@@ -276,7 +275,8 @@ const structuredData = canonicalUrl ? [
             </p>
           </div>
           <div class="flex gap-2.5 flex-wrap">
-            <a href={TG} target="_blank" rel="noopener" class="btn btn-ghost">Написать в Telegram</a>
+            <a href={MAX_URL} target="_blank" rel="noopener" class="btn btn-ghost">Написать в MAX</a>
+            <a href={VK_URL} target="_blank" rel="noopener noreferrer" class="btn btn-ghost">ВКонтакте</a>
             <a href={`tel:${PHONE}`} class="btn btn-ghost">Позвонить</a>
           </div>
         </div>

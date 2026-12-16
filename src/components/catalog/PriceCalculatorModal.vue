@@ -1,5 +1,7 @@
 <script setup lang="ts">
 import { ref, computed, watch, onMounted, onUnmounted } from 'vue'
+import { companyLegalInfo } from '../../lib/contacts-data'
+import { useMessageCopy } from '../../composables/useMessageCopy'
 import { accessoriesFor } from '../../data/accessories'
 import {
   HINGE_PRICE, HINGE_LABEL, HINGE_QTY, HINGE_IMAGES,
@@ -99,18 +101,6 @@ const lines = computed<Line[]>(() => {
 
 const total = computed(() => props.bladePrice + lines.value.reduce((sum, l) => sum + l.total, 0))
 
-/* ============================================================
-   "Отправить запрос" — бэкенда нет, поэтому собираем расчёт текстом
-   и открываем мессенджер с готовым сообщением. Telegram поддерживает
-   ?text= — подставляется прямо в диалог. У VK/MAX такого URL-параметра
-   нет (для VK проверяли оба диплинка, vk.me/<screen_name> и
-   vk.ru/write-<id> — ни один текст не подставляет; официальный способ —
-   JS-виджет CommunityMessages, отдельный скрипт, не стали тащить ради
-   этого). Поэтому для всех трёх кнопок клик ещё и копирует текст расчёта
-   в буфер — в Telegram это просто подстраховка (вдруг ?text= не сработает
-   в конкретном браузере), а для VK/MAX это единственный способ передать
-   готовый текст: пользователь открывает диалог и вставляет вручную.
-   ============================================================ */
 const calcMessage = computed(() => {
   const parts: string[] = [
     `Расчёт стоимости — ${props.modelName}${props.colorName ? ` (${props.colorName})` : ''}`,
@@ -123,23 +113,7 @@ const calcMessage = computed(() => {
   return parts.join('\n')
 })
 
-const telegramHref = computed(() => `https://t.me/vfddoors74?text=${encodeURIComponent(calcMessage.value)}`)
-const vkHref  = 'https://vk.com/vfddoors74'
-const maxHref = 'https://max.ru/id452402308842_biz'
-
-/** Best-effort — если буфер недоступен (нет разрешения/старый браузер),
-    просто ничего не происходит, переход по ссылке всё равно сработает. */
-const copied = ref(false)
-let copiedTimer: ReturnType<typeof setTimeout> | null = null
-const copyCalcMessage = () => {
-  navigator.clipboard?.writeText(calcMessage.value)
-    .then(() => {
-      copied.value = true
-      if (copiedTimer) clearTimeout(copiedTimer)
-      copiedTimer = setTimeout(() => { copied.value = false }, 3000)
-    })
-    .catch(() => {})
-}
+const { status: copyStatus, copyMessage } = useMessageCopy(calcMessage)
 
 /* ============================================================
    Фото + схема с размерами для петель/замка/WC — своя лёгкая
@@ -173,7 +147,6 @@ onMounted(() => window.addEventListener('keydown', onKeydown))
 onUnmounted(() => {
   window.removeEventListener('keydown', onKeydown)
   document.body.style.overflow = ''
-  if (copiedTimer) clearTimeout(copiedTimer)
 })
 </script>
 
@@ -316,32 +289,20 @@ onUnmounted(() => {
                 <p class="calc-send__label">Отправить запрос менеджеру</p>
                 <div class="calc-send__row">
                   <a
-                    :href="telegramHref" target="_blank" rel="noopener"
-                    class="calc-send__btn" aria-label="Отправить запрос в Telegram"
-                    @click="copyCalcMessage"
+                    v-for="s in companyLegalInfo.socialMedia"
+                    :key="s.name"
+                    :href="s.url" target="_blank" rel="noopener noreferrer"
+                    class="calc-send__btn" :aria-label="`Написать в ${s.name}`"
+                    @click="copyMessage"
                   >
-                    <img src="/icons/b_tg_logo.webp" alt="" width="20" height="20" />
-                    Telegram
-                  </a>
-                  <a
-                    :href="vkHref" target="_blank" rel="noopener"
-                    class="calc-send__btn" aria-label="Написать в VK (текст расчёта скопируется в буфер)"
-                    @click="copyCalcMessage"
-                  >
-                    <img src="/icons/b_vk_logo.webp" alt="" width="20" height="20" />
-                    VK
-                  </a>
-                  <a
-                    :href="maxHref" target="_blank" rel="noopener"
-                    class="calc-send__btn" aria-label="Написать в MAX (текст расчёта скопируется в буфер)"
-                    @click="copyCalcMessage"
-                  >
-                    <img src="/icons/b_max_logo.webp" alt="" width="20" height="20" />
-                    MAX
+                    <img :src="s.darkIcon" alt="" width="20" height="20" />
+                    {{ s.name }}
                   </a>
                 </div>
-                <p class="calc-send__hint" :class="{ 'calc-send__hint--copied': copied }">
-                  {{ copied ? 'Текст расчёта скопирован — вставьте в сообщение' : 'Текст расчёта скопируется в буфер — вставьте в сообщение' }}
+                <p class="calc-send__hint" role="status" :class="{ 'calc-send__hint--copied': copyStatus === 'copied' }">
+                  <template v-if="copyStatus === 'failed'">Не удалось скопировать расчёт. Отправьте менеджеру снимок экрана.</template>
+                  <template v-else-if="copyStatus === 'copied'">Текст расчёта скопирован — вставьте в сообщение</template>
+                  <template v-else>Текст расчёта скопируется в буфер — вставьте в сообщение</template>
                 </p>
               </div>
             </div>

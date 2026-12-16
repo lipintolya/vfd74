@@ -110,9 +110,7 @@ const localBusinessSchema = {
     bestRating: '5',
   },
   sameAs: [
-    'https://vk.com/vfddoors74',
-    'https://t.me/vfddoors74',
-    'https://max.ru/id452402308842_biz',
+    ...companyLegalInfo.socialMedia.map(s => s.url),
     'https://2gis.ru/chelyabinsk/firm/70000001093506304',
     'https://yandex.ru/maps/-/CPwenX08',
   ],

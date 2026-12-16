@@ -1,7 +1,8 @@
 <script setup lang="ts">
 import { ref, computed, nextTick } from 'vue'
 import { getSkin, type EntranceDoorModel } from '../../data/entrance-doors'
-import { companyLegalInfo } from '../../lib/contacts-data'
+import { useMessageCopy } from '../../composables/useMessageCopy'
+import { companyLegalInfo, MAX_URL, VK_URL } from '../../lib/contacts-data'
 
 const props = withDefaults(defineProps<{
   model:  EntranceDoorModel
@@ -11,13 +12,6 @@ const props = withDefaults(defineProps<{
 }>(), { eager: false })
 
 const phone = companyLegalInfo.contacts.phone[0]!
-
-/* Мессенджеры — те же иконки/ссылки, что в шапке сайта (Header.vue SOCIAL_NETWORKS) */
-const SOCIAL_NETWORKS = [
-  { name: 'VK',       label: 'ВК',       url: 'https://vk.com/vfddoors74',              icon: '/icons/b_vk_logo.webp' },
-  { name: 'Telegram', label: 'Телеграм', url: 'https://t.me/vfddoors74',                icon: '/icons/b_tg_logo.webp' },
-  { name: 'MAX',      label: 'Макс',     url: 'https://max.ru/id452402308842_biz',      icon: '/icons/b_max_logo.webp' },
-] as const
 
 type View = 'outside' | 'render' | 'inside'
 const VIEW_ORDER: View[] = ['outside', 'render', 'inside']
@@ -41,13 +35,11 @@ const skinLabel = computed(() => {
   return selectedSkin.value.color ? `${selectedSkin.value.name}, ${selectedSkin.value.color}` : selectedSkin.value.name
 })
 
-/* Готовое сообщение в Telegram — модель, накладка и цена уже в тексте,
-   не нужно печатать это самому при переходе */
-const telegramHref = computed(() => {
+const inquiry = computed(() => {
   const skinPart = selectedSkin.value ? `, накладка ${skinLabel.value}` : ''
-  const text = `Здравствуйте! Хочу узнать про дверь «${props.model.name}»${skinPart} — ${formatPrice(currentPrice.value)}`
-  return `https://t.me/vfddoors74?text=${encodeURIComponent(text)}`
+  return `Здравствуйте! Хочу узнать про дверь «${props.model.name}»${skinPart} — ${formatPrice(currentPrice.value)}`
 })
+const { status: copyStatus, copyMessage } = useMessageCopy(inquiry)
 
 /* Накладки — двухшаговый выбор (сначала модель — Niuta, ER 1, Atum Pro 28…,
    потом цвет внутри модели). 37 вариантов плоским списком — стена на весь
@@ -313,40 +305,38 @@ const toggleTab = (tab: InfoTab) => { infoTab.value = infoTab.value === tab ? nu
           <p class="t-label m-0 mb-2.5 sm:hidden">Узнать больше</p>
           <div class="flex justify-start gap-6 sm:hidden">
             <a
-              v-for="s in SOCIAL_NETWORKS"
+              v-for="s in companyLegalInfo.socialMedia"
+              @click="copyMessage"
               :key="s.name"
               :href="s.url"
               target="_blank"
               rel="noopener noreferrer"
-              class="flex flex-col items-center gap-1 active:scale-90"
+              class="flex min-w-11 flex-col items-center gap-1 active:scale-90"
             >
-              <img :src="s.icon" :alt="s.label" class="h-10 w-10" width="40" height="40" />
-              <span class="text-[0.6875rem] font-medium text-slate-500">{{ s.label }}</span>
+              <img :src="s.darkIcon" alt="" class="h-10 w-10" width="40" height="40" />
+              <span class="text-[0.6875rem] font-medium text-slate-500">{{ s.name }}</span>
             </a>
             <a
               :href="`tel:${phone.raw}`"
               :title="phone.label"
-              class="flex flex-col items-center gap-1 active:scale-90"
+              class="flex min-w-11 flex-col items-center gap-1 active:scale-90"
             >
               <img src="/icons/phone-call.webp" alt="" class="h-10 w-10" width="40" height="40" />
               <span class="text-[0.6875rem] font-medium text-slate-500">Звонок</span>
             </a>
           </div>
           <div class="hidden flex-wrap items-center gap-2.5 sm:flex">
-            <a :href="telegramHref" target="_blank" rel="noopener" class="btn btn-primary active:scale-95">Написать в Telegram</a>
+            <a :href="MAX_URL" @click="copyMessage" target="_blank" rel="noopener" class="btn btn-primary active:scale-95">Написать в MAX</a>
             <a :href="`tel:${phone.raw}`" class="btn btn-outline active:scale-95">{{ phone.label }}</a>
-            <a
-              v-for="s in SOCIAL_NETWORKS.filter(n => n.name !== 'Telegram')"
-              :key="s.name"
-              :href="s.url"
-              target="_blank"
-              rel="noopener noreferrer"
-              :aria-label="`Написать в ${s.label}`"
-              class="btn btn-outline entrance-social-btn active:scale-95"
-            >
-              <img :src="s.icon" alt="" width="18" height="18" />
+            <a :href="VK_URL" @click="copyMessage" target="_blank" rel="noopener noreferrer" class="btn btn-outline">
+              ВКонтакте
             </a>
           </div>
+          <p role="status" class="t-meta mt-2">
+            <template v-if="copyStatus === 'failed'">Не удалось скопировать комплектацию. Отправьте менеджеру снимок экрана.</template>
+            <template v-else-if="copyStatus === 'copied'">Комплектация скопирована — вставьте её в сообщение.</template>
+            <template v-else>При переходе в MAX или ВКонтакте скопируем модель, накладку и цену для сообщения.</template>
+          </p>
         </div>
 
         <!-- ── Характеристики / комплектация. Раньше блок жил ВНЕ грида фото+инфо:
@@ -379,7 +369,7 @@ const toggleTab = (tab: InfoTab) => { infoTab.value = infoTab.value === tab ? nu
                 :key="s.label"
                 class="grid grid-cols-1 gap-0.5 px-3.5 py-2.5 odd:bg-slate-50 sm:grid-cols-[11.875rem_1fr] sm:gap-0"
               >
-                <dt class="text-xs font-medium text-slate-500">{{ s.label }}</dt>
+                <dt class="text-xs font-medium text-slate-500">{{ s.name }}</dt>
                 <dd class="m-0 text-step-0 leading-relaxed text-ink">{{ s.value }}</dd>
               </div>
             </dl>
@@ -417,15 +407,6 @@ const toggleTab = (tab: InfoTab) => { infoTab.value = infoTab.value === tab ? nu
 </template>
 
 <style scoped>
-/* Компактная квадратная кнопка-иконка для VK/MAX рядом с текстовой
-   Telegram-кнопкой — тот же .btn-outline, что и остальные CTA, просто
-   без текста и с уменьшенным паддингом под 18px иконку. */
-.entrance-social-btn {
-  flex: 0 0 auto;
-  padding: 0.65rem;
-}
-.entrance-social-btn img { width: 1.125rem; height: 1.125rem; }
-
 .photo-fade-enter-active,
 .photo-fade-leave-active { transition: opacity 200ms ease; }
 .photo-fade-enter-from,

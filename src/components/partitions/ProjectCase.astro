@@ -1,7 +1,7 @@
 ---
 import PhotoSlider from './PhotoSlider.astro'
 import FeatureList from './FeatureList.astro'
-import IconTelegram from '../ui/icons/IconTelegram.astro'
+import { companyLegalInfo } from '../../lib/contacts-data'
 import type { ProjectCase } from '../../data/partitions'
 
 interface Props {
@@ -11,11 +11,6 @@ interface Props {
 }
 const { data, eager = false } = Astro.props
 
-const socials = [
-  { href: 'https://vk.com/vfddoors74',          icon: '/icons/w_vk.webp',      label: 'ВКонтакте' },
-  { href: 'https://t.me/vfddoors74',            icon: '/svg/w_tg_logo.svg', label: 'Telegram' },
-  { href: 'https://max.ru/id452402308842_biz',  icon: '/icons/w_max.webp',     label: 'Max' },
-]
 ---
 <section class="section bg-white">
   <div class="container">
@@ -47,10 +42,10 @@ const socials = [
           <div class="mt-auto pt-5 border-t border-slate-100">
             <p class="mb-3 text-step-1 font-semibold text-ink">Заказать расчёт проекта</p>
             <div class="flex gap-2 flex-wrap">
-              {socials.map(s => (
-                <a href={s.href} target="_blank" rel="noopener noreferrer"
-                   class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl no-underline text-step-0 font-semibold text-white bg-ink hover:opacity-90 transition-opacity duration-200">
-                  <img src={s.icon} alt="" width="15" height="15" aria-hidden="true" />
+              {companyLegalInfo.socialMedia.map(s => (
+                <a href={s.url} target="_blank" rel="noopener noreferrer"
+                   class="inline-flex min-h-11 items-center gap-2 px-4 py-2.5 rounded-xl no-underline text-step-0 font-semibold text-white bg-ink hover:opacity-90 transition-opacity duration-200">
+                  <img src={s.lightIcon} alt="" width="15" height="15" aria-hidden="true" />
                   {s.label}
                 </a>
               ))}
@@ -60,12 +55,7 @@ const socials = [
 
         {data.attribution && (
           <div class="mt-auto pt-4 border-t border-slate-100">
-            <a href={data.attribution.href} target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 no-underline group">
-              <IconTelegram class="text-slate-400 group-hover:text-emerald-500 transition-colors duration-200 shrink-0" />
-              <span class="text-[0.6875rem] text-slate-400 group-hover:text-emerald-500 transition-colors duration-200">
-                Источник: <span class="font-semibold">{data.attribution.label}</span>
-              </span>
-            </a>
+            <p class="text-step-0 text-body">Источник: <strong>{data.attribution}</strong></p>
           </div>
         )}
       </div>

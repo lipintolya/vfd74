@@ -4,6 +4,7 @@
  * скрипта): оба рисуют один и тот же набор пунктов и одинаково выбирают
  * активный.
  */
+import { companyLegalInfo } from './contacts-data'
 import { PARTITION_LEAD_TIME } from '../data/partition-timing'
 
 export interface MenuItem { href: string; label: string; desc: string }
@@ -67,11 +68,9 @@ export const MOBILE_MENU: readonly MenuGroup[] = [
 export const isCurrentItem = (item: MenuItem, path: string): boolean =>
   item.href === '/catalog/' ? path === item.href : path.startsWith(item.href)
 
-export const SOCIAL_NETWORKS = [
-  { name: 'VK',       label: 'ВКонтакте', url: 'https://vk.com/vfddoors74',          icon: '/icons/b_vk_logo.webp' },
-  { name: 'Telegram', label: 'Telegram',  url: 'https://t.me/vfddoors74',            icon: '/icons/b_tg_logo.webp' },
-  { name: 'MAX',      label: 'Max',       url: 'https://max.ru/id452402308842_biz', icon: '/icons/b_max_logo.webp' },
-] as const
+export const SOCIAL_NETWORKS = companyLegalInfo.socialMedia.map(({ name, label, url, darkIcon }) => ({
+  name, label, url, icon: darkIcon,
+}))
 
 /** Раздел текущий: главная — только на «/», остальные — по префиксам путей */
 export const isCurrentSection = (link: NavLink, path: string): boolean =>

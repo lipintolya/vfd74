@@ -17,7 +17,7 @@ import RelatedLinks from '../../components/ui/RelatedLinks.astro'
 import { HIDDEN_DOOR_LINKS } from '../../lib/site-links'
 import SectionHeading from '../../components/partitions/SectionHeading.astro'
 import { INVISIBLE_WORKS } from '../../data/skrytye-dveri-works'
-import { merchantPolicy } from '../../lib/contacts-data'
+import { merchantPolicy, MAX_URL, VK_URL } from '../../lib/contacts-data'
 import {
   IMAGES,
   SECRET_MIN_BLADE_PRICE,
@@ -25,7 +25,6 @@ import {
 } from '../../data/skrytye-dveri-products'
 
 const PHONE = '+79000297888'
-const TG    = 'https://t.me/vfddoors74'
 
 const fmt = (n: number) => n.toLocaleString('ru-RU') + ' ₽'
 
@@ -66,7 +65,7 @@ const faq = [
   },
   {
     q: 'Можно ли заказать несколько дверей одного проекта со скидкой?',
-    a: 'Расчёт на несколько дверей одного объекта делается индивидуально — итоговая стоимость и сроки зависят от количества позиций, кромки и высоты. Присылайте план помещений менеджеру в Telegram, посчитаем весь объём одним расчётом.',
+    a: 'Расчёт на несколько дверей одного объекта делается индивидуально — итоговая стоимость и сроки зависят от количества позиций, кромки и высоты. Присылайте план помещений менеджеру в MAX или ВКонтакте, посчитаем весь объём одним расчётом.',
   },
 ]
 
@@ -130,7 +129,7 @@ const structuredData = canonicalUrl ? [
             для своего объекта.
           </p>
           <div class="flex gap-2.5 flex-wrap">
-            <a href={TG} target="_blank" rel="noopener" class="btn btn-primary">Рассчитать проект</a>
+            <a href={MAX_URL} target="_blank" rel="noopener" class="btn btn-primary">Рассчитать проект</a>
             <a href={`tel:${PHONE}`} class="btn btn-outline">Позвонить</a>
           </div>
         </div>
@@ -260,7 +259,8 @@ const structuredData = canonicalUrl ? [
             </p>
           </div>
           <div class="flex gap-2.5 flex-wrap">
-            <a href={TG} target="_blank" rel="noopener" class="btn btn-ghost">Написать в Telegram</a>
+            <a href={MAX_URL} target="_blank" rel="noopener" class="btn btn-ghost">Написать в MAX</a>
+            <a href={VK_URL} target="_blank" rel="noopener noreferrer" class="btn btn-ghost">ВКонтакте</a>
             <a href={`tel:${PHONE}`} class="btn btn-ghost">Позвонить</a>
           </div>
         </div>

@@ -1,4 +1,5 @@
 ---
+import { MAX_URL } from '../lib/contacts-data'
 import BaseLayout from '../layouts/BaseLayout.astro'
 import Breadcrumbs from '../components/ui/Breadcrumbs.astro'
 import PhotoLightbox from '../components/ui/PhotoLightbox.vue'
@@ -16,7 +17,6 @@ import ReplayButton from '../components/partitions/ReplayButton.astro'
 import QuoteCta from '../components/ui/QuoteCta.astro'
 import FaqAccordion from '../components/ui/FaqAccordion.astro'
 import IconArrowRight from '../components/ui/icons/IconArrowRight.astro'
-import IconTelegram from '../components/ui/icons/IconTelegram.astro'
 import IconExpand from '../components/ui/icons/IconExpand.astro'
 
 import {
@@ -150,7 +150,7 @@ const renderLightbox = renderGallery
               по размерам вашего проёма. Замер в Челябинске бесплатный при оформлении заказа. В остальных случаях стоимость согласуем до выезда.
             </p>
             <div class="flex gap-2.5 flex-wrap mt-5">
-              <a href="https://t.me/vfddoors74" target="_blank" rel="noopener" class="btn btn-ghost">Получить расчёт</a>
+              <a href={MAX_URL} target="_blank" rel="noopener" class="btn btn-ghost">Получить расчёт</a>
               <a href="/contacts/" class="btn btn-ghost">Контакты</a>
             </div>
           </div>
@@ -240,12 +240,7 @@ const renderLightbox = renderGallery
             <ReplayButton />
           </div>
 
-          <a href="https://t.me/VFD_Design" target="_blank" rel="noopener noreferrer" class="flex items-center justify-center gap-1.5 no-underline group">
-            <IconTelegram class="text-slate-400 group-hover:text-emerald-500 transition-colors duration-200 shrink-0" />
-            <span class="text-[0.6875rem] text-slate-400 group-hover:text-emerald-500 transition-colors duration-200">
-              Видео: <span class="font-semibold">ВФД Дизайн</span>
-            </span>
-          </a>
+          <p class="text-center text-step-0 text-body">Видео: <strong>ВФД Дизайн</strong></p>
         </div>
 
         <div class="rounded-3xl border border-slate-200 bg-white shadow-sm flex flex-col p-[clamp(1.25rem,2.5vw,2rem)]">
@@ -507,7 +502,7 @@ const renderLightbox = renderGallery
     <div class="container">
       <QuoteCta
         image="/media/alum/rener-2.webp"
-        primaryHref="https://t.me/vfddoors74"
+        primaryHref={MAX_URL}
         description={PARTITION_QUOTE}
         secondaryHref="/contacts/#purchase"
         secondaryLabel="Условия заказа и возврата"
