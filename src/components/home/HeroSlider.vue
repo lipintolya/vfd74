@@ -59,15 +59,13 @@ const slides: Slide[] = [
   },
 ]
 
-/* Плитки справа — один язык с плитками «Каталога» ниже (HeroTile.vue):
-   фото на всю площадь, название, одна фраза, ссылка текстом. */
 const tiles: Tile[] = [
   {
     id: 'in-stock',
     href: '/catalog/v-nalichii/',
     title: 'Модели в наличии',
     fact: 'Остаток по размеру и цвету уточните в салоне',
-    cta: 'Смотреть',
+    cta: 'Смотреть модели',
     img: {
       src: '/renders/hero/instock-kitchen-960.webp',
       srcset: '/renders/hero/instock-kitchen-640.webp 640w, /renders/hero/instock-kitchen-960.webp 960w',
@@ -80,7 +78,7 @@ const tiles: Tile[] = [
     href: '/catalog/skrytye-dveri/',
     title: 'Скрытые двери',
     fact: props.hero.secretFact,
-    cta: 'Смотреть',
+    cta: 'Смотреть варианты',
     img: {
       src: '/renders/hero/secret-two-doors-960.webp',
       srcset: '/renders/hero/secret-two-doors-640.webp 640w, /renders/hero/secret-two-doors-960.webp 960w',

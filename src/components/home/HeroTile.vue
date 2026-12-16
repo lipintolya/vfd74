@@ -27,7 +27,7 @@ defineProps<{ tile: Tile; wide?: boolean }>()
   <div
     class="hb-tile relative isolate overflow-hidden rounded-2xl sm:rounded-3xl lg:h-full"
     :class="[
-      wide ? 'aspect-16/10 sm:aspect-2/1 lg:aspect-auto' : 'aspect-4/5 sm:aspect-square lg:aspect-auto',
+      wide ? 'hb-tile--wide' : 'aspect-4/5 sm:aspect-square lg:aspect-auto',
       tile.img ? 'hb-tile--photo' : 'hb-tile--plain',
     ]"
   >
@@ -50,13 +50,20 @@ defineProps<{ tile: Tile; wide?: boolean }>()
       <div>
         <p class="hb-title">{{ tile.title }}</p>
         <p class="hb-fact">{{ tile.fact }}</p>
-        <!-- Название уже на плитке — ссылка коротко; для скринридера её
-             имя — название плитки -->
-        <a class="hb-link" :href="tile.href" :aria-label="tile.title">
-          {{ tile.cta }}
-          <svg class="btn-arrow-icon" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-            <path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
-          </svg>
+        <a class="hb-link" :href="tile.href">
+          <span class="hb-action flex lg:hidden">
+            <span>{{ tile.cta }}</span>
+            <svg class="btn-arrow-icon" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+              <path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+          </span>
+          <span class="hidden items-center gap-1.5 lg:inline-flex">
+            Смотреть
+            <svg class="btn-arrow-icon" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+              <path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+          </span>
+          <span class="sr-only"> — {{ tile.title }}</span>
         </a>
       </div>
     </div>
@@ -64,7 +71,10 @@ defineProps<{ tile: Tile; wide?: boolean }>()
 </template>
 
 <style scoped>
-.hb-tile { color: #fff; }
+.hb-tile {
+  container-type: inline-size;
+  color: #fff;
+}
 .hb-tile--photo { background: #27272a; }  /* zinc-800 — пока грузится фото */
 .hb-tile--plain { background: var(--color-graphite); }
 
@@ -137,16 +147,37 @@ defineProps<{ tile: Tile; wide?: boolean }>()
 
 .hb-link {
   display: inline-flex;
-  align-items: center;
-  gap: 0.375rem;
-  margin-top: 0.875rem;
-  font-size: var(--text-step-0);
+  max-width: 100%;
+  font-size: var(--text-step-1);
   font-weight: 600;
   color: #fff;
   text-decoration: none;
 }
-@media (width >= 40rem) {
-  .hb-link { margin-top: 1rem; font-size: var(--text-step-1); }
+@media (width < 64rem) {
+  .hb-tile--wide {
+    border-radius: 1.25rem;
+  }
+  .hb-tile--wide::before { background: var(--tile-shade); }
+  .hb-body--wide {
+    padding: var(--tile-padding);
+    height: auto;
+    min-height: clamp(19rem, 68.75cqi, 25rem);
+    overflow-wrap: anywhere;
+  }
+  .hb-body--wide .hb-title {
+    font-size: var(--text-step-4);
+    line-height: 1.2;
+    letter-spacing: -0.02em;
+  }
+  .hb-body--wide .hb-fact {
+    margin-top: 0.5rem;
+    font-size: var(--text-step-1);
+    line-height: 1.45;
+  }
+  .hb-link { display: flex; }
+}
+@media (width >= 64rem) {
+  .hb-link { margin-top: 1rem; }
 }
 .hb-link::after {
   content: '';
@@ -155,13 +186,15 @@ defineProps<{ tile: Tile; wide?: boolean }>()
 }
 .hb-link:focus-visible { outline: none; }
 .hb-tile:has(.hb-link:focus-visible) {
-  outline: 2px solid var(--color-accent-hover);
-  outline-offset: 3px;
+  outline: 0.125rem solid var(--color-accent-hover);
+  outline-offset: 0.1875rem;
 }
 
 @media (hover: hover) {
   .hb-tile:hover .hb-img { transform: scale(1.03); }
-  .hb-tile:hover .btn-arrow-icon { transform: translateX(3px); }
+}
+@media (hover: hover) and (width >= 64rem) and (prefers-reduced-motion: no-preference) {
+  .hb-tile:hover .btn-arrow-icon { transform: translateX(0.1875rem); }
 }
 @media (prefers-reduced-motion: reduce) {
   .hb-img { transition: none; }

@@ -92,14 +92,8 @@ const CATEGORIES: PhotoTile[] = [
     aspect-ratio: 16 / 11;
     min-height: 19rem;
   }
-  .catalog-home :global(.pt-tile::before) {
-    background:
-      linear-gradient(to top, rgb(0 0 0 / 0.9) 0%, rgb(0 0 0 / 0.54) 42%, rgb(0 0 0 / 0.08) 78%),
-      linear-gradient(to right, rgb(0 0 0 / 0.12), transparent 45%);
-  }
-  .catalog-home :global(.pt-body) {
-    padding: clamp(1.25rem, 4vw, 2rem);
-  }
+  .catalog-home :global(.pt-tile::before) { background: var(--tile-shade); }
+  .catalog-home :global(.pt-body) { padding: var(--tile-padding); }
   .catalog-home :global(.pt-title) {
     max-width: 18ch;
   }
@@ -107,30 +101,7 @@ const CATEGORIES: PhotoTile[] = [
     max-width: 32rem;
   }
 
-  /* Не отдельная «кнопка поверх фото», а нижняя навигационная строка:
-     вся карточка остаётся одной ссылкой и одним tab-stop. */
-  .catalog-home :global(.pt-link) {
-    display: flex;
-    justify-content: space-between;
-    gap: 1rem;
-    width: 100%;
-    min-height: 3rem;
-    margin-top: 1.125rem;
-    padding-top: 0.75rem;
-    border-top: 1px solid rgb(255 255 255 / 0.38);
-  }
-  .catalog-home :global(.pt-link .btn-arrow-icon) {
-    box-sizing: border-box;
-    flex: 0 0 2.5rem;
-    width: 2.5rem;
-    height: 2.5rem;
-    padding: 0.75rem;
-    border-radius: 50%;
-    background: #fff;
-    color: var(--color-graphite);
-    transform: rotate(-45deg);
-    transition: transform 260ms cubic-bezier(0.22, 1, 0.36, 1);
-  }
+  .catalog-home :global(.pt-link) { display: flex; }
 
   /* Планшет: главная категория получает целую строку, две остальные —
      равные колонки. Так текст не зажимается в три узких столбца. */
@@ -164,21 +135,6 @@ const CATEGORIES: PhotoTile[] = [
     }
     .catalog-home :global(.pt-title) {
       font-size: var(--text-step-4);
-    }
-  }
-
-  @media (hover: hover) {
-    .catalog-home :global(.pt-tile:hover .pt-link .btn-arrow-icon) {
-      transform: rotate(0);
-    }
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .catalog-home :global(.pt-link .btn-arrow-icon) {
-      transition: none;
-    }
-    .catalog-home :global(.pt-tile:hover .pt-link .btn-arrow-icon) {
-      transform: rotate(-45deg);
     }
   }
 </style>

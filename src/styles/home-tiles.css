@@ -1,0 +1,44 @@
+/* Keep the mobile hero and catalog tiles on the same spacing and contrast scale. */
+.catalog-home,
+.hb-tile--wide {
+  --tile-padding: clamp(1.25rem, 4vw, 2rem);
+  --tile-shade:
+    linear-gradient(to top, rgb(0 0 0 / 0.9), rgb(0 0 0 / 0.54) 42%, rgb(0 0 0 / 0.08) 78%),
+    linear-gradient(to right, rgb(0 0 0 / 0.12), transparent 45%);
+}
+
+/* Shared action row for homepage photo links. The card owns the hit area. */
+:is(.catalog-home .pt-tile .pt-link, .hb-tile .hb-action) {
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  width: 100%;
+  min-height: 3rem;
+  margin-top: 1.125rem;
+  padding-top: 0.75rem;
+  border-top: 0.0625rem solid rgb(255 255 255 / 0.38);
+}
+:is(.catalog-home .pt-tile .pt-link, .hb-tile .hb-action) .btn-arrow-icon {
+  box-sizing: border-box;
+  flex: 0 0 2.5rem;
+  width: 2.5rem;
+  height: 2.5rem;
+  padding: 0.75rem;
+  border-radius: 50%;
+  background: #fff;
+  color: var(--color-graphite);
+  transform: rotate(-45deg);
+  transition: transform 260ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  :is(.catalog-home .pt-tile:hover .pt-link, .hb-tile:hover .hb-action) .btn-arrow-icon {
+    transform: rotate(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :is(.catalog-home .pt-tile .pt-link, .hb-tile .hb-action) .btn-arrow-icon {
+    transition: none;
+    transform: rotate(-45deg);
+  }
+}
