@@ -28,7 +28,7 @@ const hasMarks = howItWorksSteps.some((s) => s.price?.mark)
       </p>
     </header>
 
-    <ProcessSteps items={howItWorksSteps} dark noteId="how-we-work-note" />
+    <ProcessSteps items={howItWorksSteps} dark revealOnScroll={!compact} noteId="how-we-work-note" />
 
     {hasMarks && (
       <p id="how-we-work-note" class:list={['t-meta max-w-xl', compact ? 'mt-8 text-white/65' : 'mt-10 sm:mt-14 text-white/45']}>
