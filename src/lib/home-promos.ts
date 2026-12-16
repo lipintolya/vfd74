@@ -15,7 +15,7 @@ import { rub } from '../data/services'
 import { calcKitPrice } from '../data/accessories'
 import { formatDate } from './promo-dates'
 import {
-  REFLEX_MIN_BLADE_PRICE, REFLEX_MIN_KIT_PRICE, REFLEX_SERIES_DESCRIPTION,
+  REFLEX_MIN_BLADE_PRICE, REFLEX_MIN_KIT_PRICE,
   SECRET_MIN_BLADE_PRICE, SECRET_MIN_KIT_PRICE,
   SECRET_MIN_BLADE_PRICE_ORIGINAL, SECRET_MIN_KIT_PRICE_ORIGINAL,
   SECRET_PROMO_ACTIVE, SECRET_PROMO_DISCOUNT, SECRET_PROMO_VALID_UNTIL,
@@ -101,9 +101,8 @@ export async function getHomePromos(): Promise<{
 
   const tehno: HomePromo = {
     id:     'tehno',
-    title:  'Серия Техно',
-    /* Свойства — из преимуществ Эмалекса на /catalog/ (coatingGroupCopy) */
-    text:   'Новая коллекция в покрытии Эмалекс: не боится царапин, легко моется и не желтеет. Техно 1 белый — на складе.',
+    title:  'Серия «Техно»',
+    text:   'Голубой, зелёный и тёмно-бежевый — три оттенка Эмалекса, доступные только в этой серии. В белом цвете — на складе.',
     ...catalogPrices(tehnoCard),
     cta:    { label: 'Смотреть серию', href: '/catalog/series/tehno/' },
     image:  '/renders/home/tehno-1.webp',
@@ -113,7 +112,7 @@ export async function getHomePromos(): Promise<{
   const shtrih: HomePromo | null = shtrihCard ? {
     id:      'shtrih',
     title:   'Урбан Штрих 2А',
-    text:    'Бежевый Эмалекс с графичным чёрным молдингом и алюминиевой кромкой. Есть на складе — без ожидания.',
+    text:    'Чёрный молдинг подчёркивает высоту двери, а алюминиевая кромка защищает торцы. В наличии — модель в цвете «Эмалекс бежевый».',
     ...catalogPrices(shtrihCard),
     cta:     { label: 'Смотреть модель', href: `/models/${shtrihCard.slug}/` },
     image:   '/renders/home/shtrih-2a-1.webp',
@@ -140,8 +139,8 @@ export async function getHomePromos(): Promise<{
 
   const reflex: HomePromo = {
     id:      'reflex',
-    title:   'Скрытая дверь с зеркалом «Рефлекс»',
-    text:    `${REFLEX_SERIES_DESCRIPTION} Дверь устанавливается вровень со стеной.`,
+    title:   'Скрытая дверь «Рефлекс»',
+    text:    'Зеркало во всю высоту полотна скрывает вход в гардеробную. А в узкой прихожей остаётся место для шкафа или консоли.',
     price:   { value: REFLEX_MIN_BLADE_PRICE, from: true },
     kit:     { value: REFLEX_MIN_KIT_PRICE,   from: true, includes: KIT_HIDDEN },
     cta:     { label: 'Смотреть «Рефлекс»', href: '/catalog/skrytye-dveri/#reflex' },

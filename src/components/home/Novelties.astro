@@ -37,15 +37,10 @@ const imageSrcset = (src: string) => {
 
 {items.length > 0 && (
   <section class="section bg-white" aria-labelledby="novelties-heading">
-    <div class="container">
-      <header class="nv-head">
-        <h2 id="novelties-heading" class="t-h2 nv-heading">Новинки</h2>
-        <p class="nv-intro">
-          Все новые модели — сразу: особенности, актуальные цены и переход к подробностям.
-        </p>
-      </header>
+    <div class="container nv-showcase">
+      <h2 id="novelties-heading" class="t-h2 nv-heading">Новинки</h2>
 
-      <div class="nv-bento">
+      <div class="nv-grid">
         {items.map((item) => {
           const meta = imageMeta(item.image)
 
@@ -56,7 +51,7 @@ const imageSrcset = (src: string) => {
                   class="nv-image"
                   src={item.image}
                   srcset={imageSrcset(item.image)}
-                  sizes="(max-width: 1023px) calc(100vw - 2rem), min(50vw, 46rem)"
+                  sizes="auto, (min-width: 64rem) min(33vw, 30rem), (min-width: 40rem) 46vw, 100vw"
                   alt={item.alt}
                   width={meta.width}
                   height={meta.height}
@@ -66,34 +61,35 @@ const imageSrcset = (src: string) => {
               </div>
 
               <div class="nv-content">
-                <h3 class="t-h3 nv-title">{typograph(item.title)}</h3>
+                <h3 class="t-h3">{typograph(item.title)}</h3>
                 <p class="nv-text">{typograph(item.text)}</p>
 
                 {item.offer && <p class="nv-offer">{typograph(item.offer)}</p>}
 
                 {(item.price || item.kit) && (
-                  <div class="nv-buy">
+                  <dl class="nv-buy">
                     {item.price && (
-                      <p class="nv-price">
-                        <span class="t-price">{money(item.price)}</span>
-                        {item.price.old && <s class="nv-old">{rub(item.price.old)}</s>}
-                        <span class="nv-per">за полотно</span>
-                      </p>
+                      <div class="nv-row">
+                        <dt>Полотно</dt>
+                        <dd>
+                          {item.price.old && <s>{rub(item.price.old)}</s>}
+                          <span class="t-price">{money(item.price)}</span>
+                        </dd>
+                      </div>
                     )}
                     {item.kit && (
-                      <p class="nv-kit">
-                        Комплект {item.kit.includes}&nbsp;— <b>{money(item.kit)}</b>
-                        {item.kit.old && <s class="nv-old">{rub(item.kit.old)}</s>}
-                      </p>
+                      <div class="nv-row">
+                        <dt>{typograph(`Комплект ${item.kit.includes}`)}</dt>
+                        <dd>
+                          {item.kit.old && <s>{rub(item.kit.old)}</s>}
+                          <span class="t-price--sm">{money(item.kit)}</span>
+                        </dd>
+                      </div>
                     )}
-                  </div>
+                  </dl>
                 )}
 
-                <Action
-                  href={item.cta.href}
-                  variant="primary"
-                  class="nv-cta"
-                >
+                <Action href={item.cta.href} variant="outline" class="nv-cta">
                   {item.cta.label}
                 </Action>
               </div>
@@ -106,195 +102,128 @@ const imageSrcset = (src: string) => {
 )}
 
 <style>
-  .nv-head {
+  .nv-showcase {
+    container: novelties / inline-size;
+  }
+  .nv-heading {
+    margin-bottom: clamp(1.25rem, 2.5vw, 2rem);
+  }
+  .nv-grid {
     display: grid;
-    gap: 0.75rem 3rem;
-    width: 100%;
-    margin: 0 0 clamp(1.75rem, 3vw, 2.5rem);
-  }
-  .nv-heading,
-  .nv-intro {
-    margin: 0;
-  }
-  .nv-intro {
-    max-width: 39rem;
-    font-size: var(--text-step-2);
-    line-height: 1.5;
-    color: var(--color-body);
-    text-wrap: pretty;
-  }
-
-  .nv-bento {
-    display: grid;
-    gap: 1rem;
-    width: 100%;
+    gap: 2.5rem;
   }
   .nv-tile {
-    display: grid;
-    grid-template-rows: minmax(18rem, 1fr) auto;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
     min-width: 0;
-    overflow: hidden;
-    border-radius: 1rem;
-    background: #ebe8e2;
   }
   .nv-media {
-    min-width: 0;
-    min-height: 18rem;
+    aspect-ratio: 1;
     overflow: hidden;
-    background: #e8e5df;
+    border-radius: var(--radius-card);
+    background: var(--color-border);
   }
   .nv-image {
-    display: block;
     width: 100%;
     height: 100%;
     object-fit: cover;
-    transition: transform 600ms var(--ease-out);
-  }
-  .nv-tile:nth-child(2) .nv-image {
-    object-position: center 42%;
   }
   .nv-content {
     display: flex;
+    flex: 1;
     flex-direction: column;
-    align-items: flex-start;
-    padding: 1.25rem;
-  }
-  .nv-title,
-  .nv-text,
-  .nv-offer,
-  .nv-price,
-  .nv-kit {
-    margin: 0;
-  }
-  .nv-title {
-    max-width: 18ch;
-    color: var(--color-ink);
-    text-wrap: balance;
-  }
-  .nv-text {
-    max-width: 36rem;
-    margin-top: 0.625rem;
-    font-size: var(--text-step-0);
-    line-height: 1.5;
     color: var(--color-body);
+    font-size: var(--text-step-1);
+    line-height: 1.5;
+  }
+  .nv-text, .nv-offer {
+    margin-top: 0.5rem;
     text-wrap: pretty;
   }
   .nv-offer {
-    margin-top: 0.875rem;
-    font-size: var(--text-step-0);
     font-weight: 600;
-    color: var(--color-ink);
   }
   .nv-buy {
-    margin-top: 0.875rem;
+    margin-top: auto;
+    padding-top: 1.25rem;
   }
-  .nv-offer + .nv-buy {
-    margin-top: 0.375rem;
+  .nv-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 0.75rem;
   }
-  .nv-price {
+  .nv-row:first-child {
+    border-top: 0.0625rem solid var(--color-border);
+    padding-top: 1rem;
+  }
+  .nv-row + .nv-row {
+    margin-top: 0.5rem;
+  }
+  .nv-row dt {
+    text-wrap: balance;
+  }
+  .nv-row dd {
     display: flex;
     flex-wrap: wrap;
+    justify-content: flex-end;
     align-items: baseline;
-    gap: 0 0.5rem;
-  }
-  .nv-price .t-price {
+    gap: 0.25rem 0.5rem;
+    white-space: nowrap;
     color: var(--color-ink);
   }
-  .nv-per,
-  .nv-kit,
-  .nv-old {
+  .nv-row s {
+    color: var(--color-body);
     font-size: var(--text-step-0);
   }
-  .nv-per,
-  .nv-kit {
-    color: var(--color-body);
-  }
-  .nv-kit {
-    margin-top: 0.25rem;
-    line-height: 1.45;
-  }
-  .nv-kit b {
-    font-weight: 600;
-    font-variant-numeric: tabular-nums;
-    color: var(--color-ink);
-    white-space: nowrap;
-  }
-  .nv-old {
-    margin-inline-start: 0.25rem;
-    font-variant-numeric: tabular-nums;
-    color: color-mix(in srgb, var(--color-body) 65%, transparent);
-  }
   .nv-cta {
-    margin-top: 1rem;
+    margin-top: 1.25rem;
   }
-
-  @media (width >= 40rem) {
-    .nv-bento {
-      gap: 1.25rem;
-    }
+  /* Keep the stretched link anchored to the article during button interactions. */
+  .nv-grid .nv-tile .btn.nv-cta:is(:hover, :active) {
+    translate: none;
+  }
+  .nv-cta::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+  }
+  @container novelties (36rem <= width < 56rem) {
     .nv-tile {
-      border-radius: 1.5rem;
+      display: grid;
+      grid-template-columns: 0.9fr 1.1fr;
+      gap: 1.5rem;
+    }
+    .nv-media {
+      position: relative;
+      aspect-ratio: auto;
+      min-height: 20rem;
+    }
+    .nv-image {
+      position: absolute;
+      inset: 0;
     }
     .nv-content {
-      padding: 1.75rem;
+      align-self: center;
     }
   }
-
-  @media (width >= 48rem) {
-    .nv-head {
-      grid-template-columns: minmax(0, 1fr) minmax(22rem, 0.8fr);
-      align-items: end;
+  @container novelties (width >= 56rem) {
+    .nv-grid {
+      grid-template-columns: repeat(auto-fit, minmax(30%, 1fr));
+      gap: clamp(1rem, 1.8vw, 2rem);
+    }
+    .nv-tile:only-child .nv-media {
+      aspect-ratio: 2;
     }
   }
-
-  @media (width >= 64rem) {
-    .nv-bento {
-      grid-auto-rows: 1fr;
-      gap: clamp(1.25rem, 2vw, 1.5rem);
-    }
-    .nv-tile {
-      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-      grid-template-rows: minmax(0, 1fr);
-      min-height: 24rem;
-    }
-    .nv-tile:nth-child(even) .nv-media {
-      order: 2;
-    }
-    .nv-tile .nv-media {
-      min-height: 0;
-    }
-    .nv-tile .nv-content {
-      justify-content: center;
-      padding: clamp(1.5rem, 3vw, 2.5rem);
-    }
-    .nv-tile .nv-text {
-      max-width: 34rem;
-    }
-    .nv-tile .nv-price .t-price {
-      font-size: var(--text-step-3);
-    }
-  }
-
-  @media (width >= 75rem) {
-    .nv-tile {
-      height: 24rem;
-      min-height: 0;
-    }
-  }
-
-  @media (hover: hover) {
-    .nv-tile:hover .nv-image,
-    .nv-tile:focus-within .nv-image {
-      transform: scale(1.025);
-    }
-  }
-  @media (prefers-reduced-motion: reduce) {
+  @media (hover: hover) and (prefers-reduced-motion: no-preference) {
     .nv-image {
-      transition: none;
+      transition: transform 450ms var(--ease-out);
     }
-    .nv-tile:hover .nv-image,
-    .nv-tile:focus-within .nv-image {
-      transform: none;
+    .nv-tile:hover .nv-image {
+      transform: scale(1.03);
     }
   }
 </style>
