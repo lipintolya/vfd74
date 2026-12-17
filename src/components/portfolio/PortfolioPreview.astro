@@ -34,4 +34,12 @@ const latest = portfolioCards.filter(work => work.id !== excludeId).slice(0, 4)
       padding-left: 1rem;
     }
   }
+  @supports (grid-template-rows: subgrid) {
+    .rail > li {
+      display: grid;
+      grid-row: span 4;
+      grid-template-rows: subgrid;
+      row-gap: 0;
+    }
+  }
 </style>

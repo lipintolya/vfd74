@@ -99,4 +99,12 @@ function select(key: Filter) {
 @media (width >= 64rem) {
   .works { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 }
+@supports (grid-template-rows: subgrid) {
+  .works > li {
+    display: grid;
+    grid-row: span 4;
+    grid-template-rows: subgrid;
+    row-gap: 0;
+  }
+}
 </style>
