@@ -6,7 +6,7 @@ import Action from '../../components/ui/Action.astro'
 import Breadcrumbs from '../../components/ui/Breadcrumbs.astro'
 import PortfolioContact from '../../components/portfolio/PortfolioContact.astro'
 import PortfolioPreview from '../../components/portfolio/PortfolioPreview.astro'
-import { catalogByCategory } from '../../lib/portfolio'
+import { catalogByCategory, workCategories } from '../../lib/portfolio'
 import { pluralRu } from '../../lib/plural'
 import { formatDate } from '../../lib/promo-dates'
 import { typograph } from '../../lib/typograph'
@@ -102,10 +102,10 @@ const details = [
           <dl>
             {work.model && <div>
               <dt>Тип дверей</dt>
-              <dd>{CATEGORY_LABELS[work.category]}</dd>
+              <dd>{workCategories(work).map((key, index) => index ? CATEGORY_LABELS[key].toLowerCase() : CATEGORY_LABELS[key]).join(' и ')}</dd>
             </div>}
             {work.model && <div>
-              <dt>Модель</dt>
+              <dt>{work.secondaryCategory ? 'Модели' : 'Модель'}</dt>
               <dd>{typograph(work.model)}</dd>
             </div>}
             {!!work.features?.length && <div>

@@ -6,20 +6,21 @@ import PortfolioCard from './PortfolioCard.vue'
 
 const props = defineProps<{ works: PortfolioCardData[] }>()
 const categories = (Object.keys(CATEGORY_LABELS) as WorkCategory[])
-  .filter(key => props.works.some(work => work.category === key))
+  .filter(key => props.works.some(work => work.categories.includes(key)))
 
 type Filter = WorkCategory | 'all'
 const active = ref<Filter>('all')
 const mounted = ref(false)
-const filtered = computed(() => active.value === 'all'
-  ? props.works
-  : props.works.filter(work => work.category === active.value))
+const filtered = computed(() => {
+  const key = active.value
+  return key === 'all' ? props.works : props.works.filter(work => work.categories.includes(key))
+})
 
 const filters = [
   { key: 'all' as const, label: 'Все', count: props.works.length },
   ...categories.map(key => ({
     key, label: CATEGORY_LABELS[key],
-    count: props.works.filter(work => work.category === key).length,
+    count: props.works.filter(work => work.categories.includes(key)).length,
   })),
 ]
 

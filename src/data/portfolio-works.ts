@@ -47,6 +47,7 @@ export interface PortfolioWork {
   seoTitle?:   string
   description: string       // meta description, ~140 символов
   category:    WorkCategory
+  secondaryCategory?: WorkCategory
   objectType:  ObjectType
   location:    string       // 'Челябинск, ЖК Привилегия'
   story?:      string       // 2-3 предложения о проекте
@@ -65,6 +66,39 @@ export interface PortfolioWork {
 }
 
 export const PORTFOLIO_WORKS: PortfolioWork[] = [
+  {
+    id:          '2026-12-17-urban-1-kupe-balans-tvin',
+    date:        '2026-12-17',
+    label:       '17.12.2026',
+    title:       'Двери «Урбан 1» с золотой кромкой, система купе и входная дверь «Баланс Твин»',
+    seoTitle:    '«Урбан 1» с золотой кромкой и «Баланс Твин» в тон',
+    previewTitle: 'Урбан 1 и Баланс Твин',
+    previewDetail: 'Шёлковый бежевый · золотая кромка',
+    description: 'Монтаж дверей «Урбан 1» в ПЭТ-покрытии «Шёлковый бежевый» с золотой кромкой, раздвижной системы купе и входной двери «Баланс Твин» с накладкой в тон.',
+    category:    'interior',
+    secondaryCategory: 'entrance',
+    objectType:  'apartment',
+    location:    'Частный объект',
+    story:       'Рядом с распашной дверью «Урбан 1» установили раздвижную систему купе. Две створки расходятся вдоль стены и оставляют проход свободным. Для внутренней накладки входной двери «Баланс Твин» подобрали тот же оттенок, что и для межкомнатных полотен.',
+    model:       'Урбан 1, Баланс Твин',
+    coating:     'Шёлковый бежевый',
+    features:    ['ПЭТ-покрытие «Шёлковый бежевый»', 'Золотая кромка и ручки в тон', 'Двустворчатая система купе', 'Внутренняя накладка в цвет полотен'],
+    images: [
+      '/media/works_prod/17.12.26_urban_1_kupe/urban-1-kupe-1.webp',
+      '/media/works_prod/17.12.26_urban_1_kupe/urban-1-kupe-2.webp',
+      '/media/works_prod/17.12.26_urban_1_kupe/urban-1-kupe-3.webp',
+      '/media/works_prod/17.12.26_urban_1_kupe/urban-1-kupe-4.webp',
+      '/media/works_prod/17.12.26_urban_1_kupe/urban-1-kupe-5.webp',
+      '/media/works_prod/17.12.26_urban_1_kupe/urban-1-kupe-6.webp',
+      '/media/works_prod/17.12.26_urban_1_kupe/urban-1-kupe-7.webp',
+      '/media/works_prod/17.12.26_urban_1_kupe/urban-1-kupe-8.webp',
+      '/media/works_prod/17.12.26_urban_1_kupe/urban-1-kupe-9.webp',
+    ],
+    relatedLinks: [
+      { href: '/models/urban-1-urban-pet-37077d/', label: 'Урбан 1 с золотой кромкой' },
+      { href: '/vhodnye-dveri/#balancetwin', label: 'Баланс Твин в каталоге' },
+    ],
+  },
   {
     id:          '2026-12-11-elegant-2-flai-emalex-belyy',
     date:        '2026-12-11',
