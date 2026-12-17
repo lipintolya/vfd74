@@ -88,10 +88,10 @@ const tiles: Tile[] = [
     fact: props.hero.secretFact,
     cta: 'Смотреть варианты',
     img: {
-      src: '/renders/hero/secret-two-doors-960.webp',
-      srcset: '/renders/hero/secret-two-doors-640.webp 640w, /renders/hero/secret-two-doors-960.webp 960w',
+      src: '/renders/hero/secret-blue-960.webp',
+      srcset: '/renders/hero/secret-blue-640.webp 640w, /renders/hero/secret-blue-960.webp 960w, /media/Main_page/left_bento/secret-blue.webp 1672w',
       sizes: '(max-width: 1023px) 100vw, 40vw',
-      width: 960, height: 1158,
+      width: 960, height: 540,
     },
   },
 ]
