@@ -80,7 +80,7 @@ const CATEGORIES = [
             </div>
             <div class="detail">
               {value && <p>{typograph(label)} <strong>{typograph(value)}</strong></p>}
-              <span class:list={['btn btn-icon', featured ? 'btn-light' : 'btn-primary']} aria-hidden="true">
+              <span class="btn btn-icon btn-light" aria-hidden="true">
                 <IconArrowRight />
               </span>
             </div>
@@ -115,8 +115,8 @@ const CATEGORIES = [
     gap: var(--pad);
     padding: var(--pad);
     border-radius: var(--radius-card);
-    background: var(--color-surface-warm);
-    color: var(--color-ink);
+    background: var(--color-graphite);
+    color: white;
     overflow-wrap: anywhere;
   }
   /* Keep the complete portrait visible regardless of the adjacent copy height. */
@@ -134,7 +134,7 @@ const CATEGORIES = [
   .copy p {
     margin-top: 0.625rem;
     max-width: 43ch;
-    color: var(--color-body);
+    color: rgb(255 255 255 / 0.75);
     font-size: clamp(var(--text-step-1), 2.8cqi, var(--text-step-2));
     line-height: 1.5;
     text-wrap: pretty;
@@ -145,7 +145,7 @@ const CATEGORIES = [
     justify-content: space-between;
     gap: 0.75rem;
     padding-top: 1rem;
-    border-top: 0.0625rem solid rgb(24 24 26 / 0.16);
+    border-top: 0.0625rem solid rgb(255 255 255 / 0.24);
     line-height: 1.35;
     font-size: var(--text-step-1);
   }
@@ -166,8 +166,6 @@ const CATEGORIES = [
     overflow: hidden;
     grid-template-columns: minmax(0, 1fr);
     min-height: clamp(23rem, 68cqi, 36rem);
-    background: var(--color-graphite);
-    color: white;
   }
   .featured img {
     position: absolute;
