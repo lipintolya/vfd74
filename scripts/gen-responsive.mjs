@@ -47,8 +47,8 @@ const JOBS = [
       'secret-cover', 'secret-2', 'secret-3']
     .map(n => ({ src: `/renders/home/${n}.webp`, out: `/renders/home/${n}`, widths: S })),
 
-  // CatalogCategories.astro — вертикальные плитки 4:5; перегородки — портретный
-  // кадр реечной перегородки (tg1 уже в hero главной, не повторяем)
+  // Home catalog preview and related catalog sections
+  { src: '/media/Main_page/left_bento/urban_1.webp',      out: '/renders/home/cat-urban-1',    widths: S },
   { src: '/media/Main_page/left_bento/cover_doors.webp',  out: '/renders/home/cat-interior',   widths: S },
   { src: '/media/metal_doors/Optima/render_optima.webp',  out: '/renders/home/cat-entrance',   widths: S },
   { src: '/media/alum/saint_p_alum/tg4.webp',             out: '/renders/home/cat-partitions', widths: S },

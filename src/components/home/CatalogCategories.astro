@@ -1,22 +1,11 @@
 ---
-/**
- * «Каталог» на главной — три направления: межкомнатные, входные двери,
- * перегородки. Три вертикальные фото-плитки в ряд (другой ритм, чем
- * у бенто «Официальный салон ВФД» прямо над ним), на телефоне — стопкой.
- * На плитке: название, цена «от» (живая: межкомнатные — минимум по
- * каталогу, входные — по entrance-doors.ts) или срок, ссылка. Плитка —
- * одна ссылка на всю площадь.
- *
- * Плитки — общий ui/PhotoTiles.astro (тот же ряд — «Другие разделы» на /catalog/).
- *
- * Фото — ресайзы 640/960 (scripts/gen-responsive.mjs cat-) + оригинал.
- */
 import SectionHeader from './SectionHeader.astro'
-import HomePhotoTiles from './HomePhotoTiles.astro'
-import type { PhotoTile } from '../ui/PhotoTiles.astro'
+import Action from '../ui/Action.astro'
+import IconArrowRight from '../ui/icons/IconArrowRight.astro'
+import { typograph } from '../../lib/typograph'
 import { ENTRANCE_DOOR_MODELS, minPriceOf } from '../../data/entrance-doors'
-import { rub } from '../../data/services'
-import { PARTITION_LEAD_TIME } from '../../data/partition-timing'
+import { rubFrom } from '../../data/services'
+import { PARTITION_DAYS } from '../../data/partition-timing'
 
 interface Props {
   /** Минимальная цена полотна по каталогу (getHomePromos) */
@@ -26,44 +15,48 @@ const { interiorMinPrice } = Astro.props
 
 const entranceMinPrice = Math.min(...ENTRANCE_DOOR_MODELS.map(minPriceOf))
 
-const CATEGORIES: PhotoTile[] = [
+const CATEGORIES = [
   {
     title: 'Межкомнатные двери',
-    fact:  interiorMinPrice ? `от ${rub(interiorMinPrice)} за полотно` : null,
-    href:  '/catalog/',
-    cta:   'Выбрать модель',
+    description: 'Выберите цвет и покрытие, затем рассчитайте стоимость комплекта с коробом и наличниками.',
+    label: 'Цена полотна',
+    value: interiorMinPrice ? rubFrom(interiorMinPrice) : null,
+    href: '/catalog/',
+    featured: true,
     img: {
-      src:    '/renders/home/cat-interior-960.webp',
-      srcset: '/renders/home/cat-interior-640.webp 640w, /renders/home/cat-interior-960.webp 960w, /media/Main_page/left_bento/cover_doors.webp 1280w',
-      alt:    'Белая межкомнатная дверь в светлом интерьере',
-      width: 960, height: 960,
-      sizes: '(min-width: 64rem) 33vw, (min-width: 48rem) calc(100vw - 4rem), calc(100vw - 2rem)',
+      src:    '/renders/home/cat-urban-1-960.webp',
+      srcset: '/renders/home/cat-urban-1-640.webp 640w, /renders/home/cat-urban-1-960.webp 960w, /media/Main_page/left_bento/urban_1.webp 1671w',
+      alt:    'Светлая межкомнатная дверь «Урбан 1» в гостиной с зелёным диваном',
+      width: 1671, height: 941,
+      sizes: 'auto, (min-width: 64rem) min(50vw, 46rem), 100vw',
     },
   },
   {
     title: 'Входные двери',
-    fact:  `от ${rub(entranceMinPrice)} с накладкой изнутри`,
-    href:  '/vhodnye-dveri/',
-    cta:   'Выбрать входную дверь',
+    description: 'Для квартиры — с отделкой под интерьер. Для частного дома — с терморазрывом.',
+    label: 'С внутренней накладкой',
+    value: rubFrom(entranceMinPrice),
+    href: '/vhodnye-dveri/',
     img: {
       src:    '/renders/home/cat-entrance-960.webp',
       srcset: '/renders/home/cat-entrance-640.webp 640w, /renders/home/cat-entrance-960.webp 960w, /media/metal_doors/Optima/render_optima.webp 1122w',
       alt:    'Стальная входная дверь «Оптима» в тёмно-сером цвете',
       width: 960, height: 1200,
-      sizes: '(min-width: 64rem) 33vw, (min-width: 48rem) 50vw, calc(100vw - 2rem)',
+      sizes: 'auto, (min-width: 48rem) min(18vw, 15rem), 36vw',
     },
   },
   {
     title: 'Алюминиевые перегородки',
-    fact:  PARTITION_LEAD_TIME,
-    href:  '/partitions/',
-    cta:   'Смотреть перегородки',
+    description: 'Раздвижные и распашные системы по размерам проёма.',
+    label: 'Изготовление',
+    value: `${PARTITION_DAYS} рабочих дней`,
+    href: '/partitions/',
     img: {
       src:    '/renders/home/cat-partitions-960.webp',
       srcset: '/renders/home/cat-partitions-640.webp 640w, /renders/home/cat-partitions-960.webp 960w, /media/alum/saint_p_alum/tg4.webp 1080w',
       alt:    'Реечная перегородка из чёрного алюминиевого профиля в гостиной',
       width: 960, height: 1196,
-      sizes: '(min-width: 64rem) 33vw, (min-width: 48rem) 50vw, calc(100vw - 2rem)',
+      sizes: 'auto, (min-width: 48rem) min(18vw, 15rem), 36vw',
     },
   },
 ]
@@ -71,11 +64,153 @@ const CATEGORIES: PhotoTile[] = [
 
 <section class="section bg-white" aria-labelledby="cat-heading">
   <div class="container">
-    <SectionHeader
-      id="cat-heading"
-      title="Купить двери в Челябинске"
-      lead="Межкомнатные и входные двери, алюминиевые перегородки — от официального дилера фабрики, с ценами в каталоге."
-    />
-    <HomePhotoTiles items={CATEGORIES} />
+    <SectionHeader id="cat-heading" title="Купить двери в Челябинске">
+      <Action slot="actions" href="/catalog/v-nalichii/" variant="text">
+        Модели в наличии <IconArrowRight size={18} />
+      </Action>
+    </SectionHeader>
+
+    <ul class="categories" role="list" data-tile-reveal>
+      {CATEGORIES.map(({ title, description, label, value, href, img, featured }) => (
+        <li class:list={{ featured }} data-reveal-tile>
+          <a class="category" href={href}>
+            <div class="copy" data-reveal-body>
+              <h3 class="t-h3">{typograph(title)}</h3>
+              <p>{typograph(description)}</p>
+            </div>
+            <div class="detail">
+              {value && <p>{typograph(label)} <strong>{typograph(value)}</strong></p>}
+              <span class:list={['btn btn-icon', featured ? 'btn-light' : 'btn-primary']} aria-hidden="true">
+                <IconArrowRight />
+              </span>
+            </div>
+            <img {...img} loading="lazy" decoding="async" />
+          </a>
+        </li>
+      ))}
+    </ul>
   </div>
 </section>
+
+<script>
+  import { revealTiles } from '../../lib/tile-reveal'
+  revealTiles()
+</script>
+
+<style>
+  .categories {
+    display: grid;
+    gap: clamp(1rem, 1.5vw, 1.5rem);
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .categories li {
+    display: grid;
+    container-type: inline-size;
+  }
+  .category {
+    --pad: clamp(1rem, 4.5cqi, 2rem);
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 35%;
+    grid-template-rows: 1fr auto;
+    gap: var(--pad);
+    padding: var(--pad);
+    border-radius: var(--radius-card);
+    background: var(--color-surface-warm);
+    color: var(--color-ink);
+    overflow-wrap: anywhere;
+  }
+  /* Keep the complete portrait visible regardless of the adjacent copy height. */
+  .category img {
+    grid-area: 1 / 2 / -1;
+    align-self: center;
+    width: 100%;
+    height: auto;
+    border-radius: var(--radius-sm);
+  }
+  .copy h3 {
+    color: inherit;
+    text-wrap: balance;
+  }
+  .copy p {
+    margin-top: 0.625rem;
+    max-width: 43ch;
+    color: var(--color-body);
+    font-size: clamp(var(--text-step-1), 2.8cqi, var(--text-step-2));
+    line-height: 1.5;
+    text-wrap: pretty;
+  }
+  .detail {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding-top: 1rem;
+    border-top: 0.0625rem solid rgb(24 24 26 / 0.16);
+    line-height: 1.35;
+    font-size: var(--text-step-1);
+  }
+  .detail strong {
+    display: block;
+    margin-top: 0.125rem;
+    font-size: var(--text-step-3);
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    text-wrap: balance;
+  }
+  .detail span { margin-left: auto; flex: none; pointer-events: none; }
+  .detail :global(svg) { transform: rotate(-45deg); }
+
+  .featured .category {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    grid-template-columns: minmax(0, 1fr);
+    min-height: clamp(23rem, 68cqi, 36rem);
+    background: var(--color-graphite);
+    color: white;
+  }
+  .featured img {
+    position: absolute;
+    grid-area: auto;
+    inset: 0;
+    height: 100%;
+    object-fit: cover;
+    object-position: 84% center;
+    z-index: -2;
+  }
+  .featured .copy { align-self: end; padding-top: 9rem; position: relative; }
+  .featured .copy::before {
+    content: '';
+    position: absolute;
+    inset: 0 calc(-1 * var(--pad)) -100%;
+    background: linear-gradient(transparent, rgb(0 0 0 / 0.65) 9rem, rgb(0 0 0 / 0.86));
+    z-index: -1;
+  }
+  .featured .copy p { color: rgb(255 255 255 / 0.9); }
+  .featured .detail { border-color: rgb(255 255 255 / 0.35); }
+
+  @container (width < 29rem) {
+    li:not(.featured) img { grid-row: 1; }
+    .detail { grid-column: 1 / -1; }
+    .copy h3 { font-size: var(--text-step-3); }
+  }
+  @container (width < 20rem) {
+    .category { column-gap: 0.75rem; }
+    .detail strong { font-size: var(--text-step-2); }
+  }
+  @container (width < 17rem) {
+    .category { grid-template-columns: minmax(0, 1fr); }
+    li:not(.featured) img { grid-column: 1; }
+  }
+  @media (width >= 48rem) {
+    .categories { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .featured { grid-column: 1 / -1; }
+  }
+  @media (width >= 64rem) {
+    .featured { grid-column: 1; grid-row: span 2; }
+  }
+  @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+    .detail :global(svg) { transition: transform 260ms var(--ease-out); }
+    .category:hover .detail :global(svg) { transform: rotate(0); }
+  }
+</style>
