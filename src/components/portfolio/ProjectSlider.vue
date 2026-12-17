@@ -2,7 +2,7 @@
 import { computed, ref, watch, onBeforeUnmount } from 'vue'
 import GalleryControls from './GalleryControls.vue'
 
-const props = defineProps<{ images: string[]; title?: string }>()
+const props = defineProps<{ images: string[]; ratios?: number[]; title?: string }>()
 const current = ref(0)
 const zoom = ref<HTMLButtonElement>()
 const dialog = ref<HTMLDialogElement>()
@@ -56,7 +56,8 @@ function onEnd(e: TouchEvent) {
 </script>
 
 <template>
-  <div v-if="images.length" class="gallery" :class="{ portrait: title, multiple }"
+  <div v-if="images.length" class="gallery" :class="{ 'project-gallery': ratios, multiple }"
+    :style="ratios && { '--ratio': ratios[current], '--widest': Math.max(...ratios) }"
     role="group" aria-label="Фотогалерея" @keydown.left.prevent="step(-1)" @keydown.right.prevent="step(1)">
     <div class="stage" @touchstart.passive="onStart" @touchend.passive="onEnd">
       <button type="button" class="zoom" ref="zoom" :aria-label="`Увеличить фото ${current + 1}`" @click="open">
@@ -91,7 +92,7 @@ function onEnd(e: TouchEvent) {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: .75rem;
-  --height: clamp(20rem, 64svh, 42rem);
+  --height: clamp(22rem, 76svh, 46rem);
 }
 .stage {
   position: relative;
@@ -102,7 +103,11 @@ function onEnd(e: TouchEvent) {
   overflow: hidden;
   aspect-ratio: 4 / 3;
 }
-.portrait .stage { aspect-ratio: auto; height: var(--height); }
+.project-gallery .stage {
+  width: min(100%, calc(var(--height) * var(--ratio)));
+  aspect-ratio: var(--ratio);
+  place-self: start center;
+}
 .zoom { display: block; width: 100%; height: 100%; cursor: zoom-in; }
 .zoom:focus-visible { outline: .1875rem solid white; outline-offset: -.375rem; }
 .zoom img { width: 100%; height: 100%; object-fit: contain; }
@@ -144,14 +149,21 @@ function onEnd(e: TouchEvent) {
 .thumbnails button:focus-visible { outline-offset: 0; }
 .thumbnails img { width: 100%; height: 100%; object-fit: cover; border-radius: .625rem; }
 @media (width >= 40rem) {
-  .portrait { width: min(100%, 42rem); margin-inline: auto; }
-  .portrait.multiple { grid-template-columns: 5rem minmax(0, 1fr); }
-  .portrait .thumbnails {
+  .project-gallery {
+    --strip: 0rem;
+    width: min(100%, 42rem, calc(var(--height) * var(--widest) + var(--strip)));
+    margin-inline: auto;
+  }
+  .project-gallery.multiple {
+    --strip: 5.75rem;
+    grid-template-columns: calc(var(--strip) - .75rem) minmax(0, 1fr);
+  }
+  .project-gallery .thumbnails {
     grid-area: 1 / 1;
     flex-direction: column;
-    max-height: var(--height);
+    contain: size;
   }
-  .portrait .thumbnails button { height: 5.25rem; }
+  .project-gallery .thumbnails button { height: 5.25rem; }
 }
 dialog {
   position: fixed;

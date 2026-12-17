@@ -1,4 +1,7 @@
 ---
+import { readFile } from 'node:fs/promises'
+import { join } from 'node:path'
+import { imageMetadata } from 'astro/assets/utils'
 import BaseLayout from '../../layouts/BaseLayout.astro'
 import ProjectSlider from '../../components/portfolio/ProjectSlider.vue'
 import { PORTFOLIO_WORKS, CATEGORY_LABELS, OBJECT_TYPE_LABELS } from '../../data/portfolio-works'
@@ -19,6 +22,11 @@ export async function getStaticPaths() {
 }
 
 const { work } = Astro.props
+const ratios = await Promise.all(work.images.map(async src => {
+  const file = join(process.cwd(), 'public', decodeURIComponent(src))
+  const { width, height } = await imageMetadata(await readFile(file), src)
+  return width / height
+}))
 const links = work.relatedLinks?.length ? work.relatedLinks : [
   { href: catalogByCategory[work.category], label: 'Перейти в каталог' },
 ]
@@ -95,7 +103,7 @@ const details = [
           </div>
         </header>
         <div class="gallery">
-          <ProjectSlider images={work.images} title={work.title} client:load />
+          <ProjectSlider images={work.images} ratios={ratios} title={work.title} client:load />
         </div>
         <div class="description">
           <p>{typograph(work.story || work.description)}</p>
