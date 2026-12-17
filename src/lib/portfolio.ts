@@ -17,6 +17,8 @@ export const portfolioCards = [...PORTFOLIO_WORKS]
   .sort((a, b) => b.date.localeCompare(a.date))
   .map(work => ({
     id: work.id,
+    date: work.date,
+    dateLabel: work.label,
     categories: workCategories(work),
     title: typograph(work.previewTitle ?? work.model ?? work.title),
     detail: typograph(work.previewDetail ?? work.coating ?? work.location),

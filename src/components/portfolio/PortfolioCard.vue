@@ -30,6 +30,7 @@ defineProps<{
     <div class="caption">
       <component :is="featured ? 'h3' : 'h2'" class="t-h3">{{ work.title }}</component>
       <p>{{ work.detail }}</p>
+      <div class="installation">Монтаж <time :datetime="work.date">{{ work.dateLabel }}</time></div>
       <span class="btn btn-icon" :class="featured ? 'btn-light' : 'btn-primary'" aria-hidden="true">
         <svg viewBox="0 0 16 16" fill="none">
           <path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
@@ -89,6 +90,15 @@ defineProps<{
   text-wrap: pretty;
 }
 .featured p { color: rgb(255 255 255 / .75); }
+.installation {
+  grid-column: 1 / -1;
+  margin-top: .25rem;
+  font-size: .8125rem;
+  line-height: 1.5;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.installation time { white-space: nowrap; }
 .caption span {
   grid-area: 1 / 2 / span 2;
   align-self: center;

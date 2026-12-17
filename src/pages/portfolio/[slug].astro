@@ -91,7 +91,7 @@ const details = [
           <h1 class="t-h1 text-step-5">{typograph(work.title)}</h1>
           <div class="meta">
             <span>{typograph(details.join(' · '))}</span>
-            <time datetime={work.date}>{formatDate(work.date)}</time>
+            <span>Монтаж <time datetime={work.date}>{formatDate(work.date)}</time></span>
           </div>
         </header>
         <div class="gallery">
