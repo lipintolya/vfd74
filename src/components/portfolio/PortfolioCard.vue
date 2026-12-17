@@ -1,0 +1,110 @@
+<script setup lang="ts">
+import type { PortfolioCardData } from '../../lib/portfolio'
+
+defineProps<{
+  work: PortfolioCardData
+  featured?: boolean
+  eager?: boolean
+}>()
+</script>
+
+<template>
+  <a :href="`/portfolio/${work.id}/`" class="project" :class="{ featured }">
+    <div class="frame">
+      <img
+        :src="`/renders/portfolio/${work.id}-640.webp`"
+        :srcset="`/renders/portfolio/${work.id}-640.webp 640w, /renders/portfolio/${work.id}.webp 1080w`"
+        :sizes="featured
+          ? '(min-width: 64rem) min(24vw, 22rem), (min-width: 40rem) 42vw, 80vw'
+          : '(min-width: 64rem) min(24vw, 22rem), (min-width: 44rem) 33vw, 48vw'"
+        alt="" width="640" height="853" :loading="eager ? 'eager' : 'lazy'" decoding="async"
+      />
+      <span class="count">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
+          <path d="M4 19a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h3l2-3h6l2 3h3a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2Z" />
+          <circle cx="12" cy="12" r="4" />
+        </svg>
+        {{ work.count }} фото
+      </span>
+    </div>
+    <div class="caption">
+      <component :is="featured ? 'h3' : 'h2'" class="t-h3">{{ work.title }}</component>
+      <p>{{ work.detail }}</p>
+      <span class="btn btn-icon" :class="featured ? 'btn-light' : 'btn-primary'" aria-hidden="true">
+        <svg viewBox="0 0 16 16" fill="none">
+          <path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </span>
+    </div>
+  </a>
+</template>
+
+<style scoped>
+.project {
+  container-type: inline-size;
+  display: block;
+  height: 100%;
+  color: var(--color-ink);
+  overflow-wrap: anywhere;
+  border-radius: var(--radius-card);
+}
+.featured { background: var(--color-graphite); color: white; }
+.frame {
+  position: relative;
+  aspect-ratio: 3 / 4;
+  overflow: hidden;
+  border-radius: min(6cqi, var(--radius-card));
+  background: var(--color-border);
+}
+.featured .frame { border-radius: var(--radius-card) var(--radius-card) 0 0; }
+.frame img { width: 100%; height: 100%; object-fit: cover; }
+.count {
+  position: absolute;
+  bottom: clamp(.5rem, 5cqi, 1rem);
+  left: clamp(.5rem, 5cqi, 1rem);
+  display: flex;
+  align-items: center;
+  gap: .375rem;
+  padding: .375rem .75rem;
+  font-size: .8125rem;
+  font-weight: 600;
+  color: white;
+  border-radius: var(--radius-btn);
+  background: rgb(24 24 26 / .8);
+}
+.count svg { width: 1rem; height: 1rem; }
+.caption {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: .375rem .75rem;
+  padding-top: 1rem;
+}
+.featured .caption { padding: clamp(1rem, 7cqi, 1.5rem); }
+.t-h3 { color: inherit; font-size: clamp(var(--text-step-2), 7.5cqi, var(--text-step-4)); }
+.caption p {
+  grid-column: 1;
+  font-size: var(--text-step-1);
+  line-height: 1.45;
+  color: var(--color-body);
+  text-wrap: pretty;
+}
+.featured p { color: rgb(255 255 255 / .75); }
+.caption span {
+  grid-area: 1 / 2 / span 2;
+  align-self: center;
+  pointer-events: none;
+}
+.caption svg { transform: rotate(-45deg); }
+.project:focus-visible { outline: .1875rem solid var(--color-graphite); outline-offset: .1875rem; }
+@container (width < 16rem) {
+  .caption { display: block; padding-top: .75rem; }
+  .caption span { display: none; }
+  .caption p { margin-top: .25rem; font-size: var(--text-step-0); }
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .caption svg { transition: transform 260ms var(--ease-out); }
+  .project:hover .caption svg { transform: rotate(0); }
+  .frame img { transition: transform 600ms var(--ease-out); }
+  .project:hover img { transform: scale(1.025); }
+}
+</style>

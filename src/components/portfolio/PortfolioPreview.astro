@@ -1,85 +1,37 @@
 ---
-import Action from '../ui/Action.astro'
-import { PORTFOLIO_WORKS } from '../../data/portfolio-works'
-import { formatDate } from '../../lib/promo-dates'
-import { typograph } from '../../lib/typograph'
+import SectionHeader from '../home/SectionHeader.astro'
+import RailControls from '../ui/RailControls.astro'
+import PortfolioCard from './PortfolioCard.vue'
+import { portfolioCards } from '../../lib/portfolio'
 
-const latest = [...PORTFOLIO_WORKS].sort((a, b) => b.date.localeCompare(a.date)).slice(0, 4)
+interface Props { excludeId?: string }
+const { excludeId } = Astro.props
+const latest = portfolioCards.filter(work => work.id !== excludeId).slice(0, 4)
 ---
 
 {latest.length > 0 && (
-  <section class="section pt-[clamp(2.5rem,4vw,3.5rem)]!" aria-labelledby="portfolio-preview-heading">
-    <div class="container gallery">
-      <h2 id="portfolio-preview-heading" class="t-h2">Наши работы</h2>
-      <ul class="projects" role="list">
-        {latest.map(work => (
-          <li>
-            <a class="project" href={`/portfolio/${work.id}/`}>
-              <div class="frame">
-                <img
-                  src={`/renders/portfolio/${work.id}-640.webp`}
-                  srcset={`/renders/portfolio/${work.id}-640.webp 640w, /renders/portfolio/${work.id}.webp 1080w`}
-                  sizes="(min-width: 120rem) 22rem, (min-width: 80rem) 18rem, (min-width: 48rem) 23vw, 45vw"
-                  alt="" width="640" height="960" loading="lazy" decoding="async"
-                />
-              </div>
-              <h3 class="t-h3">{typograph(work.previewTitle ?? work.model ?? work.title)}</h3>
-              <time datetime={work.date}>{formatDate(work.date)}</time>
-            </a>
-          </li>
-        ))}
+  <section class="section rail-scope" data-rail-scope aria-labelledby="portfolio-preview-heading">
+    <div class="container">
+      <SectionHeader id="portfolio-preview-heading" title={excludeId ? 'Другие работы' : 'Наши работы'}>
+        <RailControls
+          slot="actions" prevLabel="Предыдущие работы" nextLabel="Следующие работы"
+          allHref="/portfolio/" allLabel={`Все работы (${portfolioCards.length})`}
+        />
+      </SectionHeader>
+      <ul class="rail" role="list" data-rail>
+        {latest.map(work => <li><PortfolioCard work={work} featured /></li>)}
       </ul>
-      <Action href="/portfolio/" class="max-sm:w-full" variant="outline">Все работы ({PORTFOLIO_WORKS.length})</Action>
     </div>
   </section>
 )}
 
 <style>
-  .gallery {
-    display: grid;
-    gap: clamp(1.25rem, 3vw, 2rem);
-    align-items: center;
-    justify-items: start;
-  }
-  .projects {
-    width: 100%;
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 1.5rem clamp(.75rem, 1.6vw, 1.5rem);
-    list-style: none;
-    margin: 0;
-    padding: 0;
-  }
-  .project {
-    display: block;
-    color: var(--color-ink);
-    text-decoration: none;
-    overflow-wrap: anywhere;
-  }
-  .frame {
-    overflow: hidden;
-    aspect-ratio: 2 / 3;
-    background: var(--color-surface-warm);
-  }
-  .frame img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 30%; }
-  .project h3 {
-    margin: clamp(.625rem, 1vw, 1rem) 0 0;
-    font-size: clamp(var(--text-step-2), 1.8vw, var(--text-step-4));
-  }
-  .project time {
-    display: block;
-    margin: .25rem 0 0;
-    color: var(--color-body);
-    font-size: var(--text-step-1);
-    line-height: 1.4;
-  }
-  .project:focus-visible { outline: 2px solid var(--color-ink); outline-offset: 4px; }
-  @media (width >= 48rem) {
-    .gallery { grid-template-columns: minmax(0, 1fr) auto; }
-    .projects { grid-area: 2 / 1 / 3 / -1; grid-template-columns: repeat(4, minmax(0, 1fr)); }
-  }
-  @media (hover: hover) and (prefers-reduced-motion: no-preference) {
-    .frame img { transition: transform 300ms ease; }
-    .project:is(:hover, :focus-visible) img { transform: scale(1.025); }
+  .rail { --rail-cols-lg: 4; --rail-col: min(82%, 20rem); padding-block: .375rem; }
+  @media (width < 24rem) {
+    .rail-scope :global(.sh-actions .btn) {
+      flex: 1 1 10rem;
+      gap: .5rem;
+      padding-left: 1rem;
+    }
   }
 </style>

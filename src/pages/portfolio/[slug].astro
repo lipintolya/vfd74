@@ -2,7 +2,14 @@
 import BaseLayout from '../../layouts/BaseLayout.astro'
 import ProjectSlider from '../../components/portfolio/ProjectSlider.vue'
 import { PORTFOLIO_WORKS, CATEGORY_LABELS, OBJECT_TYPE_LABELS } from '../../data/portfolio-works'
-import { companyLegalInfo, MAX_URL, VK_URL } from '../../lib/contacts-data'
+import Action from '../../components/ui/Action.astro'
+import Breadcrumbs from '../../components/ui/Breadcrumbs.astro'
+import PortfolioContact from '../../components/portfolio/PortfolioContact.astro'
+import PortfolioPreview from '../../components/portfolio/PortfolioPreview.astro'
+import { catalogByCategory } from '../../lib/portfolio'
+import { pluralRu } from '../../lib/plural'
+import { formatDate } from '../../lib/promo-dates'
+import { typograph } from '../../lib/typograph'
 
 export async function getStaticPaths() {
   return PORTFOLIO_WORKS.map((work) => ({
@@ -12,8 +19,9 @@ export async function getStaticPaths() {
 }
 
 const { work } = Astro.props
-const canonicalUrl = `https://vfd74.ru/portfolio/${work.id}/`
-const phone = companyLegalInfo.contacts.phone[0]!
+const links = work.relatedLinks?.length ? work.relatedLinks : [
+  { href: catalogByCategory[work.category], label: 'Перейти в каталог' },
+]
 
 /* ── <title> с местом объекта ─────────────────────────────────────────
    Название ЖК/посёлка/района — отдельный локальный запрос с низкой
@@ -42,9 +50,6 @@ const pageTitle = work.seoTitle
   ? `${work.seoTitle} | ВФД`
   : `${work.title}${titleSuffix ? `${work.title.includes(' — ') ? ', ' : ' — '}${titleSuffix}` : ''} | ВФД`
 
-const doorWord = (n: number) =>
-  n === 1 ? 'дверь' : n < 5 ? 'двери' : 'дверей'
-
 const imageGallerySchema = {
   '@context':      'https://schema.org',
   '@type':         'ImageGallery',
@@ -60,202 +65,115 @@ const imageGallerySchema = {
   },
 }
 
-const breadcrumbSchema = {
-  '@context': 'https://schema.org',
-  '@type':    'BreadcrumbList',
-  itemListElement: [
-    { '@type': 'ListItem', position: 1, name: 'Главная',     item: 'https://vfd74.ru' },
-    { '@type': 'ListItem', position: 2, name: 'Наши работы', item: 'https://vfd74.ru/portfolio/' },
-    { '@type': 'ListItem', position: 3, name: work.title,    item: canonicalUrl },
-  ],
-}
+const details = [
+  OBJECT_TYPE_LABELS[work.objectType],
+  work.doorCount && `${work.doorCount} ${pluralRu(work.doorCount, ['дверь', 'двери', 'дверей'])}`,
+  work.location === 'Частный объект' ? null : work.location,
+].filter(Boolean)
 ---
 
 <BaseLayout
   title={pageTitle}
   description={work.description}
   ogImage={work.images[0]}
-  structuredData={[imageGallerySchema, breadcrumbSchema]}
+  structuredData={[imageGallerySchema]}
 >
   <article class="section">
     <div class="container">
+      <Breadcrumbs items={[
+        { label: 'Главная', href: '/' },
+        { label: 'Наши работы', href: '/portfolio/' },
+        { label: work.previewTitle ?? work.model ?? work.title, href: `/portfolio/${work.id}/` },
+      ]} />
 
-      <!-- Breadcrumb -->
-      <nav aria-label="Хлебные крошки" class="mb-6">
-        <ol class="flex items-center gap-2 text-sm text-slate-500 flex-wrap">
-          <li><a href="/" class="hover:text-emerald-600 transition-colors">Главная</a></li>
-          <li aria-hidden="true" class="text-slate-300">/</li>
-          <li><a href="/portfolio/" class="hover:text-emerald-600 transition-colors">Наши работы</a></li>
-          <li aria-hidden="true" class="text-slate-300">/</li>
-          <li class="text-slate-700 font-medium truncate max-w-64">{work.title}</li>
-        </ol>
-      </nav>
-
-      <div class="lg:grid lg:grid-cols-[1.5fr_1fr] lg:items-start lg:gap-10 xl:gap-14">
-
-        <!-- Photo slider -->
-        <div class="lg:sticky lg:top-24">
-          <ProjectSlider images={work.images} client:load />
+      <div class="project-layout">
+        <header>
+          <h1 class="t-h1 text-step-5">{typograph(work.title)}</h1>
+          <div class="meta">
+            <span>{typograph(details.join(' · '))}</span>
+            <time datetime={work.date}>{formatDate(work.date)}</time>
+          </div>
+        </header>
+        <div class="gallery">
+          <ProjectSlider images={work.images} title={work.title} client:load />
         </div>
-
-        <div>
-          <!-- Header -->
-          <header class="mt-8 mb-6 lg:mt-0">
-            <div class="flex flex-wrap items-center gap-x-2 gap-y-1 mb-3 text-step-1 text-slate-500">
-              <span>{CATEGORY_LABELS[work.category]}</span>
-              <span class="text-slate-300" aria-hidden="true">·</span>
-              <span>{OBJECT_TYPE_LABELS[work.objectType]}</span>
-              <span class="text-slate-300" aria-hidden="true">·</span>
-              <time datetime={work.date} class="tabular-nums">{work.label}</time>
-            </div>
-            <h1 class="text-2xl font-medium leading-tight tracking-tight text-slate-900 md:text-3xl">
-              {work.title}
-            </h1>
-            <p class="mt-2 flex items-center gap-1.5 text-sm text-slate-500">
-              <svg viewBox="0 0 24 24" fill="none" class="h-3.5 w-3.5 shrink-0" aria-hidden="true">
-                <path d="M12 21s7-6.5 7-12a7 7 0 1 0-14 0c0 5.5 7 12 7 12Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
-                <circle cx="12" cy="9" r="2.5" stroke="currentColor" stroke-width="1.8"/>
-              </svg>
-              {work.location}{work.doorCount ? ` · ${work.doorCount} ${doorWord(work.doorCount)}` : ''}
-            </p>
-          </header>
-
-          <!-- Story -->
-          {work.story && (
-            <p class="text-base leading-relaxed text-slate-700 mb-7">{work.story}</p>
-          )}
-
-          <!-- Спецификация — строки с разделителями, как в паспорте изделия,
-               не суп из одинаковых серых чипов. -->
-          {(work.model || (work.features && work.features.length > 0)) && (
-            <ul class="pw-specs" role="list">
-              {work.model && (
-                <li class="pw-specs__row pw-specs__row--model">
-                  <span class="pw-specs__label">Модель / серия</span>
-                  <span class="pw-specs__value">{work.model}</span>
-                </li>
-              )}
-              {work.features?.map(f => (
-                <li class="pw-specs__row">{f}</li>
-              ))}
-            </ul>
-          )}
-
-          {work.relatedLinks?.map(link => (
-            <a
-              href={link.href}
-              class="mt-5 mr-5 inline-flex items-center gap-1.5 text-sm font-semibold text-emerald-700 hover:text-emerald-800"
-            >
-              {link.label}
-              <svg class="h-3.5 w-3.5" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-                <path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
-              </svg>
-            </a>
-          ))}
+        <div class="description">
+          <p>{typograph(work.story || work.description)}</p>
+          <dl>
+            {work.model && <div>
+              <dt>Тип дверей</dt>
+              <dd>{CATEGORY_LABELS[work.category]}</dd>
+            </div>}
+            {work.model && <div>
+              <dt>Модель</dt>
+              <dd>{typograph(work.model)}</dd>
+            </div>}
+            {!!work.features?.length && <div>
+              <dt>Детали</dt>
+              <dd>
+                <ul role="list">
+                  {work.features.map(feature => <li>{typograph(feature)}</li>)}
+                </ul>
+              </dd>
+            </div>}
+          </dl>
+          <div class="links">
+            {links.map(link => <Action variant="outline" href={link.href}>{link.label}</Action>)}
+          </div>
         </div>
       </div>
-
-        <!-- CTA — сплошная тёмная плашка #212124, тот же тон, что у всех
-             остальных CTA-панелей сайта (HeroSlider «О компании», ContactsSection,
-             CTA на /catalog/skrytye-dveri/, /catalog/decor/, /catalog/series/[slug]/).
-             Раньше здесь была bg-ink (#0f172a, синеватый slate) и кнопки на голых
-             Tailwind-цветах — выбивались из фирменной палитры. Кнопки — общие
-             .btn/.btn-ghost/.btn-icon, как в той же CTA-плашке на skrytye-dveri.astro. -->
-        <div class="pw-cta mt-12 overflow-hidden rounded-2xl p-6 sm:p-8">
-          <div class="flex flex-col gap-6 sm:flex-row sm:items-center sm:justify-between">
-            <div>
-              <p class="text-lg font-semibold text-white">Хотите такой же результат?</p>
-              <p class="mt-1 text-sm leading-relaxed text-white/60 max-w-md">
-                Подберём модель и рассчитаем стоимость. Замер межкомнатных дверей в Челябинске бесплатный при оформлении заказа.
-              </p>
-            </div>
-            <div class="flex flex-col gap-3 sm:flex-none sm:flex-row">
-              <a href={`tel:${phone.raw}`} class="btn pw-cta__phone">
-                {phone.label}
-              </a>
-              <a href={MAX_URL} target="_blank" rel="noopener" class="btn btn-ghost">
-                Написать в MAX
-              </a>
-              <a href={VK_URL} target="_blank" rel="noopener" class="btn btn-ghost btn-icon" aria-label="Написать в VK">
-                <img src="/icons/w_vk.webp" alt="" width="18" height="18" />
-              </a>
-            </div>
-          </div>
-          <div class="mt-6 flex flex-wrap gap-x-6 gap-y-2 border-t border-white/10 pt-5 text-xs font-semibold text-white/70">
-            <span class="inline-flex items-center gap-1.5">
-              <svg viewBox="0 0 16 16" fill="none" class="h-3.5 w-3.5 text-emerald-400" aria-hidden="true"><path d="M3 8.5 6.5 12 13 4.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
-              {work.category === 'entrance' ? 'Замер входной двери — 500 ₽' : 'Бесплатный замер при заказе'}
-            </span>
-            <span class="inline-flex items-center gap-1.5">
-              <svg viewBox="0 0 16 16" fill="none" class="h-3.5 w-3.5 text-emerald-400" aria-hidden="true"><path d="M3 8.5 6.5 12 13 4.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
-              Гарантия на монтаж
-            </span>
-            <span class="inline-flex items-center gap-1.5">
-              <svg viewBox="0 0 16 16" fill="none" class="h-3.5 w-3.5 text-emerald-400" aria-hidden="true"><path d="M3 8.5 6.5 12 13 4.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
-              Работаем по Челябинску и области
-            </span>
-          </div>
-        </div>
-
-        <!-- Back link -->
-        <div class="mt-8">
-          <a href="/portfolio/" class="inline-flex items-center gap-2 text-sm font-semibold text-emerald-600 hover:text-emerald-700 transition-colors">
-            <svg viewBox="0 0 16 16" fill="none" class="w-4 h-4" aria-hidden="true">
-              <path d="M13 8H3M7 4l-4 4 4 4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
-            </svg>
-            Все работы
-          </a>
-        </div>
-
+      <PortfolioContact />
     </div>
   </article>
+  <PortfolioPreview excludeId={work.id} />
 </BaseLayout>
 
 <style>
-  .pw-cta {
-    background: #212124;
+  .project-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: clamp(1.25rem, 2vw, 2rem);
+    overflow-wrap: anywhere;
   }
-  /* Телефон — единственная сплошная кнопка в блоке (акцент на главном
-     действии), берёт токен --color-accent, а не голый Tailwind emerald-500 —
-     тот же цвет, что и везде в фирменной палитре, hover темнее, а не светлее. */
-  .pw-cta__phone {
-    background: var(--color-accent);
-    color: #fff;
+  .project-layout h1 { text-wrap: balance; line-height: 1.15; }
+  @media (width < 40rem) {
+    .container :global(.breadcrumbs__item:last-child) { display: none; }
+    .container :global(.breadcrumbs__item:nth-last-child(2) .breadcrumbs__icon) { display: none; }
   }
-  .pw-cta__phone:hover {
-    background: var(--color-accent-hover);
-  }
-
-  .pw-specs {
-    margin: 0;
-    padding: 0;
-    list-style: none;
-    border-top: 1px solid var(--color-border);
-  }
-  .pw-specs__row {
-    padding: 0.75rem 0;
-    font-size: 0.875rem;
-    line-height: 1.5;
-    color: var(--color-body);
-    border-bottom: 1px solid var(--color-border);
-  }
-  .pw-specs__row--model {
+  .meta {
+    margin-top: 1rem;
     display: flex;
-    align-items: baseline;
-    justify-content: space-between;
+    gap: .375rem 1rem;
+    flex-wrap: wrap;
+    font-size: var(--text-step-1);
+    color: var(--color-body);
+  }
+  .description { color: var(--color-body); font-size: var(--text-step-2); line-height: 1.65; }
+  .description p { text-wrap: pretty; }
+  dl { margin-block: 1.5rem; border-top: 1px solid var(--color-border); }
+  dl div {
+    display: grid;
+    grid-template-columns: minmax(0, 26%) minmax(0, 1fr);
     gap: 1rem;
+    padding-block: 1rem;
+    border-bottom: 1px solid var(--color-border);
+    font-size: var(--text-step-1);
+    line-height: 1.5;
   }
-  .pw-specs__label {
-    flex-shrink: 0;
-    font-size: 0.75rem;
-    font-weight: 600;
-    text-transform: uppercase;
-    letter-spacing: 0.03em;
-    color: var(--color-fg-subtle);
+  dd { color: var(--color-ink); font-weight: 600; }
+  li + li { margin-top: .5rem; }
+  .links { display: flex; flex-wrap: wrap; gap: .75rem; }
+  @media (width < 30rem) {
+    dl div { grid-template-columns: 1fr; gap: .375rem; }
+    .links :global(.btn) { width: 100%; }
   }
-  .pw-specs__value {
-    font-weight: 600;
-    color: var(--color-ink);
-    text-align: right;
+  @media (width >= 64rem) {
+    .project-layout {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      grid-template-rows: auto 1fr;
+      column-gap: clamp(2.5rem, 4vw, 4rem);
+      align-items: start;
+    }
+    .gallery { grid-area: 1 / 1 / 3; position: sticky; top: 7rem; }
   }
 </style>

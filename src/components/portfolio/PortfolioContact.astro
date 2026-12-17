@@ -1,0 +1,37 @@
+---
+import Action from '../ui/Action.astro'
+import { companyLegalInfo, MAX_URL, VK_URL } from '../../lib/contacts-data'
+const phone = companyLegalInfo.contacts.phone[0]!
+---
+<section class="contact" aria-labelledby="portfolio-contact">
+  <div>
+    <h2 class="t-h2" id="portfolio-contact">Хотите такие же двери?</h2>
+    <p>Пришлите ссылку на понравившуюся работу. Подберём модель и рассчитаем стоимость для ваших проёмов.</p>
+  </div>
+  <div class="actions">
+    <Action href={MAX_URL} variant="light" target="_blank" rel="noopener">Написать в MAX</Action>
+    <Action href={VK_URL} variant="ghost" arrow={false} target="_blank" rel="noopener">Написать в VK</Action>
+    <Action href={`tel:${phone.raw}`} variant="text-inverse">{phone.label}</Action>
+  </div>
+</section>
+<style>
+  .contact {
+    margin-top: clamp(2.5rem, 5vw, 4rem);
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1.5rem;
+    padding: clamp(1.25rem, 4vw, 3rem);
+    background: var(--color-graphite);
+    border-radius: var(--radius-card);
+    color: white;
+  }
+  .contact h2 { color: inherit; text-wrap: balance; }
+  .contact p { max-width: 46ch; margin-top: .75rem; color: rgb(255 255 255 / .78); line-height: 1.6; }
+  .actions { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem 1rem; }
+  @media (width < 40rem) {
+    .actions { width: 100%; display: grid; }
+    .actions :global(.btn-text-inverse) { justify-self: center; }
+  }
+</style>
