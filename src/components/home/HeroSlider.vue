@@ -74,6 +74,7 @@ const tiles: Tile[] = [
     title: 'Модели в наличии',
     fact: 'Остаток по размеру и цвету уточните в салоне',
     cta: 'Смотреть модели',
+    video: '/media/video/doors-motion.mp4',
     img: {
       src: '/renders/hero/instock-kitchen-960.webp',
       srcset: '/renders/hero/instock-kitchen-640.webp 640w, /renders/hero/instock-kitchen-960.webp 960w',

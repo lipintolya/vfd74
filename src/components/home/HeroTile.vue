@@ -8,11 +8,14 @@ export interface Tile {
   cta:   string
   /** Фото-плитка; без img — графитовая с крупной подписью `big` */
   img?:  { src: string; srcset: string; sizes: string; width: number; height: number }
+  video?: string
   big?:  string
 }
 </script>
 
 <script setup lang="ts">
+import { onMounted, onUnmounted, ref } from 'vue'
+
 /**
  * Плитка правого бенто на главной — тот же язык, что у плиток «Каталога»
  * (CatalogCategories.astro): фото на всю площадь с затемнением снизу
@@ -20,13 +23,69 @@ export interface Tile {
  * стрелкой. Вся плитка — одна ссылка: ::after у .hb-link растянут на неё.
  * wide — широкая плитка над парой квадратных.
  */
-defineProps<{ tile: Tile; wide?: boolean }>()
+const props = defineProps<{ tile: Tile; wide?: boolean }>()
+const video = ref<HTMLVideoElement>()
+const ready = ref(false)
+const paused = ref(false)
+let visible = false
+let cleanup: (() => void) | undefined
+
+function syncVideo() {
+  const el = video.value
+  if (!el || !props.tile.video) return
+  if (!visible || document.hidden || paused.value) {
+    el.pause()
+    return
+  }
+  if (!el.hasAttribute('src')) el.src = props.tile.video
+  el.muted = true
+  el.play().catch(error => {
+    // Scrolling away can interrupt a pending play request.
+    if (error.name !== 'AbortError') ready.value = false
+  })
+}
+
+onMounted(() => {
+  const el = video.value
+  if (!el || !('IntersectionObserver' in window)) return
+  const connection = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection
+  if (connection?.saveData) return
+
+  const motion = window.matchMedia('(prefers-reduced-motion: reduce)')
+  const observer = new IntersectionObserver(([entry]) => {
+    visible = entry.isIntersecting
+    syncVideo()
+  })
+  const observe = () => {
+    if (!motion.matches) {
+      observer.observe(el)
+      return
+    }
+    observer.disconnect()
+    visible = false
+    ready.value = false
+    paused.value = false
+    syncVideo()
+  }
+  if (document.readyState === 'complete') observe()
+  else window.addEventListener('load', observe, { once: true })
+  motion.addEventListener('change', observe)
+  document.addEventListener('visibilitychange', syncVideo)
+  cleanup = () => {
+    observer.disconnect()
+    window.removeEventListener('load', observe)
+    motion.removeEventListener('change', observe)
+    document.removeEventListener('visibilitychange', syncVideo)
+  }
+})
+onUnmounted(() => cleanup?.())
 </script>
 
 <template>
   <div
-    class="hb-tile relative isolate overflow-hidden rounded-2xl sm:rounded-3xl lg:h-full"
+    class="hb-tile relative isolate rounded-2xl sm:rounded-3xl lg:h-full"
     :class="[
+      tile.video ? 'overflow-clip' : 'overflow-hidden',
       wide ? 'hb-tile--wide' : 'aspect-4/5 sm:aspect-square lg:aspect-auto',
       tile.img ? 'hb-tile--photo' : 'hb-tile--plain',
     ]"
@@ -44,6 +103,24 @@ defineProps<{ tile: Tile; wide?: boolean }>()
       class="hb-img"
       aria-hidden="true"
     />
+    <video
+      v-if="tile.video"
+      ref="video"
+      class="hb-img hb-video"
+      :class="{ 'is-ready': ready }"
+      muted loop playsinline preload="none" aria-hidden="true"
+      @playing="ready = true"
+      @error="ready = false"
+    />
+    <button
+      v-if="ready" type="button" class="btn btn-ghost btn-icon hb-motion"
+      :aria-label="paused ? 'Продолжить видео' : 'Приостановить видео'"
+      @click="paused = !paused; syncVideo()"
+    >
+      <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+        <path :d="paused ? 'M4 2v12l10-6Z' : 'M3 2h3v12H3zm7 0h3v12h-3z'" />
+      </svg>
+    </button>
 
     <div class="hb-body" :class="{ 'hb-body--wide': wide }">
       <p v-if="tile.big" class="hb-big">{{ tile.big }}</p>
@@ -87,6 +164,21 @@ defineProps<{ tile: Tile; wide?: boolean }>()
   object-fit: cover;
   transition: transform 700ms var(--ease-out);
 }
+.hb-video {
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 300ms ease, transform 700ms var(--ease-out);
+}
+.hb-video.is-ready { opacity: 1; }
+.hb-motion {
+  position: absolute;
+  top: .75rem;
+  right: .75rem;
+  z-index: 1;
+  --btn-bg: rgb(24 24 26 / .65);
+  --btn-hover-bg: var(--color-graphite);
+  --btn-line: transparent;
+}
 /* Затемнение как у плиток «Каталога»: плотное внизу, где текст */
 .hb-tile--photo::before {
   content: '';
@@ -94,6 +186,9 @@ defineProps<{ tile: Tile; wide?: boolean }>()
   inset: 0;
   z-index: -1;
   background: linear-gradient(to top, rgb(0 0 0 / 0.8) 0%, rgb(0 0 0 / 0.4) 45%, rgb(0 0 0 / 0) 78%);
+}
+.hb-tile:has(.hb-video.is-ready)::before {
+  background: linear-gradient(to top, rgb(0 0 0 / .85), rgb(0 0 0 / .6) 48%, transparent 85%);
 }
 
 .hb-body {
