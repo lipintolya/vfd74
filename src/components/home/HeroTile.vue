@@ -48,30 +48,47 @@ function syncVideo() {
 onMounted(() => {
   const el = video.value
   if (!el || !('IntersectionObserver' in window)) return
-  const connection = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection
-  if (connection?.saveData) return
+  const connection = (navigator as Navigator & {
+    connection?: { saveData?: boolean; effectiveType?: string }
+  }).connection
+  if (connection?.saveData || connection?.effectiveType === '2g' || connection?.effectiveType === 'slow-2g') return
 
   const motion = window.matchMedia('(prefers-reduced-motion: reduce)')
-  const observer = new IntersectionObserver(([entry]) => {
-    visible = entry.isIntersecting
+  let pending: number | undefined
+  const stop = () => {
+    window.clearTimeout(pending)
+    visible = false
     syncVideo()
-  })
+  }
+  // Avoid fetching the clip for a sliver of the tile or a quick scroll past it.
+  const threshold = 0.35
+  const observer = new IntersectionObserver(entries => {
+    const entry = entries[entries.length - 1]
+    if (motion.matches || entry.intersectionRatio < threshold) return stop()
+    window.clearTimeout(pending)
+    const start = () => {
+      visible = true
+      syncVideo()
+    }
+    if (el.hasAttribute('src')) start()
+    else pending = window.setTimeout(start, 200)
+  }, { threshold })
   const observe = () => {
     if (!motion.matches) {
       observer.observe(el)
       return
     }
     observer.disconnect()
-    visible = false
+    stop()
     ready.value = false
     paused.value = false
-    syncVideo()
   }
   if (document.readyState === 'complete') observe()
   else window.addEventListener('load', observe, { once: true })
   motion.addEventListener('change', observe)
   document.addEventListener('visibilitychange', syncVideo)
   cleanup = () => {
+    window.clearTimeout(pending)
     observer.disconnect()
     window.removeEventListener('load', observe)
     motion.removeEventListener('change', observe)
