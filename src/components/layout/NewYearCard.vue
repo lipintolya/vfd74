@@ -41,7 +41,7 @@ const trigger = ref<HTMLButtonElement>()
   <button
     ref="trigger"
     type="button"
-    class="ornament relative size-11 shrink-0 cursor-pointer rounded-full"
+    class="ornament mr-3 flex h-11 min-w-0 cursor-pointer items-center rounded-full"
     :class="FOCUS"
     aria-label="Шар пожеланий — открыть новогоднюю открытку"
     title="Открыть новогоднюю открытку"
@@ -51,9 +51,8 @@ const trigger = ref<HTMLButtonElement>()
     <span class="bauble" aria-hidden="true">
       <img src="/svg/new-year/ornament.svg" alt="" width="44" height="68" />
     </span>
-    <span class="ornament-label absolute left-1/2 -translate-x-1/2 rounded-full px-2.5 text-xs font-semibold whitespace-nowrap">
-      Шар пожеланий
-    </span>
+    <img class="ornament-label h-11 w-26 min-w-0" src="/svg/new-year/wishes.svg"
+      alt="Шар пожеланий" width="104" height="44" />
   </button>
 
   <dialog
@@ -98,19 +97,19 @@ const trigger = ref<HTMLButtonElement>()
 
 <style scoped>
 .bauble {
-  position: absolute;
-  top: -1.125rem;
-  left: 0;
-  width: 100%;
+  position: relative;
+  top: -.375rem;
+  width: 2.75rem;
+  flex-shrink: 0;
   transform-origin: top center;
   pointer-events: none;
 }
-.ornament-label {
-  top: calc(50% + var(--header-bar) / 2 - .625rem);
-  line-height: 1.25rem;
-  background: #fff8e9;
-  border: 1px solid #e3c18c;
-  color: #543b24;
+@media (width < 28rem) {
+  .ornament { margin-right: .375rem; }
+}
+@media (width < 22rem) {
+  .bauble { width: 2.5rem; }
+  .ornament { margin-right: .125rem; }
 }
 .postcard {
   width: min(26rem, 100% - 2rem);

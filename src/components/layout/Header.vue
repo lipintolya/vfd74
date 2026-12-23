@@ -274,7 +274,7 @@ onUnmounted(() => {
       paddingRight: 'env(safe-area-inset-right)',
     }"
   >
-    <div class="container">
+    <div class="container" :class="{ 'holiday-header': festive }">
 
       <!-- ── Pill bar ──
            Высота фиксирована (--header-bar в global.css), а не складывается из
@@ -285,7 +285,7 @@ onUnmounted(() => {
            стоит ровно по центру, а не там, где остаётся место между логотипом
            и кнопками разной ширины. -->
       <div
-        class="relative grid h-(--header-bar) grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 rounded-full border px-5 sm:gap-x-6
+        class="header-bar relative grid h-(--header-bar) grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 rounded-full border px-5 sm:gap-x-6
                transition-[background-color,box-shadow] duration-300
                xl:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)]"
         :class="scrolled
@@ -395,7 +395,7 @@ onUnmounted(() => {
         </nav>
 
         <!-- Actions -->
-        <div class="flex items-center justify-self-end">
+        <div class="flex max-w-full items-center justify-self-end">
           <NewYearCard v-if="festive" :upcoming="now.getTime() < newYearMidnight" />
 
           <!-- Desktop actions -->
@@ -512,7 +512,7 @@ onUnmounted(() => {
           </div>
 
           <!-- Mobile: socials + burger -->
-          <div class="flex items-center gap-1.5 xl:hidden">
+          <div class="mobile-actions flex shrink-0 items-center gap-1.5 xl:hidden">
             <a
               v-for="s in SOCIAL_NETWORKS"
               :key="s.name"
@@ -738,6 +738,25 @@ onUnmounted(() => {
 </template>
 
 <style scoped>
+/* Keep the label inside the bar without shrinking the logo or touch targets. */
+@media (width < 40rem) {
+  .holiday-header .header-bar { grid-template-columns: auto minmax(0, 1fr); }
+}
+@media (width < 22rem) {
+  .holiday-header { padding-inline: .5rem; }
+}
+@media (width < 25rem) {
+  .holiday-header .header-bar { padding-inline: .75rem .25rem; column-gap: .125rem; }
+  .holiday-header .mobile-actions { gap: 0; }
+}
+@media (40rem <= width < 80rem) {
+  .holiday-header .header-bar { column-gap: .75rem; }
+}
+@media (80rem <= width < 120rem) {
+  .holiday-header .header-bar { grid-template-columns: auto 1fr auto; column-gap: .75rem; }
+  .holiday-header nav { justify-self: center; }
+  .holiday-header nav > a, .holiday-header nav > div > a { padding-inline: .5rem; }
+}
 .garland {
   position: absolute;
   pointer-events: none;
