@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 192 36" preserveAspectRatio="none">
+  <defs>
+    <radialGradient id="halo">
+      <stop stop-color="#ffd689" stop-opacity=".85"/>
+      <stop offset="1" stop-color="#ffce78" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="lamp" cx=".4" cy=".4" r=".64">
+      <stop stop-color="#fff"/>
+      <stop offset=".55" stop-color="#ffedac"/>
+      <stop offset="1" stop-color="#e29739"/>
+    </radialGradient>
+    <g id="light">
+      <circle cy="8" r="13" fill="url(#halo)"/>
+      <path d="M0 0v5" stroke="#766149" stroke-width="3.8"/>
+      <ellipse cy="8" rx="4.25" ry="5.6" fill="url(#lamp)" stroke="#d19a50" stroke-width=".8"/>
+    </g>
+  </defs>
+  <path d="M0 2Q96 21 192 2" fill="none" stroke="#71604d" stroke-width="1.4"/>
+  <use xlink:href="#light" transform="translate(16 4.9) rotate(25)"/>
+  <use xlink:href="#light" transform="translate(48 9.1) rotate(-12)"/>
+  <use xlink:href="#light" transform="translate(80 11.2) rotate(15)"/>
+  <use xlink:href="#light" transform="translate(112 11.2) rotate(-20)"/>
+  <use xlink:href="#light" transform="translate(144 9.1) rotate(8)"/>
+  <use xlink:href="#light" transform="translate(176 4.9) rotate(-25)"/>
+</svg>

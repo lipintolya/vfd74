@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, computed, onMounted, onUnmounted, nextTick } from 'vue'
+import { ref, computed, defineAsyncComponent, onMounted, onUnmounted, nextTick } from 'vue'
 import { companyLegalInfo } from '../../lib/contacts-data'
 import {
   NAV_LINKS, MOBILE_MENU, SOCIAL_NETWORKS, FOCUS, BRAND_TEXT,
@@ -45,6 +45,12 @@ let   menuTimer: ReturnType<typeof setTimeout> | null = null
 const logoError    = ref(false)
 
 const now          = ref(new Date())
+// This campaign ends after January 10 in Chelyabinsk, regardless of visitor time zone.
+const NewYearCard = defineAsyncComponent(() => import('./NewYearCard.vue'))
+const newYearStart = Date.parse('2026-12-23T00:00:00+05:00')
+const newYearMidnight = Date.parse('2027-01-01T00:00:00+05:00')
+const newYearEnd = Date.parse('2027-01-11T00:00:00+05:00')
+const festive = computed(() => now.value.getTime() >= newYearStart && now.value.getTime() < newYearEnd)
 /* Шапка — client:only, window есть уже при создании: берём путь сразу, а не
    в onMounted, иначе первый кадр показывал «Главная» активной на любой
    странице и тут же переключал. */
@@ -55,7 +61,14 @@ const contactsPanelRef = ref<HTMLDivElement | null>(null)
 const mobileMenuRef    = ref<HTMLDivElement | null>(null)
 const burgerBtnRef     = ref<HTMLButtonElement | null>(null)
 
-let timerId: ReturnType<typeof setInterval> | null = null
+let timerId: ReturnType<typeof setTimeout>
+const updateClock = () => {
+  clearTimeout(timerId)
+  now.value = new Date()
+  const time = now.value.getTime()
+  const nextChange = [newYearStart, newYearMidnight, newYearEnd].find(date => date > time)
+  timerId = setTimeout(updateClock, nextChange ? Math.min(30_000, nextChange - time) : 30_000)
+}
 
 /* ============================================================
    Active link
@@ -235,7 +248,8 @@ onMounted(() => {
   window.addEventListener('keydown', onKeydown)
   window.addEventListener('resize',  onResize,       { passive: true })
   document.addEventListener('click', onClickOutside, { capture: true })
-  timerId = setInterval(() => { now.value = new Date() }, 30_000)
+  updateClock()
+  document.addEventListener('visibilitychange', updateClock)
 })
 
 onUnmounted(() => {
@@ -244,7 +258,8 @@ onUnmounted(() => {
   window.removeEventListener('resize',  onResize)
   document.removeEventListener('click', onClickOutside, { capture: true })
   document.body.style.overflow = ''
-  if (timerId !== null) clearInterval(timerId)
+  document.removeEventListener('visibilitychange', updateClock)
+  clearTimeout(timerId)
   if (menuTimer !== null) clearTimeout(menuTimer)
 })
 </script>
@@ -270,19 +285,20 @@ onUnmounted(() => {
            стоит ровно по центру, а не там, где остаётся место между логотипом
            и кнопками разной ширины. -->
       <div
-        class="grid h-(--header-bar) grid-cols-[minmax(0,1fr)_auto] items-center gap-x-6 rounded-full border px-5
+        class="relative grid h-(--header-bar) grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 rounded-full border px-5 sm:gap-x-6
                transition-[background-color,box-shadow] duration-300
                xl:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)]"
         :class="scrolled
           ? 'bg-white/95 backdrop-blur-md border-gray-200 shadow-lg shadow-black/10'
           : 'bg-white/88 backdrop-blur-sm border-gray-200'"
       >
+        <span v-if="festive" class="garland" aria-hidden="true" />
 
         <!-- Logo -->
         <a
           href="/"
-          class="group flex w-fit items-center gap-3 rounded-full"
-          :class="FOCUS"
+          class="group relative flex w-fit items-center gap-3 rounded-full"
+          :class="[FOCUS, { 'holiday-logo': festive }]"
           aria-label="ВФД на Кашириных — главная"
         >
           <img
@@ -380,6 +396,7 @@ onUnmounted(() => {
 
         <!-- Actions -->
         <div class="flex items-center justify-self-end">
+          <NewYearCard v-if="festive" :upcoming="now.getTime() < newYearMidnight" />
 
           <!-- Desktop actions -->
           <div class="hidden items-center gap-1 xl:flex">
@@ -579,7 +596,7 @@ onUnmounted(() => {
         <div class="shrink-0 border-b border-gray-200">
           <div class="container">
             <div class="mt-4 flex h-(--header-bar) items-center justify-between gap-6 border border-transparent px-5">
-              <a href="/" class="flex min-w-0 items-center gap-3 rounded-full" :class="FOCUS" @click="closeMobileMenu()">
+              <a href="/" class="relative flex min-w-0 items-center gap-3 rounded-full" :class="[FOCUS, { 'holiday-logo': festive }]" @click="closeMobileMenu()">
                 <img src="/svg/logo.svg" alt="" class="h-9.5 w-auto shrink-0 object-contain xl:h-9" width="36" height="36" decoding="async" />
                 <span class="truncate" :class="BRAND_TEXT">ДВЕРИ НА КАШИРИНЫХ</span>
               </a>
@@ -721,6 +738,36 @@ onUnmounted(() => {
 </template>
 
 <style scoped>
+.garland {
+  position: absolute;
+  pointer-events: none;
+  inset: -1rem 2rem auto 3.75rem;
+  height: 2.25rem;
+  background: url('/svg/new-year/lights.svg') left top / 14rem 100% round no-repeat;
+}
+@media (width >= 80rem) {
+  .garland { height: 1.875rem; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .garland { animation: twinkle 2.4s ease-in-out 2; }
+}
+@keyframes twinkle {
+  50% { filter: brightness(1.15) drop-shadow(0 0 3px #ffd483); }
+}
+.holiday-logo::after {
+  content: '';
+  position: absolute;
+  pointer-events: none;
+  top: -1.25rem;
+  left: -.8125rem;
+  width: 3.25rem;
+  height: 2.125rem;
+  background: url('/svg/new-year/hat.svg') center / contain no-repeat;
+}
+@media (width < 80rem) {
+  .holiday-logo::after { top: -1.1875rem; left: -.75rem; width: 2.875rem; height: 1.875rem; }
+}
+
 /* ── Burger → крестик: 3 линии transform'ятся вместо переключения svg ── */
 .burger-icon {
   position: relative;

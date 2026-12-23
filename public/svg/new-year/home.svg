@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 420 210">
+  <defs>
+    <linearGradient id="sky" x2="0" y2="1">
+      <stop stop-color="#181a20"/>
+      <stop offset=".62" stop-color="#575861"/>
+      <stop offset="1" stop-color="#ffd8a1"/>
+    </linearGradient>
+    <radialGradient id="light">
+      <stop stop-color="#ffd78d" stop-opacity=".5"/>
+      <stop offset="1" stop-color="#ffce78" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="snow" x2="0" y2="1">
+      <stop stop-color="#ece7df"/>
+      <stop offset="1" stop-color="white"/>
+    </linearGradient>
+    <path id="star" fill="#ffe5ab" d="M0-6Q.6-.6 5 0Q.6.6 0 6Q-.6.6-5 0Q-.6-.6 0-6"/>
+    <g id="fir">
+      <path fill="#25272c" d="M0-100L-14-61-8-64-23-33-14-37-32-3-3-7V0H3V-7L32-3 13-38 23-33 8-64 14-61Z"/>
+      <path fill="#e8e4de" d="M0-100L-15-64-4-70 1-67 4-73 13-65ZM-8-62L-24-36-5-45 0-42 9-48 21-39 9-62 7-53-5-51ZM-16-33L-33-6-10-17-1-14 3-21 27-12 13-35 15-24 0-31-9-24Z"/>
+    </g>
+    <g id="window">
+      <rect width="22" height="27" fill="#ffce78" stroke="#18181a" stroke-width="3"/>
+      <path d="M11 0V27M0 10H22" stroke="#45352d" stroke-width="2"/>
+      <circle cx="11" cy="13" r="31" fill="url(#light)"/>
+      <path d="M-3 28H25" stroke="#fff9f0" stroke-width="3" stroke-linecap="round"/>
+    </g>
+  </defs>
+  <path fill="url(#sky)" d="M0 0H420V210H0Z"/>
+  <circle cx="109" cy="57" r="57" fill="url(#light)"/>
+  <circle cx="109" cy="57" r="22" fill="#fff1cd"/>
+  <path fill="none" stroke="#fff" stroke-linecap="round" stroke-width="2" stroke-dasharray=".1 26 0.1 51 .1 18" d="M12 35L345 9 23 95 416 62 70 11 267 80"/>
+  <use xlink:href="#star" x="48" y="46"/>
+  <use xlink:href="#star" x="154" y="34"/>
+  <use xlink:href="#star" x="192" y="58"/>
+  <use xlink:href="#star" x="270" y="28"/>
+  <use xlink:href="#star" x="322" y="61"/>
+  <path fill="#817e7d" d="M0 131L60 100 90 114 147 84 268 135 360 85 420 99V190H0Z"/>
+  <path fill="#48474c" d="M0 135L45 121 132 144 240 110 307 129 420 85V198H0Z"/>
+  <path fill="#d2cfcf" d="M0 134Q91 123 198 165Q338 124 420 143V210H0Z"/>
+  <use xlink:href="#fir" transform="translate(104 157) scale(.64)"/>
+  <use xlink:href="#fir" transform="translate(313 157) scale(.85)"/>
+  <use xlink:href="#fir" transform="translate(337 157) scale(.56)"/>
+  <path fill="#f3e7d7" opacity=".3" d="M263 77C282 53 239 52 251 27C216 47 263 62 263 77"/>
+  <path fill="#473931" d="M253 71H270V111H253Z"/>
+  <path stroke="#fff" stroke-width="6" stroke-linecap="round" d="M251 71H272"/>
+  <path fill="#332e30" d="M132 118H285V169H132Z"/>
+  <path fill="#4a4140" d="M128 121L153 86H267L291 121Z"/>
+  <path fill="#f3ede6" d="M119 120L148 83H272L299 120Q290 125 282 121Q245 125 208 121Q175 126 119 120"/>
+  <use xlink:href="#window" x="149" y="131"/>
+  <use xlink:href="#window" x="249" y="131"/>
+  <path fill="#584740" d="M178 108L210 74 242 108V170H178Z"/>
+  <path fill="none" stroke="#fff" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" d="M167 113L210 68 253 113"/>
+  <circle cx="210" cy="103" r="9" fill="#ffdf91"/>
+  <path stroke="#584740" stroke-width="2" d="M210 94V112M201 103H219"/>
+  <circle cx="210" cy="103" r="29" fill="url(#light)"/>
+  <path fill="#a62c28" stroke="#e6c997" stroke-width="3" d="M197 124H223V168H197Z"/>
+  <circle cx="210" cy="138" r="7" stroke="#343532" stroke-width="4" fill="none"/>
+  <circle cx="217" cy="150" r="1.8" fill="#ffdc8c"/>
+  <path fill="none" stroke="#ffda8b" stroke-width="3" stroke-linecap="round" stroke-dasharray=".1 9" d="M134 125H174M246 125H286M180 110L210 80 240 110"/>
+  <path fill="url(#snow)" d="M0 146Q95 169 210 166Q342 170 420 143V210H0Z"/>
+  <path fill="#d7d1ca" d="M197 166H223C180 188 269 171 251 202C223 180 134 196 197 166"/>
+  <use xlink:href="#fir" transform="translate(64 174) scale(1.25)"/>
+  <use xlink:href="#fir" transform="translate(21 185) scale(.92)"/>
+  <use xlink:href="#fir" transform="translate(375 179) scale(1.19)"/>
+  <use xlink:href="#fir" transform="translate(411 188) scale(.73)"/>
+  <path fill="#fff" d="M0 167Q103 183 166 197Q294 186 420 172V210H0Z"/>
+</svg>
