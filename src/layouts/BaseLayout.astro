@@ -8,6 +8,7 @@ import YandexMetrika from '../components/analytics/YandexMetrika.astro'
 import BackToTop from '../components/ui/BackToTop.astro'
 import SiteLinks from '../components/layout/SiteLinks.astro'
 import { DEFAULT_OG_IMAGE } from '../data/hero-image'
+import { holidayStart, holidayEnd } from '../lib/contacts-data'
 
 interface Props {
   title?:         string
@@ -56,7 +57,7 @@ const structuredDataJson = structuredData
 ---
 
 <!DOCTYPE html>
-<html lang="ru">
+<html lang="ru" data-holiday-notice={Date.now() < holidayEnd || undefined}>
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
@@ -124,6 +125,23 @@ const structuredDataJson = structuredData
         imagesrcset={preloadImageSrcset}
         imagesizes={preloadImageSrcset ? preloadImageSizes : undefined}
       />
+    )}
+
+    {Date.now() < holidayEnd && (
+      <script define:vars={{ holidayStart, holidayEnd }}>
+        // The published HTML can outlive the holiday period. Switch before first paint.
+        let timer
+        function updateHours() {
+          clearTimeout(timer)
+          const now = Date.now()
+          document.documentElement.toggleAttribute('data-holiday-notice', now < holidayEnd)
+          document.documentElement.toggleAttribute('data-special-hours', now >= holidayStart && now < holidayEnd)
+          const next = now < holidayStart ? holidayStart : holidayEnd
+          if (next > now) timer = setTimeout(updateHours, Math.min(next - now, 2147483647))
+        }
+        updateHours()
+        window.addEventListener('pageshow', updateHours)
+      </script>
     )}
 
     {structuredDataJson && (

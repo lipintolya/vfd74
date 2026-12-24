@@ -1,8 +1,10 @@
 ---
-import { companyLegalInfo } from '../../lib/contacts-data'
+import { companyLegalInfo, holidayLink } from '../../lib/contacts-data'
+import Action from '../ui/Action.astro'
 import { typograph } from '../../lib/typograph'
 
 const { address, workingHours } = companyLegalInfo
+const { dark = false } = Astro.props
 const street = address.legal.replace(/^г\.\s*[^,]+,\s*/, '')
 ---
 
@@ -11,7 +13,8 @@ const street = address.legal.replace(/^г\.\s*[^,]+,\s*/, '')
     <strong class="block font-semibold">{typograph(street)}</strong>
     {typograph(address.entrance)}
   </p>
-  <p class="flex flex-wrap gap-x-5">
+  <p class="flex flex-wrap gap-x-5" data-regular-hours>
     {workingHours.shortDisplay.split(', ').map(period => <span>{period}</span>)}
   </p>
+  <Action href={holidayLink} variant={dark ? 'text-inverse' : 'text'} data-holiday-only>График в праздники →</Action>
 </div>

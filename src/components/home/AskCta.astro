@@ -1,5 +1,5 @@
 ---
-import { companyLegalInfo, MAX_URL, VK_URL } from '../../lib/contacts-data'
+import { companyLegalInfo, holidayLink, MAX_URL, VK_URL } from '../../lib/contacts-data'
 import Action from '../ui/Action.astro'
 
 const { contacts, workingHours } = companyLegalInfo
@@ -16,9 +16,10 @@ const hours = [workingHours.weekdays.label, `Сб–Вс: ${workingHours.saturda
 
   <div class="ask-info">
     <a href={`tel:${main.raw}`} class="ask-phone">{main.label}</a>
-    <p class="ask-hours">
+    <p class="ask-hours" data-regular-hours>
       {hours.map((h) => <span>{h}</span>)}
     </p>
+    <Action href={holidayLink} variant="text-inverse" data-holiday-only>График в праздники →</Action>
   </div>
 
   <div class="ask-actions">

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { ref, onMounted, onUnmounted, useTemplateRef } from 'vue'
-import { companyLegalInfo } from '../../lib/contacts-data'
+import { companyLegalInfo, holidayLink } from '../../lib/contacts-data'
 import SalonMap from '../ui/SalonMap.vue'
 
 /* ============================================================
@@ -223,11 +223,12 @@ onUnmounted(() => {
           <p class="flex min-h-11 items-center text-step-3 font-semibold">Адрес салона</p>
           <p class="mt-4 leading-relaxed text-pretty">{{ CONTACTS.address }}</p>
           <p class="mt-1 text-white/70">{{ companyLegalInfo.address.entrance }}</p>
-          <p class="my-5 leading-relaxed text-white/80">
-            {{ workingHours.weekdays.label }}<br />
-            {{ workingHours.saturday.label }}<br />
-            {{ workingHours.sunday.label }}
-          </p>
+          <div class="my-4">
+            <p class="leading-relaxed text-white/80" data-regular-hours>
+              <span v-for="line in workingHours.shortDisplay.split(', ')" :key="line" class="block">{{ line }}</span>
+            </p>
+            <a :href="holidayLink" class="btn btn-text-inverse" data-holiday-only>График в праздники →</a>
+          </div>
           <a :href="MAP_LINK" target="_blank" rel="noopener noreferrer" class="btn btn-ghost btn-split mt-auto">
             <span class="btn-label">Построить маршрут</span>
             <svg class="btn-arrow-icon" viewBox="0 0 16 16" fill="none" aria-hidden="true">

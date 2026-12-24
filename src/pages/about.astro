@@ -7,7 +7,7 @@ import IconExpand from '../components/ui/icons/IconExpand.astro'
 import FaqAccordion from '../components/ui/FaqAccordion.astro'
 import HowWeWork from '../components/home/HowWeWork.astro'
 import PhotoLightbox from '../components/ui/PhotoLightbox.vue'
-import { companyLegalInfo } from '../lib/contacts-data'
+import { companyLegalInfo, specialOpeningHoursSpecification } from '../lib/contacts-data'
 import { typograph } from '../lib/typograph'
 
 const { address, contacts, director, requisites, workingHours, activity } = companyLegalInfo
@@ -52,7 +52,7 @@ const faq = [
   },
   {
     q: 'Можно ли посмотреть двери вживую?',
-    a: `Да, в выставочном зале представлено более 60 моделей дверей, образцы покрытий и профилей перегородок. Адрес: ${address.legal}, ${address.entrance.charAt(0).toLowerCase() + address.entrance.slice(1)}. Работаем без выходных: ${workingHours.shortDisplay}.`,
+    a: `Да, в выставочном зале представлено более 60 моделей дверей, образцы покрытий и профилей перегородок. Адрес: ${address.legal}, ${address.entrance.charAt(0).toLowerCase() + address.entrance.slice(1)}. Обычный график — ${workingHours.shortDisplay}. В праздники смотрите расписание в разделе «Контакты».`,
   },
   {
     q: 'Какая гарантия на двери и монтаж?',
@@ -93,6 +93,7 @@ const storeSchema = {
     latitude: address.coordinates.lat,
     longitude: address.coordinates.lng,
   },
+  specialOpeningHoursSpecification,
   openingHoursSpecification: companyLegalInfo.schemaOrgHours.map(h => ({
     '@type': 'OpeningHoursSpecification',
     ...h,
@@ -148,7 +149,7 @@ const faqSchema = {
       </Action>
       <Action href={`tel:${phone.raw}`} variant="ghost" arrow={false}>{phone.label}</Action>
     </Fragment>
-    <VisitDetails slot="details" />
+    <VisitDetails slot="details" dark />
   </AboutHero>
 
   <section class="section" aria-labelledby="showroom-heading">

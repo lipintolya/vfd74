@@ -42,7 +42,7 @@ export const companyLegalInfo = {
     fss_number: '1273789246',
   },
 
-  // Время работы — единый круглогодичный график (без сезонных Вс)
+  // Regular hours outside the special dates below.
   workingHours: {
     weekdays: { opens: '10:00', closes: '20:00', label: 'Пн–Пт: 10:00–20:00' },
     saturday: { opens: '10:00', closes: '18:00', label: 'Сб: 10:00–18:00' },
@@ -136,51 +136,57 @@ export const getFormattedHours = () => {
   ]
 }
 
-/**
- * Определить, открыт ли салон в данный момент
- */
-export const getIsOpenNow = (): { isOpen: boolean; status: string } => {
-  const now = new Date()
-  const day = now.getDay() // 0 = воскресенье, 1 = понедельник...
-  const hoursNow = now.getHours()
-  const minutes = now.getMinutes()
-  const currentTime = hoursNow * 100 + minutes
-  const hours = companyLegalInfo.workingHours
+// Date ranges are inclusive in Chelyabinsk. Equal midnight times denote a closed day.
+export const holidayHours = [
+  { validFrom: '2026-12-30', validThrough: '2026-12-30', opens: '10:00', closes: '17:00' },
+  { validFrom: '2026-12-31', validThrough: '2027-01-04', opens: '00:00', closes: '00:00' },
+  { validFrom: '2027-01-05', validThrough: '2027-01-06', opens: '11:00', closes: '17:00' },
+  { validFrom: '2027-01-07', validThrough: '2027-01-07', opens: '00:00', closes: '00:00' },
+  { validFrom: '2027-01-08', validThrough: '2027-01-10', opens: '11:00', closes: '17:00' },
+]
 
-  // Будни (пн-пт)
-  if (day >= 1 && day <= 5) {
-    const openTime = Number(hours.weekdays.opens.replace(':', ''))
-    const closeTime = Number(hours.weekdays.closes.replace(':', ''))
-    if (currentTime >= openTime && currentTime < closeTime) {
-      return { isOpen: true, status: 'Открыто' }
-    }
-    if (currentTime < openTime) {
-      return { isOpen: false, status: `Откроемся в ${hours.weekdays.opens}` }
-    }
-    return { isOpen: false, status: `Закрыто · Откроемся завтра в ${hours.weekdays.opens}` }
-  }
+const dayMs = 86_400_000
+const chelyabinskOffset = 5 * 3_600_000
+export const holidayStart = Date.parse(holidayHours[0]!.validFrom) - chelyabinskOffset
+export const holidayEnd = Date.parse(holidayHours.at(-1)!.validThrough) + dayMs - chelyabinskOffset
+export const holidayLink = '/contacts/#holiday-hours'
+export const specialOpeningHoursSpecification = holidayHours.map(period => ({
+  '@type': 'OpeningHoursSpecification',
+  ...period,
+}))
 
-  // Суббота
-  if (day === 6) {
-    const openTime = Number(hours.saturday.opens.replace(':', ''))
-    const closeTime = Number(hours.saturday.closes.replace(':', ''))
-    if (currentTime >= openTime && currentTime < closeTime) {
-      return { isOpen: true, status: 'Открыто' }
-    }
-    if (currentTime < openTime) {
-      return { isOpen: false, status: `Откроемся в ${hours.saturday.opens}` }
-    }
-    return { isOpen: false, status: `Закрыто · Откроемся в вс в ${hours.sunday.opens}` }
-  }
+const dayLabel = new Intl.DateTimeFormat('ru-RU', { day: 'numeric', month: 'long', timeZone: 'UTC' })
 
-  // Воскресенье
-  const openTime = Number(hours.sunday.opens.replace(':', ''))
-  const closeTime = Number(hours.sunday.closes.replace(':', ''))
-  if (currentTime >= openTime && currentTime < closeTime) {
-    return { isOpen: true, status: 'Открыто' }
+export function holidayDateLabel(from: string, through: string): string {
+  const end = dayLabel.format(Date.parse(through))
+  if (from === through) return end
+  if (from.slice(0, 7) === through.slice(0, 7)) return `${Number(from.slice(-2))}–${end}`
+  return `${dayLabel.format(Date.parse(from))} — ${end}`
+}
+
+function hoursForDate(localDay: Date) {
+  const date = localDay.toISOString().slice(0, 10)
+  const special = holidayHours.find(h => h.validFrom <= date && date <= h.validThrough)
+  if (special) return special.opens === special.closes ? null : special
+  const { weekdays, saturday, sunday } = companyLegalInfo.workingHours
+  const day = localDay.getUTCDay()
+  return day === 0 ? sunday : day === 6 ? saturday : weekdays
+}
+
+export function getIsOpenNow(now = new Date()): { isOpen: boolean; status: string } {
+  // Read the shifted date only through UTC methods, independent of the visitor's time zone.
+  const local = new Date(now.getTime() + chelyabinskOffset)
+  const time = local.toISOString().slice(11, 16)
+  const today = hoursForDate(local)
+  if (today && time < today.opens) return { isOpen: false, status: `Откроемся сегодня в ${today.opens}` }
+  if (today && time < today.closes) return { isOpen: true, status: `Работаем до ${today.closes}` }
+
+  const next = new Date(local.getTime() + dayMs)
+  let hours = hoursForDate(next)
+  while (!hours) {
+    next.setUTCDate(next.getUTCDate() + 1)
+    hours = hoursForDate(next)
   }
-  if (currentTime < openTime) {
-    return { isOpen: false, status: `Откроемся в ${hours.sunday.opens}` }
-  }
-  return { isOpen: false, status: `Закрыто · Откроемся завтра в ${hours.weekdays.opens}` }
+  const when = next.getTime() - local.getTime() === dayMs ? 'завтра' : dayLabel.format(next)
+  return { isOpen: false, status: `Откроемся ${when} в ${hours.opens}` }
 }

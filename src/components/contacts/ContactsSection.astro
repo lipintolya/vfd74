@@ -16,6 +16,7 @@ import { companyLegalInfo, getFormattedHours, MAX_URL, VK_URL } from '../../lib/
 import SalonMap from '../ui/SalonMap.vue'
 import Action from '../ui/Action.astro'
 import { FACADE_IMAGE } from '../../lib/facade-image'
+import HolidayHours from './HolidayHours.astro'
 
 const phones   = companyLegalInfo.contacts.phone
 const email    = companyLegalInfo.contacts.email
@@ -91,6 +92,8 @@ const hours = saturday!.time === sunday!.time
         <p class="ct-address">{street}</p>
         <p class="ct-muted">Челябинск. {address.entrance}, парковка у здания.</p>
 
+        <HolidayHours expanded />
+        <p class="mt-6 font-semibold text-graphite" data-holiday-only>Обычный график</p>
         <dl class="ct-hours">
           {hours.map((h) => (
             <div class="ct-hours__row">
@@ -99,7 +102,6 @@ const hours = saturday!.time === sunday!.time
             </div>
           ))}
         </dl>
-        <p class="ct-muted">Без выходных.</p>
 
         <a href={ROUTE} target="_blank" rel="noopener noreferrer" class="btn btn-primary ct-route">
           Построить маршрут
@@ -303,6 +305,7 @@ const hours = saturday!.time === sunday!.time
   max-width: 22rem;
   border-top: 1px solid var(--color-border);
 }
+:global(html[data-holiday-notice]) .ct-hours { margin-top: .5rem; }
 .ct-hours__row {
   display: flex;
   align-items: baseline;

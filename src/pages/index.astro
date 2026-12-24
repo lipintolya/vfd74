@@ -22,7 +22,8 @@ import { faqs } from '../components/home/faq-data'
 import HowWeWork from '../components/home/HowWeWork.astro'
 import { howToSchema } from '../data/how-it-works'
 import { getHomePromos } from '../lib/home-promos'
-import { companyLegalInfo } from '../lib/contacts-data'
+import { companyLegalInfo, specialOpeningHoursSpecification } from '../lib/contacts-data'
+import HolidayHours from '../components/contacts/HolidayHours.astro'
 import { rub } from '../data/services'
 
 const faqItems = faqs.map(f => ({ q: f.question, a: f.answer }))
@@ -93,6 +94,7 @@ const localBusinessSchema = {
     latitude: 55.172868,
     longitude: 61.306572,
   },
+  specialOpeningHoursSpecification,
   openingHoursSpecification: companyLegalInfo.schemaOrgHours.map((h) => ({
     '@type': 'OpeningHoursSpecification',
     ...h,
@@ -125,6 +127,7 @@ const localBusinessSchema = {
   preloadImageSrcset={HERO_COVER_IMAGE_SRCSET}
   ogImage={HERO_COVER_IMAGE}
 >
+  <HolidayHours />
   <HeroSlider client:load hero={hero} />
   <HowWeWork />
   <Novelties items={novelties} />

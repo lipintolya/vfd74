@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { ref, computed, defineAsyncComponent, onMounted, onUnmounted, nextTick } from 'vue'
-import { companyLegalInfo } from '../../lib/contacts-data'
+import { companyLegalInfo, getIsOpenNow, holidayEnd, holidayLink, holidayStart } from '../../lib/contacts-data'
 import {
   NAV_LINKS, MOBILE_MENU, SOCIAL_NETWORKS, FOCUS, BRAND_TEXT,
   isCurrentSection, isCurrentPage, isCurrentItem, navLinkClass,
@@ -28,10 +28,6 @@ const CONTACTS = {
   email:   companyLegalInfo.contacts.email,
 }
 
-const WORK_SCHEDULE = {
-  weekday: { open: 10, close: 20 }, // Пн-Пт: 10:00-20:00
-  weekend: { open: 10, close: 18 }, // Сб-Вс: 10:00-18:00
-} as const
 
 /* ============================================================
    State
@@ -49,8 +45,8 @@ const now          = ref(new Date())
 const NewYearCard = defineAsyncComponent(() => import('./NewYearCard.vue'))
 const newYearStart = Date.parse('2026-12-23T00:00:00+05:00')
 const newYearMidnight = Date.parse('2027-01-01T00:00:00+05:00')
-const newYearEnd = Date.parse('2027-01-11T00:00:00+05:00')
-const festive = computed(() => now.value.getTime() >= newYearStart && now.value.getTime() < newYearEnd)
+const festive = computed(() => now.value.getTime() >= newYearStart && now.value.getTime() < holidayEnd)
+const specialHours = computed(() => now.value.getTime() >= holidayStart && now.value.getTime() < holidayEnd)
 /* Шапка — client:only, window есть уже при создании: берём путь сразу, а не
    в onMounted, иначе первый кадр показывал «Главная» активной на любой
    странице и тут же переключал. */
@@ -66,7 +62,7 @@ const updateClock = () => {
   clearTimeout(timerId)
   now.value = new Date()
   const time = now.value.getTime()
-  const nextChange = [newYearStart, newYearMidnight, newYearEnd].find(date => date > time)
+  const nextChange = [newYearStart, holidayStart, newYearMidnight, holidayEnd].find(date => date > time)
   timerId = setTimeout(updateClock, nextChange ? Math.min(30_000, nextChange - time) : 30_000)
 }
 
@@ -81,19 +77,8 @@ const isItemCurrent = (item: { href: string; label: string; desc: string }) => i
 /* ============================================================
    Work-hours logic
    ============================================================ */
-const getScheduleForDay = (date: Date) => {
-  const day = date.getDay()
-  if (day === 0 || day === 6) return WORK_SCHEDULE.weekend // Сб-Вс
-  return WORK_SCHEDULE.weekday                               // Пн-Пт
-}
-
-const schedule = computed(() => getScheduleForDay(now.value))
-
-const isOpen = computed(() => {
-  const h = now.value.getHours()
-  const s = schedule.value
-  return h >= s.open && h < s.close
-})
+const salon = computed(() => getIsOpenNow(now.value))
+const isOpen = computed(() => salon.value.isOpen)
 
 /* Подложка и цвет статуса: открыто — зелёный градиент, закрыто — красный */
 const statusSurface = computed(() =>
@@ -101,25 +86,7 @@ const statusSurface = computed(() =>
 )
 const statusInk = computed(() => (isOpen.value ? 'text-green-800' : 'text-red-800'))
 
-const pad2 = (h: number) => `${String(h).padStart(2, '0')}:00`
-
-/* Статус — обычным текстом, без индикатора-точки и тревожной красной
-   заливки: закрытый вечером салон — штатная ситуация, а не ошибка.
-   Посекундный обратный отсчёт убран — полезнее время закрытия. */
 const statusTitle = computed(() => (isOpen.value ? 'Сейчас открыто' : 'Сейчас закрыто'))
-
-const statusDetail = computed(() => {
-  const s = schedule.value
-  if (isOpen.value) return `Работаем до ${pad2(s.close)}`
-
-  // Ещё не наступило время открытия сегодня
-  if (now.value.getHours() < s.open) return `Откроемся сегодня в ${pad2(s.open)}`
-
-  // Уже закрылись — смотрим на завтра
-  const tomorrow = new Date(now.value)
-  tomorrow.setDate(tomorrow.getDate() + 1)
-  return `Откроемся завтра в ${pad2(getScheduleForDay(tomorrow).open)}`
-})
 
 /* ============================================================
    Handlers
@@ -439,7 +406,7 @@ onUnmounted(() => {
                   aria-label="Контактная информация"
                   aria-modal="false"
                   class="absolute right-0 top-full z-50 mt-3 w-80 rounded-3xl bg-white/95 p-1.5 ring-1 ring-black/5 backdrop-blur-xl
-                         shadow-2xl shadow-black/10"
+                         max-h-[calc(100dvh-var(--header-height)-2rem)] overflow-y-auto overscroll-contain shadow-2xl shadow-black/10"
                 >
                   <div class="space-y-4 rounded-2xl bg-white p-5 text-sm">
 
@@ -469,16 +436,19 @@ onUnmounted(() => {
                         <p class="mt-0.5 text-xs leading-snug text-gray-500">{{ CONTACTS.entrance }}</p>
                       </div>
                       <div class="rounded-xl p-3.5" :class="statusSurface">
-                        <p class="mb-1.5 text-sm font-semibold text-gray-500">Часы работы</p>
-                        <p class="text-step-0 leading-snug text-gray-800">{{ CONTACTS.worktimeWeekdays }}</p>
-                        <p class="mt-0.5 text-xs leading-snug text-gray-500">{{ CONTACTS.worktimeWeekend }}</p>
+                        <template v-if="!specialHours">
+                          <p class="mb-1.5 text-sm font-semibold text-gray-500">Часы работы</p>
+                          <p class="text-step-0 leading-snug text-gray-800">{{ CONTACTS.worktimeWeekdays }}</p>
+                          <p class="mt-0.5 text-xs leading-snug text-gray-500">{{ CONTACTS.worktimeWeekend }}</p>
+                        </template>
+                        <a v-if="festive" :href="holidayLink" class="btn btn-text" @click="closeContacts(false)">График в праздники →</a>
                         <p
                           class="mt-3 border-t border-black/5 pt-2.5 text-sm leading-snug"
                           aria-live="polite"
                           aria-atomic="true"
                         >
                           <span class="font-semibold" :class="statusInk">{{ statusTitle }}</span>
-                          <span class="block text-gray-600">{{ statusDetail }}</span>
+                          <span class="block text-gray-600">{{ salon.status }}</span>
                         </p>
                       </div>
                     </div>
@@ -624,13 +594,16 @@ onUnmounted(() => {
           <div class="rounded-2xl p-5" :class="statusSurface">
             <p class="text-base leading-snug" aria-live="polite" aria-atomic="true">
               <span class="font-semibold" :class="statusInk">{{ statusTitle }}</span>
-              <span class="ml-2 text-gray-700">{{ statusDetail }}</span>
+              <span class="block text-gray-700">{{ salon.status }}</span>
             </p>
-            <div class="mt-4 flex items-end justify-between gap-4 border-t border-black/5 pt-4">
+            <a v-if="festive" :href="holidayLink" class="btn btn-text" @click="closeMobileMenu()">График в праздники →</a>
+            <div class="flex flex-wrap items-end justify-between gap-4 border-t border-black/5 pt-4" :class="{ 'mt-4': !festive }">
               <div class="min-w-0 text-sm leading-relaxed">
                 <p class="font-medium text-ink">{{ CONTACTS.street }}</p>
-                <p class="text-gray-500">{{ CONTACTS.worktimeWeekdays }}</p>
-                <p class="text-gray-500">{{ CONTACTS.worktimeWeekend }}</p>
+                <template v-if="!specialHours">
+                  <p class="text-gray-500">{{ CONTACTS.worktimeWeekdays }}</p>
+                  <p class="text-gray-500">{{ CONTACTS.worktimeWeekend }}</p>
+                </template>
               </div>
               <a
                 :href="CONTACTS.route"

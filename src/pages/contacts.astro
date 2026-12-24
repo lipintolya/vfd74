@@ -3,7 +3,7 @@ import BaseLayout from '../layouts/BaseLayout.astro'
 import Breadcrumbs from '../components/ui/Breadcrumbs.astro'
 import FaqAccordion from '../components/ui/FaqAccordion.astro'
 import ContactsSection from '../components/contacts/ContactsSection.astro'
-import { companyLegalInfo } from '../lib/contacts-data'
+import { companyLegalInfo, specialOpeningHoursSpecification } from '../lib/contacts-data'
 import { FACADE_IMAGE } from '../lib/facade-image'
 
 const title = 'Контакты салона дверей ВФД в Челябинске — адрес, телефон, часы работы'
@@ -32,6 +32,7 @@ const localBusinessSchema = {
     latitude: companyLegalInfo.address.coordinates.lat,
     longitude: companyLegalInfo.address.coordinates.lng,
   },
+  specialOpeningHoursSpecification,
   openingHoursSpecification: companyLegalInfo.schemaOrgHours.map((h) => ({
     '@type': 'OpeningHoursSpecification',
     ...h,
@@ -68,7 +69,7 @@ const faq = [
   },
   {
     q: 'Работаете ли вы в выходные?',
-    a: 'Да, салон работает без выходных: суббота и воскресенье — с 10:00 до 18:00.',
+    a: `Да, по субботам и воскресеньям салон обычно открыт с ${companyLegalInfo.workingHours.saturday.opens} до ${companyLegalInfo.workingHours.saturday.closes}. В праздники сверяйтесь с графиком в разделе «Как добраться».`,
   },
   {
     q: 'Есть ли парковка у салона?',

@@ -1,6 +1,9 @@
 @import "tailwindcss";
 @import "./controls.css";
 
+html:not([data-holiday-notice]) [data-holiday-only],
+html[data-special-hours] [data-regular-hours] { display: none; }
+
 .promo-scene { min-block-size: clamp(30.4rem, 57.6svh, 36.8rem); }
 @media (width >= 40rem) {
   .promo-scene { min-block-size: clamp(30.4rem, 48vw, 35.2rem); }
