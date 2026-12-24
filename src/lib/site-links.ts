@@ -4,11 +4,8 @@
  * Единый источник ссылок для сквозной перелинковки: блок «Разделы сайта»
  * (SiteLinks.astro, на каждой странице) и «Смотрите также» на SEO-лендингах.
  *
- * Зачем: Header и Footer — Vue-острова `client:only`, в статическом HTML их
- * нет, поэтому без этого блока робот видит на странице лишь ссылки из её
- * контента, а лендинги (цвета, стили, покрытия, скрытые двери) получают
- * входящие ссылки только из каталога. Блок рендерится на сервере и отдаёт
- * каждой странице сайта прямые ссылки на все ключевые разделы.
+ * SiteLinks renders direct links to all key landing pages in the static HTML
+ * independently of the client-side header and the salon contact footer.
  *
  * Лендинги по покрытию/цвету/стилю берутся из data-модулей — новый лендинг
  * попадает в перелинковку без правки этого файла.
@@ -69,9 +66,10 @@ export const SITE_LINK_GROUPS: SiteLinkGroup[] = [
       { href: '/akcii/',          label: 'Акции' },
     ],
   },
-  { title: 'По типу и цене',   links: TYPE_LINKS },
-  { title: 'По покрытию',      links: COATING_LINKS },
-  { title: 'По цвету и стилю', links: [...COLOR_LINKS, ...STYLE_LINKS] },
+  { title: 'Тип и цена',       links: TYPE_LINKS },
+  { title: 'Покрытия',         links: COATING_LINKS },
+  { title: 'Цвета',            links: COLOR_LINKS },
+  { title: 'Стили',            links: STYLE_LINKS },
   { title: 'Скрытые двери',    links: HIDDEN_DOOR_LINKS },
   {
     title: 'Компания',

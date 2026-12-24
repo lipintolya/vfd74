@@ -2,6 +2,7 @@
 import SectionHeader from './SectionHeader.astro'
 import PromoViews from './PromoViews.astro'
 import Action from '../ui/Action.astro'
+import IconArrowRight from '../ui/icons/IconArrowRight.astro'
 import Breadcrumbs from '../ui/Breadcrumbs.astro'
 import { PROMOS } from '../../data/promos'
 import { isPromoActive, formatDate } from '../../lib/promo-dates'
@@ -25,8 +26,8 @@ const minus = (text: string) => text.replace(/(^|\s)-(\d)/g, '$1−$2')
       {fullPage && <Breadcrumbs items={[{ label: 'Главная', href: '/' }, { label: 'Акции' }]} />}
       <SectionHeader id="promo-heading" tag={fullPage ? 'h1' : 'h2'}
         title={fullPage ? 'Акции и скидки на двери' : 'Акции салона'}>
-        <Action slot="actions" href={fullPage ? '/promo-archive/' : '/akcii/'} variant="outline" arrow={false}>
-          {fullPage ? 'Архив акций' : 'Все акции'}
+        <Action slot="actions" href={fullPage ? '/promo-archive/' : '/akcii/'} variant="text">
+          {fullPage ? 'Архив акций' : 'Все акции'} <IconArrowRight size={18} />
         </Action>
       </SectionHeader>
 
@@ -56,7 +57,7 @@ const minus = (text: string) => text.replace(/(^|\s)-(\d)/g, '$1−$2')
                 </time>
               </div>
               {promo.ctaLink && (
-                <Action class="pm-action" href={promo.ctaLink} variant="outline" arrow={false}>
+                <Action class="pm-action" href={promo.ctaLink} variant="primary">
                   {promo.preview?.cta ?? promo.ctaText ?? 'Условия акции'}
                 </Action>
               )}
@@ -129,7 +130,7 @@ const minus = (text: string) => text.replace(/(^|\s)-(\d)/g, '$1−$2')
     color: var(--color-body);
   }
   @media (width >= 30rem) {
-    .pm-item :global(.pm-action) { justify-self: start; width: 14rem; }
+    .pm-item :global(.pm-action) { justify-self: start; width: 15.5rem; }
   }
   @media (width >= 40rem) {
     .pm-item { grid-template-columns: 36% 1fr; }
@@ -158,6 +159,5 @@ const minus = (text: string) => text.replace(/(^|\s)-(\d)/g, '$1−$2')
       gap: .75rem;
       margin-bottom: 1.5rem;
     }
-    .promo-band :global(.sh-actions .btn) { padding-inline: .875rem; }
   }
 </style>

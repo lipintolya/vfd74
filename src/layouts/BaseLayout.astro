@@ -174,11 +174,11 @@ const structuredDataJson = structuredData
       <slot />
     </main>
 
-    <!-- Серверный блок ссылок на все разделы: Header/Footer ниже — client:only, в HTML без JS их нет -->
+    <!-- Keep the complete landing page navigation in static HTML. -->
     <SiteLinks />
 
-    <!-- Footer: модальное окно требует Vue -->
-    <Footer client:only="vue" />
+    <!-- Render seller details and purchase terms even without JavaScript. -->
+    <Footer client:load />
 
     <BackToTop />
 

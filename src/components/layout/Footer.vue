@@ -6,30 +6,7 @@ import SalonMap from '../ui/SalonMap.vue'
 /* ============================================================
    Data
    ============================================================ */
-const year = new Date().getFullYear()
-
-const NAV_LINKS = [
-  { href: '/',           label: 'Главная' },
-  { href: '/catalog/',    label: 'Каталог' },
-  { href: '/partitions/', label: 'Перегородки' },
-  { href: '/designers/',  label: 'Дизайнерам' },
-  { href: '/about/',      label: 'О нас' },
-  { href: '/reviews/',    label: 'Отзывы' },
-  { href: '/contacts/',   label: 'Контакты' },
-] as const
-
-const LEGAL_LINKS = [
-  { href: '/promo-archive/', label: 'Архив акций' },
-  { href: '/dostavka-montazh-po-rayonam/', label: 'Доставка и монтаж по районам' },
-] as const
-
-const CATEGORY_LINKS = [
-  { href: '/catalog/',                label: 'Межкомнатные' },
-  { href: '/catalog/skrytye-dveri/',  label: 'Скрытые двери' },
-  { href: '/vhodnye-dveri/',          label: 'Входные' },
-  { href: '/partitions/',             label: 'Перегородки' },
-  { href: '/catalog/decor/',          label: 'Декор' },
-] as const
+const { director, requisites, workingHours, activity } = companyLegalInfo
 
 const CONTACTS = {
   phones:  companyLegalInfo.contacts.phone,
@@ -212,192 +189,96 @@ onUnmounted(() => {
 </script>
 
 <template>
-  <footer class="bg-fg text-white/80" aria-label="Подвал сайта">
-    <div class="container">
-      <div class="pt-16 pb-10">
-
-        <!-- ── 4-колонка grid ── -->
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-10">
-
-          <!-- Brand -->
-          <div>
-            <a href="/" class="flex items-center gap-2 mb-4 w-fit" aria-label="ВФД на Кашириных — главная">
-              <span class="text-lg font-semibold text-white tracking-wide">VFD</span>
-              <span class="text-xs text-white/40 uppercase tracking-widest">Кашириных</span>
-            </a>
-            <p class="text-sm leading-relaxed text-white/60 max-w-xs">
-              Фирменный салон дверей и интерьерных решений в Челябинске.
-              Работаем с 2014 года.
-            </p>
-            <!-- Socials -->
-            <div class="flex gap-4 mt-5" role="list" aria-label="Социальные сети">
-              <div v-for="social in companyLegalInfo.socialMedia" :key="social.name" role="listitem">
-                <a
-                  :href="social.url"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  :aria-label="`${social.label} (открывается в новой вкладке)`"
-                  class="flex size-11 items-center justify-center opacity-60 hover:opacity-100 transition-opacity duration-200"
-                >
-                  <img :src="social.lightIcon" alt="" width="24" height="24" />
-                </a>
-              </div>
-            </div>
-          </div>
-
-          <!-- Navigation -->
-          <nav aria-label="Навигация футера">
-            <h2 class="text-sm font-semibold text-white mb-4 uppercase tracking-widest">
-              Навигация
-            </h2>
-            <ul class="space-y-2.5 text-sm">
-              <li v-for="link in NAV_LINKS" :key="link.href + link.label">
-                <a
-                  :href="link.href"
-                  class="text-white/60 hover:text-white transition-colors duration-200"
-                >
-                  {{ link.label }}
-                </a>
-              </li>
-            </ul>
-          </nav>
-
-          <!-- Categories -->
-          <nav aria-label="Категории товаров">
-            <h2 class="text-sm font-semibold text-white mb-4 uppercase tracking-widest">
-              Категории
-            </h2>
-            <ul class="space-y-2.5 text-sm">
-              <li v-for="link in CATEGORY_LINKS" :key="link.label">
-                <a
-                  :href="link.href"
-                  class="text-white/60 hover:text-white transition-colors duration-200"
-                >
-                  {{ link.label }}
-                </a>
-              </li>
-            </ul>
-          </nav>
-
-          <!-- Contacts -->
-          <address class="not-italic">
-            <h2 class="text-sm font-semibold text-white mb-4 uppercase tracking-widest">
-              Контакты
-            </h2>
-            <ul class="space-y-3 text-sm">
-              <li v-for="p in CONTACTS.phones" :key="p.raw">
-                <a
-                  :href="`tel:${p.raw}`"
-                  class="text-white hover:text-emerald-400 transition-colors duration-200 font-medium"
-                >
-                  {{ p.label }}
-                </a>
-              </li>
-              <li>
-                <a
-                  :href="`mailto:${CONTACTS.email}`"
-                  class="text-white/60 hover:text-white transition-colors duration-200"
-                >
-                  {{ CONTACTS.email }}
-                </a>
-              </li>
-              <li class="text-white/40 leading-relaxed">
-                {{ CONTACTS.address }}
-              </li>
-            </ul>
-          </address>
-
-        </div>
-
-        <!-- ── Как нас найти: адрес + мини-карта ── -->
-        <div class="mt-12 pt-10 border-t border-white/10 grid grid-cols-1 gap-6 lg:grid-cols-[1fr_1.3fr] lg:items-center lg:gap-10">
-          <div>
-            <h2 class="text-sm font-semibold text-white mb-4 uppercase tracking-widest">
-              Как нас найти
-            </h2>
-            <p class="text-base font-medium text-white">{{ CONTACTS.address }}</p>
-            <p class="mt-1 text-sm text-white/50">{{ companyLegalInfo.address.entrance }}</p>
-            <a
-              :href="MAP_LINK"
-              target="_blank"
-              rel="noopener noreferrer"
-              class="mt-4 inline-flex items-center gap-2 text-sm font-semibold text-emerald-400 hover:text-emerald-300 transition-colors duration-200"
-            >
-              Построить маршрут
-              <svg class="w-3.5 h-3.5" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-                <path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
-              </svg>
-            </a>
-          </div>
-          <SalonMap
-            variant="dark"
-            :href="MAP_LINK"
-            label="Открыть карту с расположением салона на Яндекс Картах (открывается в новой вкладке)"
-            title="ВФД на Кашириных"
-            :subtitle="MAP_STREET"
-            class="h-56 rounded-xl border border-white/10 sm:h-64"
-          />
-        </div>
-
-        <p class="mt-8 pt-6 border-t border-white/10 text-sm leading-relaxed text-white/75">
-          {{ companyLegalInfo.purchaseTerms }}
-          <a href="/contacts/#purchase" class="inline-flex min-h-11 items-center text-white font-medium">
-            Условия покупки, обмен и возврат →
+  <footer id="footer" class="scroll-mt-(--header-height) bg-graphite text-white" aria-label="Подвал сайта">
+    <div class="container footer-body text-step-1">
+      <div class="footer-grid grid gap-8 py-9 sm:grid-cols-2 lg:py-12">
+        <div>
+          <a href="/" class="flex w-fit items-center gap-3 text-step-3 font-semibold tracking-tight"
+            aria-label="ВФД на Кашириных — главная">
+            <img src="/svg/logo.svg" alt="" width="44" height="44" class="shrink-0 invert" />
+            Двери на Кашириных
           </a>
-        </p>
-
-        <!-- ── Bottom bar ── -->
-        <div class="mt-4
-                    flex flex-col sm:flex-row gap-3
-                    sm:items-center sm:justify-between
-                    text-xs text-white/40">
-          <span>
-            © {{ year }} VFD. Все права защищены.
-            <button type="button" data-analytics-settings aria-controls="cookie-banner"
-              class="inline-flex min-h-11 items-center ml-3 cursor-pointer text-white/80 hover:text-white">
-              Настройки аналитики
-            </button>
-            <a href="/privacy/" class="text-white/60 hover:text-white transition-colors duration-200 ml-3">
-              Политика конфиденциальности
+          <p class="mt-4 max-w-xs leading-relaxed text-pretty text-white/70">
+            Фирменный салон Владимирской фабрики дверей в Челябинске с&nbsp;{{ activity.founded }}&nbsp;года.
+          </p>
+          <address class="mt-3 flex flex-col items-start not-italic">
+            <a v-for="phone in CONTACTS.phones" :key="phone.raw" :href="`tel:${phone.raw}`"
+              class="footer-link text-step-3 font-medium tabular-nums">
+              {{ phone.label }}
             </a>
-            <a
-              v-for="link in LEGAL_LINKS"
-              :key="link.href"
-              :href="link.href"
-              class="text-white/60 hover:text-white transition-colors duration-200 ml-3"
-            >
-              {{ link.label }}
+            <a :href="`mailto:${CONTACTS.email}`" class="footer-link text-white/75">{{ CONTACTS.email }}</a>
+          </address>
+          <div class="mt-2 flex flex-wrap gap-x-6">
+            <a v-for="social in companyLegalInfo.socialMedia" :key="social.name"
+              :href="social.url" target="_blank" rel="noopener noreferrer"
+              :aria-label="`${social.label} (открывается в новой вкладке)`"
+              class="btn btn-text-inverse">
+              <img :src="social.lightIcon" alt="" width="22" height="22" />
+              {{ social.label }}
             </a>
-          </span>
-          <span>
-            Разработка и дизайн —
-            <button
-              ref="devTriggerEl"
-              type="button"
-              aria-haspopup="dialog"
-              :aria-expanded="isDevModalOpen"
-              class="text-white/60 transition-colors duration-200 hover:text-white"
-              @click="openDevModal"
-            >
-              Анатолий Липин
-            </button>
-          </span>
+          </div>
         </div>
 
-        <!-- Legal trigger -->
-        <div class="mt-4 text-center">
-          <button
-            ref="legalTriggerEl"
-            type="button"
-            class="text-xs text-white/30 hover:text-white/60 transition-colors duration-200  "
-            aria-haspopup="dialog"
-            :aria-expanded="isModalOpen"
-            @click="openModal"
-          >
+        <div class="flex flex-col items-start">
+          <p class="flex min-h-11 items-center text-step-3 font-semibold">Адрес салона</p>
+          <p class="mt-4 leading-relaxed text-pretty">{{ CONTACTS.address }}</p>
+          <p class="mt-1 text-white/70">{{ companyLegalInfo.address.entrance }}</p>
+          <p class="my-5 leading-relaxed text-white/80">
+            {{ workingHours.weekdays.label }}<br />
+            {{ workingHours.saturday.label }}<br />
+            {{ workingHours.sunday.label }}
+          </p>
+          <a :href="MAP_LINK" target="_blank" rel="noopener noreferrer" class="btn btn-ghost btn-split mt-auto">
+            <span class="btn-label">Построить маршрут</span>
+            <svg class="btn-arrow-icon" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+              <path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </a>
+        </div>
+        <SalonMap
+          variant="dark"
+          :href="MAP_LINK"
+          label="Открыть карту с расположением салона на Яндекс Картах (открывается в новой вкладке)"
+          title="ВФД на Кашириных"
+          :subtitle="MAP_STREET"
+          class="min-h-56 rounded-3xl border border-white/10 sm:col-span-2 lg:col-span-1"
+        />
+      </div>
+
+      <div class="footer-grid grid gap-6 border-y border-white/15 py-6 lg:py-8">
+        <div>
+          <p class="mb-2 font-semibold">Продавец</p>
+          <p class="leading-relaxed text-white/80">ИП {{ director.fullName }}</p>
+          <p class="mt-1 text-step-0 leading-relaxed text-white/65">
+            <span class="mr-3 inline-block">ИНН {{ requisites.inn }}</span>
+            <span class="inline-block">ОГРНИП {{ requisites.ogrnip }}</span>
+          </p>
+          <button ref="legalTriggerEl" type="button" class="btn btn-text-inverse"
+            aria-haspopup="dialog" :aria-expanded="isModalOpen" @click="openModal">
             Правовая информация
           </button>
         </div>
+        <div class="lg:col-span-2">
+          <p class="mb-2 font-semibold">Условия покупки</p>
+          <p class="max-w-[80ch] leading-relaxed text-pretty text-white/75">{{ companyLegalInfo.purchaseTerms }}</p>
+          <nav aria-label="Покупателям" class="mt-2 flex flex-col items-start gap-x-6 sm:flex-row sm:flex-wrap">
+            <a href="/contacts/#purchase" class="footer-link">Покупка, обмен и возврат</a>
+            <a href="/dostavka-montazh-po-rayonam/" class="footer-link">Доставка и монтаж по районам</a>
+            <a href="/promo-archive/" class="footer-link">Архив акций</a>
+          </nav>
+        </div>
+      </div>
 
+      <div class="grid items-center justify-items-start gap-x-5 py-5 text-step-0 text-white/70 max-[86rem]:pr-14 sm:grid-cols-2 min-[66rem]:flex min-[66rem]:justify-between">
+        <span class="mb-2 sm:mb-0">© 2026–2027 ВФД на Кашириных</span>
+        <a href="/privacy/" class="footer-link">Политика конфиденциальности</a>
+        <button type="button" data-analytics-settings aria-controls="cookie-banner" class="btn btn-text-inverse btn-sm">
+          Настройки аналитики
+        </button>
+        <button ref="devTriggerEl" type="button" class="btn btn-text-inverse btn-sm"
+          aria-haspopup="dialog" :aria-expanded="isDevModalOpen" @click="openDevModal">
+          <span>Разработка и дизайн — Анатолий&nbsp;Липин</span>
+        </button>
       </div>
     </div>
 
@@ -414,52 +295,48 @@ onUnmounted(() => {
           role="dialog"
           aria-modal="true"
           aria-labelledby="legal-title"
-          class="bg-white rounded-2xl max-w-2xl w-full max-h-[90vh] overflow-y-auto p-6 sm:p-8 relative"
+          class="relative w-full max-w-2xl max-h-[90dvh] overflow-y-auto overscroll-contain rounded-3xl bg-white p-6 text-body sm:p-8"
           @click.stop
         >
-          <!-- Close -->
-          <button
-            type="button"
-            class="absolute top-4 right-4 w-8 h-8 rounded-full
-                   bg-gray-100 hover:bg-gray-200 flex items-center justify-center
-                   transition-colors duration-200"
-            aria-label="Закрыть окно правовой информации"
-            @click="closeModal"
-          >
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+          <button type="button" class="btn btn-icon btn-outline absolute right-4 top-4"
+            aria-label="Закрыть окно правовой информации" @click="closeModal">
+            <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
               <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
             </svg>
           </button>
 
-          <div class="space-y-6 text-sm">
-
-            <h3 id="legal-title" class="text-base font-medium text-gray-900">Правовая информация</h3>
-
+          <h2 id="legal-title" class="t-h2 pr-12 text-graphite">Правовая информация</h2>
+          <div class="mt-6 space-y-5 text-step-1 leading-relaxed">
             <div>
-              <h4 class="text-sm font-medium text-gray-900 mb-2">Авторские права</h4>
-              <p class="text-gray-600 leading-relaxed">
+              <h3 class="mb-2 font-semibold text-graphite">Продавец</h3>
+              <p>{{ companyLegalInfo.fullName }}</p>
+              <p class="flex flex-wrap gap-x-4">
+                <span>ИНН {{ requisites.inn }}</span>
+                <span>ОГРНИП {{ requisites.ogrnip }}</span>
+              </p>
+              <p class="text-pretty">{{ CONTACTS.address }}</p>
+              <div class="mt-1 flex flex-wrap gap-x-5">
+                <a v-for="phone in CONTACTS.phones" :key="phone.raw" :href="`tel:${phone.raw}`" class="btn btn-text">
+                  {{ phone.label }}
+                </a>
+                <a :href="`mailto:${CONTACTS.email}`" class="btn btn-text">{{ CONTACTS.email }}</a>
+                <a :href="companyLegalInfo.contacts.website" class="btn btn-text">
+                  {{ companyLegalInfo.contacts.website.replace('https://', '') }}
+                </a>
+              </div>
+            </div>
+            <div class="border-t border-border pt-5">
+              <h3 class="mb-2 font-semibold text-graphite">Условия покупки</h3>
+              <p>{{ companyLegalInfo.purchaseTerms }}</p>
+              <a href="/contacts/#purchase" class="btn btn-text" @click="closeModal">Покупка, обмен и возврат →</a>
+            </div>
+            <div class="border-t border-border pt-5">
+              <h3 class="mb-2 font-semibold text-graphite">Авторские права</h3>
+              <p>
                 Права на фотографии, тексты и дизайн принадлежат их правообладателям.
                 Для использования материалов получите разрешение, если оно требуется законом.
               </p>
             </div>
-
-            <div class="border-t border-gray-100 pt-5">
-              <h4 class="text-sm font-medium text-gray-900 mb-2">Оформление заказа</h4>
-              <p class="text-gray-600 leading-relaxed">
-                {{ companyLegalInfo.purchaseTerms }}
-              </p>
-            </div>
-
-            <div class="border-t border-gray-100 pt-5">
-              <h4 class="text-sm font-medium text-gray-900 mb-2">Контакты</h4>
-              <p class="text-gray-600 leading-relaxed">
-                г. Челябинск, ул. Братьев Кашириных, 131Б<br />
-                Телефон: <a href="tel:+79000297888" class="text-emerald-600 hover:opacity-80">+7 (900) 029-78-88</a><br />
-                Email: <a href="mailto:vfddoors74@mail.ru" class="text-emerald-600 hover:opacity-80">vfddoors74@mail.ru</a><br />
-                Сайт: <a href="https://vfd74.ru" class="text-emerald-600 hover:opacity-80">vfd74.ru</a>
-              </p>
-            </div>
-
           </div>
         </div>
       </div>
@@ -609,6 +486,22 @@ onUnmounted(() => {
 </template>
 
 <style scoped>
+@media (width >= 64rem) {
+  .footer-grid { grid-template-columns: 1fr 1fr 1.4fr; column-gap: 2.5rem; }
+}
+.footer-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  padding-block: .5rem;
+  border-radius: .25rem;
+}
+.footer-link:hover { color: white; }
+.footer-body a:focus-visible { outline: 2px solid white; outline-offset: 3px; }
+@media (scripting: none) {
+  .footer-body button { display: none; }
+}
+
 /* Модалка разработчика: на мобильном выезжает снизу (bottom sheet),
    на ПК — лёгкий подъём с прозрачностью. */
 .dev-modal-enter-active,
@@ -656,5 +549,11 @@ onUnmounted(() => {
 .modal-enter-active :deep(.bg-white),
 .modal-leave-active :deep(.bg-white) {
   transition: transform 200ms ease;
+}
+@media (prefers-reduced-motion: reduce) {
+  .modal-enter-active, .modal-leave-active,
+  .modal-enter-active :deep(.bg-white), .modal-leave-active :deep(.bg-white) {
+    transition: none;
+  }
 }
 </style>

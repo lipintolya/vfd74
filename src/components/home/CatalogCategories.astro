@@ -42,7 +42,7 @@ const CATEGORIES = [
       srcset: '/renders/home/cat-entrance-640.webp 640w, /renders/home/cat-entrance-960.webp 960w, /media/metal_doors/Optima/render_optima.webp 1122w',
       alt:    'Стальная входная дверь «Оптима» в тёмно-сером цвете',
       width: 960, height: 1200,
-      sizes: 'auto, (min-width: 48rem) min(18vw, 15rem), 36vw',
+      sizes: 'auto, (min-width: 48rem) min(20vw, 19rem), 40vw',
     },
   },
   {
@@ -56,7 +56,7 @@ const CATEGORIES = [
       srcset: '/renders/home/cat-partitions-640.webp 640w, /renders/home/cat-partitions-960.webp 960w, /media/alum/saint_p_alum/tg4.webp 1080w',
       alt:    'Реечная перегородка из чёрного алюминиевого профиля в гостиной',
       width: 960, height: 1196,
-      sizes: 'auto, (min-width: 48rem) min(18vw, 15rem), 36vw',
+      sizes: 'auto, (min-width: 48rem) min(20vw, 19rem), 40vw',
     },
   },
 ]
@@ -110,22 +110,23 @@ const CATEGORIES = [
   .category {
     --pad: clamp(1rem, 4.5cqi, 2rem);
     display: grid;
-    grid-template-columns: minmax(0, 1fr) 35%;
+    grid-template-columns: minmax(0, 1fr) 40%;
     grid-template-rows: 1fr auto;
     gap: var(--pad);
-    padding: var(--pad);
+    overflow: hidden;
     border-radius: var(--radius-card);
     background: var(--color-graphite);
     color: white;
     overflow-wrap: anywhere;
   }
-  /* Keep the complete portrait visible regardless of the adjacent copy height. */
+  li:not(.featured) .copy { margin: var(--pad) 0 0 var(--pad); }
+  li:not(.featured) .detail { margin: 0 0 var(--pad) var(--pad); }
   .category img {
     grid-area: 1 / 2 / -1;
-    align-self: center;
     width: 100%;
-    height: auto;
-    border-radius: var(--radius-sm);
+    min-height: 0;
+    height: 100%;
+    object-fit: cover;
   }
   .copy h3 {
     color: inherit;
@@ -163,7 +164,7 @@ const CATEGORIES = [
   .featured .category {
     position: relative;
     isolation: isolate;
-    overflow: hidden;
+    padding: var(--pad);
     grid-template-columns: minmax(0, 1fr);
     min-height: clamp(23rem, 68cqi, 36rem);
   }
@@ -171,8 +172,6 @@ const CATEGORIES = [
     position: absolute;
     grid-area: auto;
     inset: 0;
-    height: 100%;
-    object-fit: cover;
     object-position: 84% center;
     z-index: -2;
   }
@@ -188,17 +187,23 @@ const CATEGORIES = [
   .featured .detail { border-color: rgb(255 255 255 / 0.35); }
 
   @container (width < 29rem) {
-    li:not(.featured) img { grid-row: 1; }
-    .detail { grid-column: 1 / -1; }
+    .category { grid-template-columns: minmax(0, 1fr) 38%; }
+    li:not(.featured) .detail { font-size: var(--text-step-0); gap: .5rem; }
+    li:not(.featured) .detail strong { font-size: var(--text-step-2); }
     .copy h3 { font-size: var(--text-step-3); }
   }
   @container (width < 20rem) {
     .category { column-gap: 0.75rem; }
     .detail strong { font-size: var(--text-step-2); }
+    li:not(.featured) .category { --pad: .75rem; grid-template-columns: minmax(0, 1fr) 40%; }
+    li:not(.featured) .copy p { font-size: .875rem; line-height: 1.45; }
+    li:not(.featured) .detail { padding-top: .75rem; gap: .25rem; }
+    li:not(.featured) .detail strong { font-size: var(--text-step-1); }
   }
   @container (width < 17rem) {
-    .category { grid-template-columns: minmax(0, 1fr); }
-    li:not(.featured) img { grid-column: 1; }
+    li:not(.featured) .category { grid-template-columns: minmax(0, 1fr); }
+    li:not(.featured) img { grid-area: 1 / 1; }
+    li:not(.featured) :is(.copy, .detail) { margin-inline: var(--pad); }
   }
   @media (width >= 48rem) {
     .categories { grid-template-columns: repeat(2, minmax(0, 1fr)); }

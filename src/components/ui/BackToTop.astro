@@ -1,244 +1,109 @@
 ---
-/**
- * «Наверх» — плавающая кнопка справа внизу. Появляется, когда пролистан
- * экран; кольцо вокруг стрелки показывает, сколько страницы пройдено (на
- * длинных страницах заодно ориентир). Светлая матовая подложка с тенью и
- * рамкой видна и на белом, и на графитовых блоках; при наведении мышью
- * инвертируется в --color-fg.
- *
- * Спрятанная кнопка недоступна и для клавиатуры (visibility, а не только
- * opacity). Отступы учитывают чёлку и жесты iOS (safe-area). Баннер
- * cookie на узком экране перекрывал бы кнопку — скрипт поднимает её над ним.
- *
- * Над ней — кнопка MAX (канал салона) с тонкой пульсацией:
- * появляется и прячется вместе с «Наверх», клик — цель max_click
- * (делегированный обработчик Метрики ловит ссылки на max.ru).
- */
+import Action from './Action.astro'
+import IconArrowRight from './icons/IconArrowRight.astro'
 import { companyLegalInfo } from '../../lib/contacts-data'
-const max = companyLegalInfo.socialMedia.find((s) => s.name === 'MAX')!
+
+const max = companyLegalInfo.socialMedia.find(s => s.name === 'MAX')!
 ---
 
-<a
-  href={max.url}
-  id="max-fab"
-  class="max-fab"
-  target="_blank"
-  rel="noopener"
-  aria-label="Написать нам в MAX (открывается в новой вкладке)"
-  title="Написать в MAX"
->
-  <img src="/icons/max-logo-v2.webp" alt="" width="48" height="48" decoding="async" />
-</a>
-
-<button type="button" id="btt-btn" class="btt" aria-label="Наверх — прокрутить страницу в начало" title="Наверх">
-  <!-- Кольцо прогресса: pathLength=1 — длина штриха в долях круга, сдвиг
-       считается напрямую из доли прокрутки (--p) -->
-  <svg class="btt-ring" viewBox="0 0 48 48" fill="none" aria-hidden="true">
-    <circle class="btt-track" cx="24" cy="24" r="22" pathLength="1" />
-    <circle class="btt-bar" cx="24" cy="24" r="22" pathLength="1" />
-  </svg>
-  <svg class="btt-arrow" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-    <path d="M12 19V5M5 12l7-7 7 7" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
-  </svg>
-</button>
+<div class="page-actions" data-page-actions role="group" aria-label="Быстрые действия">
+  <Action
+    id="max-fab"
+    class="btn-icon"
+    variant="primary"
+    arrow={false}
+    href={max.url}
+    target="_blank"
+    rel="noopener noreferrer"
+    aria-label="Написать нам в MAX (открывается в новой вкладке)"
+    title="Написать в MAX"
+  >
+    <img src={max.lightIcon} alt="" width="20" height="20" decoding="async" />
+  </Action>
+  <Action
+    id="btt-btn"
+    class="btn-icon"
+    variant="primary"
+    arrow={false}
+    aria-label="Наверх — прокрутить страницу в начало"
+    title="Наверх"
+  >
+    <IconArrowRight size={22} />
+  </Action>
+</div>
 
 <style>
-  .btt {
+  .page-actions {
+    --edge: clamp(.75rem, 1.5vw, 1.5rem);
     position: fixed;
     z-index: 48;
-    right: calc(1.25rem + env(safe-area-inset-right, 0px));
-    bottom: calc(1.25rem + env(safe-area-inset-bottom, 0px) + var(--btt-lift, 0px));
+    right: calc(var(--edge) + env(safe-area-inset-right, 0px));
+    bottom: calc(var(--edge) + env(safe-area-inset-bottom, 0px) + var(--btt-lift, 0px));
     display: grid;
-    place-items: center;
-    width: 3rem;
-    height: 3rem;
-    padding: 0;
-    border: 0;
-    border-radius: 999px;
-    background: rgb(255 255 255 / 0.92);
-    -webkit-backdrop-filter: blur(0.5rem);
-    backdrop-filter: blur(0.5rem);
-    box-shadow: 0 0 0 1px rgb(15 23 42 / 0.08), 0 0.5rem 1.5rem rgb(15 23 42 / 0.16);
-    color: var(--color-fg);
-    cursor: pointer;
-    touch-action: manipulation;
-    /* спрятана: невидима, не кликабельна и не берёт фокус */
+    gap: .25rem;
+    border-radius: var(--radius-btn);
+    background: var(--color-graphite);
+    box-shadow: 0 0 0 1px rgb(255 255 255 / .18), var(--shadow-card);
     visibility: hidden;
     opacity: 0;
-    translate: 0 0.75rem;
-    scale: 0.9;
-    transition:
-      opacity 220ms var(--ease-out),
-      translate 220ms var(--ease-out),
-      scale 220ms var(--ease-out),
-      bottom 250ms var(--ease-out),
-      background-color var(--duration-base) var(--ease-out),
-      color var(--duration-base) var(--ease-out),
-      visibility 0s linear 220ms;
   }
-  .btt[data-visible] {
-    visibility: visible;
-    opacity: 1;
-    translate: 0 0;
-    scale: 1;
-    transition-delay: 0s;
-  }
-
-  .btt-ring {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    rotate: -90deg;  /* прогресс идёт от верха по часовой */
-  }
-  .btt-ring circle { stroke-width: 2.5; }
-  .btt-track { stroke: rgb(15 23 42 / 0.1); }
-  .btt-bar {
-    stroke: var(--color-accent);
-    stroke-linecap: round;
-    stroke-dasharray: 1;
-    stroke-dashoffset: calc(1 - var(--p, 0));
-    transition: stroke-dashoffset 120ms linear, stroke var(--duration-base) var(--ease-out);
-  }
-  .btt-arrow {
-    position: relative;
-    width: 1.125rem;
-    height: 1.125rem;
-    transition: translate var(--duration-base) var(--ease-out);
-  }
-
-  @media (hover: hover) {
-    .btt:hover { background: var(--color-fg); color: #fff; }
-    .btt:hover .btt-track { stroke: rgb(255 255 255 / 0.2); }
-    .btt:hover .btt-bar { stroke: #34d399; }  /* emerald-400 на тёмном */
-    .btt:hover .btt-arrow { translate: 0 -0.125rem; }
-  }
-  .btt:active { scale: 0.94; }
-  .btt:focus-visible {
-    outline: 2px solid var(--color-accent-hover);
-    outline-offset: 3px;
-  }
-
-  .max-fab {
-    position: fixed;
-    z-index: 48;
-    right: calc(1.25rem + env(safe-area-inset-right, 0px));
-    /* над «Наверх»: её высота 3rem + зазор 0.75rem */
-    bottom: calc(1.25rem + 3.75rem + env(safe-area-inset-bottom, 0px) + var(--btt-lift, 0px));
-    display: block;
-    width: 3rem;
-    height: 3rem;
-    border-radius: 999px;
-    box-shadow: 0 0 0 1px rgb(255 255 255 / 0.14), 0 0.375rem 0.875rem rgb(15 23 42 / 0.18);
-    touch-action: manipulation;
-    /* как у «Наверх»: у верха страницы спрятана (невидима, не кликабельна,
-       не берёт фокус), появляется, когда пролистан экран */
-    visibility: hidden;
-    opacity: 0;
-    translate: 0 0.75rem;
-    scale: 0.9;
-    transition:
-      opacity 220ms var(--ease-out),
-      translate 220ms var(--ease-out),
-      scale 220ms var(--ease-out),
-      box-shadow var(--duration-base) var(--ease-out),
-      bottom 250ms var(--ease-out),
-      visibility 0s linear 220ms;
-  }
-  .max-fab[data-visible] {
-    visibility: visible;
-    opacity: 1;
-    translate: 0 0;
-    scale: 1;
-    transition-delay: 0s;
-  }
-  .max-fab img { position: relative; display: block; width: 100%; height: 100%; border-radius: 999px; }
-  /* Два тонких кольца мягко расходятся рядом с кнопкой без широкой заливки. */
-  .max-fab::before,
-  .max-fab::after {
+  .page-actions[data-visible]:not([data-covered]),
+  .page-actions[data-visible]:focus-within { visibility: visible; opacity: 1; }
+  .page-actions::before {
     content: '';
     position: absolute;
-    inset: 0;
-    z-index: -1;
-    border-radius: 999px;
-    border: 1px solid var(--color-accent);
-    opacity: 0;
-    animation: max-pulse 3.6s ease-out infinite;
-    animation-play-state: paused;  /* спрятана — не анимируем */
-    pointer-events: none;
+    top: 50%;
+    inset-inline: .75rem;
+    height: 1px;
+    background: rgb(255 255 255 / .24);
   }
-  .max-fab[data-visible]::before,
-  .max-fab[data-visible]::after { animation-play-state: running; }
-  .max-fab::after { animation-delay: 1.8s; }
-  @keyframes max-pulse {
-    0%   { transform: scale(0.94); opacity: 0.28; }
-    68%  { transform: scale(1.16); opacity: 0; }
-    100% { transform: scale(1.16); opacity: 0; }
+  .page-actions :global(.btn:focus-visible) { outline-offset: -4px; }
+  .page-actions img { width: 1.25rem; height: 1.25rem; }
+  .page-actions :global(svg) { width: 1.375rem; height: 1.375rem; rotate: -90deg; }
+  @media (prefers-reduced-motion: no-preference) {
+    .page-actions { transition: opacity 150ms, visibility 0s linear 150ms; }
+    .page-actions[data-visible]:not([data-covered]) { transition-delay: 100ms, 0s; }
   }
-  @media (hover: hover) {
-    .max-fab[data-visible]:hover { scale: 1.06; box-shadow: 0 0 0 1px rgb(255 255 255 / 0.2), 0 0.5rem 1rem rgb(15 23 42 / 0.24); }
-  }
-  .max-fab[data-visible]:active { scale: 0.94; }
-  .max-fab:focus-visible {
-    outline: 2px solid var(--color-accent-hover);
-    outline-offset: 3px;
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .max-fab::before,
-    .max-fab::after { animation: none; }
-    .max-fab,
-    .btt,
-    .btt-bar,
-    .btt-arrow { transition: none; }
-  }
+  .page-actions[data-covered]:not(:focus-within) { pointer-events: none; }
 </style>
 
 <script>
-  const btn = document.getElementById('btt-btn') as HTMLButtonElement | null
-  const fab = document.getElementById('max-fab')
-
-  if (btn) {
+  const actions = document.querySelector<HTMLElement>('[data-page-actions]')
+  if (actions) {
     const reduce = matchMedia('(prefers-reduced-motion: reduce)')
-    let ticking = false
-
-    /* Видимость и доля прокрутки — раз в кадр, не на каждое событие */
-    const update = () => {
-      ticking = false
-      const y = window.scrollY
-      const max = document.documentElement.scrollHeight - window.innerHeight
-      const shown = y > window.innerHeight
-      btn.toggleAttribute('data-visible', shown)
-      fab?.toggleAttribute('data-visible', shown)
-      btn.style.setProperty('--p', max > 0 ? Math.min(1, y / max).toFixed(3) : '0')
-    }
-    const onScroll = () => {
-      if (ticking) return
-      ticking = true
-      requestAnimationFrame(update)
-    }
-    window.addEventListener('scroll', onScroll, { passive: true })
-    window.addEventListener('resize', onScroll, { passive: true })
+    const update = () => actions.toggleAttribute('data-visible', window.scrollY > window.innerHeight)
+    window.addEventListener('scroll', update, { passive: true })
+    window.addEventListener('resize', update)
     update()
 
-    btn.addEventListener('click', () => {
-      window.scrollTo({ top: 0, behavior: reduce.matches ? 'auto' : 'smooth' })
+    actions.querySelector('#btt-btn')?.addEventListener('click', () => {
+      window.scrollTo({ top: 0, behavior: reduce.matches ? 'instant' : 'smooth' })
     })
 
-    // Keep the floating actions clear when the banner opens, wraps or closes.
+    // Observe just the area occupied by the panel, without measuring links on scroll.
     const banner = document.getElementById('cookie-banner')
-    if (banner) {
-      const avoid = () => {
-        const b = banner.getBoundingClientRect()
-        const r = btn.getBoundingClientRect()
-        const overlapsX = b.width > 0 && b.right > r.left - 8
-        const lift = overlapsX ? `${Math.ceil(b.height + 12)}px` : '0px'
-        btn.style.setProperty('--btt-lift', lift)
-        fab?.style.setProperty('--btt-lift', lift)
-      }
-      new ResizeObserver(avoid).observe(banner)
-      window.addEventListener('resize', avoid, { passive: true })
-      avoid()
+    let observer: IntersectionObserver | undefined
+    const position = () => {
+      const b = banner?.getBoundingClientRect()
+      const overlaps = b && b.width > 0 && b.right > actions.getBoundingClientRect().left - 8
+      actions.style.setProperty('--btt-lift', overlaps ? `${Math.ceil(b.height + 16)}px` : '0px')
+
+      observer?.disconnect()
+      const rect = actions.getBoundingClientRect()
+      const covered = new Set<Element>()
+      const rootMargin = `${8 - rect.top}px 0px ${rect.bottom + 8 - innerHeight}px ${8 - rect.left}px`
+      observer = new IntersectionObserver(entries => {
+        for (const entry of entries) {
+          if (entry.isIntersecting) covered.add(entry.target)
+          else covered.delete(entry.target)
+        }
+        actions.toggleAttribute('data-covered', covered.size > 0)
+      }, { rootMargin })
+      document.querySelectorAll('main .btn, main .faq-list, footer a, footer button, footer p')
+        .forEach(element => observer!.observe(element))
     }
+    if (banner) new ResizeObserver(position).observe(banner)
+    window.addEventListener('resize', position)
+    position()
   }
 </script>

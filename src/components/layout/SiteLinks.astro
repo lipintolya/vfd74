@@ -1,98 +1,137 @@
 ---
-/**
- * Блок «Разделы сайта» над подвалом — серверный (в отличие от Header/Footer,
- * которые клиентские Vue-острова и в статическом HTML отсутствуют). Даёт
- * каждой странице прямые, видимые поисковику ссылки на все разделы и SEO-
- * лендинги. Данные — src/lib/site-links.ts.
- */
 import { SITE_LINK_GROUPS } from '../../lib/site-links'
 import { getPublishedArticles, newestFirst } from '../../lib/articles'
+import { typograph } from '../../lib/typograph'
+import IconArrowRight from '../ui/icons/IconArrowRight.astro'
 
-/* Свежие статьи в блоке — новая публикация получает ссылку с каждой страницы
-   сайта в день выхода, не дожидаясь, пока её найдут через /articles/. */
 const latest = newestFirst(await getPublishedArticles()).slice(0, 4)
+const groups = SITE_LINK_GROUPS.filter(group => group.links.length > 0)
+if (latest.length) {
+  groups.push({
+    title: 'Новые статьи',
+    links: latest.map(({ id, data }) => ({
+      href: `/articles/${id}/`,
+      label: data.seoTitle ?? data.title,
+    })),
+  })
+}
+
+const current = Astro.url.pathname
+const selected = Math.max(0, groups.findIndex(group => group.links.some(link => link.href === current)))
 ---
 
-<nav class="site-links" aria-label="Разделы сайта">
-  <div class="container">
-    <p class="site-links__title">Разделы сайта</p>
-    <div class="site-links__grid">
-      {SITE_LINK_GROUPS.map(group => (
-        <div class="site-links__group">
-          <p class="site-links__group-title">{group.title}</p>
-          <ul class="site-links__list" role="list">
-            {group.links.map(link => (
-              <li><a href={link.href}>{link.label}</a></li>
-            ))}
-          </ul>
-        </div>
-      ))}
-      {latest.length > 0 && (
-        <div class="site-links__group">
-          <p class="site-links__group-title">Новое в блоге</p>
-          <ul class="site-links__list" role="list">
-            {latest.map(article => (
-              <li><a href={`/articles/${article.id}/`}>{article.data.seoTitle ?? article.data.title}</a></li>
-            ))}
-          </ul>
-        </div>
-      )}
+{groups.length > 0 && (
+  <nav class="site-links" aria-label="Разделы сайта">
+    <div class="container">
+      <h2 class="t-h2" id="site-links-heading">Разделы сайта</h2>
+      <fieldset aria-labelledby="site-links-heading">
+        {groups.map((group, i) => (
+          <>
+            <label>
+              <input class="sr-only" type="radio" name="site-section" checked={i === selected}
+                aria-controls={`site-links-${i}`} />
+              <span id={`site-label-${i}`}>{group.title}</span>
+            </label>
+            <ul id={`site-links-${i}`} role="list" aria-labelledby={`site-label-${i}`}>
+              {group.links.map(link => (
+                <li>
+                  <a href={link.href} aria-current={link.href === current ? 'page' : undefined}>
+                    <span>{typograph(link.label)}</span>
+                    <IconArrowRight size={17} />
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </>
+        ))}
+      </fieldset>
     </div>
-  </div>
-</nav>
+  </nav>
+)}
 
 <style>
-.site-links {
-  border-top: 1px solid #e5e7eb;
-  background: #f8fafc;
-  padding-block: 2.5rem;
-}
-.site-links__title {
-  margin: 0 0 1.5rem;
-  font-size: 0.75rem;
-  font-weight: 600;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: #475569;
-}
-.site-links__grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 1.75rem 1.5rem;
-}
-@media (min-width: 768px) {
-  .site-links__grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-}
-@media (min-width: 1100px) {
-  .site-links__grid { grid-template-columns: repeat(6, minmax(0, 1fr)); }
-}
-.site-links__group-title {
-  margin: 0 0 0.625rem;
-  font-size: 0.8125rem;
-  font-weight: 600;
-  color: #0f172a;
-}
-.site-links__list {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 0.125rem;
-}
-.site-links__list a {
-  display: inline-block;
-  padding-block: 0.1875rem;
-  font-size: 0.8125rem;
-  line-height: 1.45;
-  color: #475569;
-  text-decoration: none;
-  transition: color 200ms ease;
-}
-.site-links__list a:hover { color: #059669; }
-.site-links__list a:focus-visible {
-  outline: 2px solid oklch(69.6% 0.17 162.48);
-  outline-offset: 2px;
-  border-radius: 2px;
-}
+  .site-links {
+    background: var(--color-surface-muted);
+    padding-block: clamp(2rem, 3.5vw, 3.5rem);
+    color: var(--color-graphite);
+  }
+  h2 { color: inherit; margin-bottom: clamp(1.25rem, 2vw, 2rem); }
+  fieldset {
+    display: flex;
+    flex-wrap: wrap;
+    min-width: 0;
+    gap: .25rem;
+  }
+  label {
+    position: relative;
+    display: flex;
+    align-items: center;
+    min-height: 2.75rem;
+    padding: .5rem 1rem;
+    border-radius: var(--radius-btn);
+    font-size: var(--text-step-1);
+    line-height: 1.35;
+    font-weight: 600;
+    color: var(--color-body);
+    cursor: pointer;
+  }
+  label:has(:checked) { background: var(--color-graphite); color: white; }
+  label:has(:focus-visible), a:focus-visible {
+    outline: 2px solid var(--color-graphite);
+    outline-offset: 2px;
+  }
+
+  /* The selected list follows all choices visually. All links remain in static HTML. */
+  label:has(input:not(:checked)) + ul { display: none; }
+  ul {
+    order: 1;
+    flex-basis: 100%;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    column-gap: clamp(1.5rem, 4vw, 4rem);
+    margin-top: 1.25rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--color-border);
+  }
+  li { min-width: 0; }
+  a {
+    display: flex;
+    align-items: center;
+    gap: .625rem;
+    min-height: 2.75rem;
+    height: 100%;
+    padding: .625rem .25rem .625rem 0;
+    font-size: var(--text-step-1);
+    line-height: 1.45;
+    color: var(--color-body);
+    overflow-wrap: anywhere;
+    text-wrap: pretty;
+    border-radius: .25rem;
+  }
+  a[aria-current] { color: var(--color-graphite); font-weight: 600; }
+  a :global(svg) { flex: none; color: var(--color-fg-muted); transform: rotate(-45deg); }
+  @media (hover: hover) {
+    label:not(:has(:checked)):hover { background: var(--color-surface); }
+    a:hover, a:hover :global(svg) { color: var(--color-graphite); }
+    a:hover :global(svg) { transform: none; }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    a :global(svg) { transition: transform 180ms var(--ease-out); }
+  }
+  @media (width >= 64rem) {
+    ul:has(> li:nth-child(4):last-child) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  @media (width >= 72rem) {
+    ul:has(> li:nth-child(7):last-child) { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  }
+  @media (width < 64rem) {
+    fieldset { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    label { justify-content: center; padding-inline: .5rem; text-align: center; }
+    ul { grid-column: 1 / -1; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  @media (width < 40rem) {
+    fieldset { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    ul { grid-template-columns: minmax(0, 1fr); margin-top: .75rem; padding-top: .5rem; }
+    a { justify-content: space-between; }
+  }
 </style>

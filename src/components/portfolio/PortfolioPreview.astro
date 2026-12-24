@@ -1,5 +1,5 @@
 ---
-import SectionHeader from '../home/SectionHeader.astro'
+import { typograph } from '../../lib/typograph'
 import RailControls from '../ui/RailControls.astro'
 import PortfolioCard from './PortfolioCard.vue'
 import { portfolioCards } from '../../lib/portfolio'
@@ -11,24 +11,32 @@ const latest = portfolioCards.filter(work => work.id !== excludeId).slice(0, 4)
 
 {latest.length > 0 && (
   <section class="section rail-scope" data-rail-scope aria-labelledby="portfolio-preview-heading">
-    <div class="container">
-      <SectionHeader id="portfolio-preview-heading" title={excludeId ? 'Другие работы' : 'Наши работы'}>
-        <RailControls
-          slot="actions" prevLabel="Предыдущие работы" nextLabel="Следующие работы"
-          allHref="/portfolio/" allLabel={`Все работы (${portfolioCards.length})`}
-        />
-      </SectionHeader>
+    <div class="container preview">
+      <h2 class="t-h2" id="portfolio-preview-heading">{typograph(excludeId ? 'Другие работы' : 'Наши работы')}</h2>
       <ul class="rail" role="list" data-rail>
         {latest.map(work => <li><PortfolioCard work={work} featured /></li>)}
       </ul>
+      <div class="preview-actions">
+        <RailControls
+          prevLabel="Предыдущие работы" nextLabel="Следующие работы"
+          allHref="/portfolio/" allLabel={`Все работы (${portfolioCards.length})`}
+        />
+      </div>
     </div>
   </section>
 )}
 
 <style>
+  .preview { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.25rem; }
+  .preview-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem; }
   .rail { --rail-cols-lg: 4; --rail-col: min(82%, 20rem); padding-block: .375rem; }
+  @media (width >= 64rem) {
+    .preview { grid-template-columns: minmax(0, 1fr) auto; gap: clamp(2rem, 4vw, 3rem); align-items: end; }
+    .preview-actions { grid-area: 1 / 2; }
+    .rail { grid-column: 1 / -1; }
+  }
   @media (width < 24rem) {
-    .rail-scope :global(.sh-actions .btn) {
+    .preview-actions :global([data-rail-arrows]:not([hidden]) + .btn) {
       flex: 1 1 10rem;
       gap: .5rem;
       padding-left: 1rem;

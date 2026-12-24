@@ -36,7 +36,10 @@ const hasAside = Astro.slots.has('aside')
           <details class="faq-item">
             <summary class="faq-q">
               <span>{q}</span>
-              <span class="faq-ico" aria-hidden="true"></span>
+              <svg class="faq-chevron" width="22" height="22" viewBox="0 0 24 24" fill="none"
+                stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="m5 9 7 7 7-7" />
+              </svg>
             </summary>
             <p class="faq-a">{a}</p>
           </details>
@@ -86,19 +89,36 @@ const hasAside = Astro.slots.has('aside')
   .faq-head :global([data-collapse]) path:first-child { transform: translateY(12px); }
   .faq-head :global([data-collapse]) path:last-child { transform: translateY(-12px); }
   .faq-list {
-    --pad: clamp(1rem, 3cqi, 2rem);
-    padding-inline: var(--pad);
+    --inset: clamp(.375rem, .75cqi, .625rem);
+    --pad: clamp(.75rem, 2cqi, 1.5rem);
+    display: grid;
+    gap: var(--inset);
+    padding: var(--inset);
     border-radius: var(--radius-card);
-    background: var(--color-surface-warm);
+    background: var(--color-surface-muted);
+    border: 1px solid var(--color-border);
   }
-  .faq-item { interpolate-size: allow-keywords; }
-  .faq-item + .faq-item { border-top: 1px solid rgb(24 24 26 / .13); }
+  .faq-item {
+    interpolate-size: allow-keywords;
+    border-radius: calc(var(--radius-card) - var(--inset));
+  }
+  .faq-item[open] { background: var(--color-surface); }
+  .faq-item:not([open]) + .faq-item:not([open]) .faq-q::before {
+    content: '';
+    position: absolute;
+    inset-inline: var(--pad);
+    top: calc(var(--inset) / -2);
+    height: 1px;
+    background: var(--color-border);
+  }
   .faq-q {
+    position: relative;
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: clamp(.875rem, 2cqi, 1.5rem);
-    padding-block: 1.125rem;
+    padding: 1rem var(--pad);
+    border-radius: inherit;
     cursor: pointer;
     list-style: none;
     font-family: var(--font-display);
@@ -114,32 +134,14 @@ const hasAside = Astro.slots.has('aside')
   .faq-q::-webkit-details-marker { display: none; }
   .faq-q:focus-visible {
     outline: 2px solid currentColor;
-    outline-offset: 3px;
-    border-radius: .5rem;
+    outline-offset: -2px;
   }
-  .faq-ico {
-    display: grid;
-    place-items: center;
-    flex: none;
-    width: 2.25rem;
-    aspect-ratio: 1;
-    border-radius: 50%;
-    background: var(--color-surface);
-  }
-  .faq-ico::before, .faq-ico::after {
-    content: '';
-    grid-area: 1 / 1;
-    width: 1rem;
-    height: 2px;
-    border-radius: 2px;
-    background: currentColor;
-  }
-  .faq-ico::after { transform: rotate(90deg); }
-  .faq-item[open] .faq-ico { background: var(--color-graphite); color: white; }
-  .faq-item[open] .faq-ico::after { transform: rotate(0); }
+  .faq-chevron { flex: none; color: var(--color-fg-muted); }
+  .faq-item[open] .faq-chevron { color: currentColor; transform: rotate(180deg); }
   .faq-a {
     max-width: 64ch;
-    padding-bottom: 1.5rem;
+    margin-inline: var(--pad);
+    padding-bottom: 1.25rem;
     font-size: var(--text-step-2);
     line-height: 1.6;
     color: var(--color-body);
@@ -148,13 +150,10 @@ const hasAside = Astro.slots.has('aside')
   }
   @container faq (width < 40rem) {
     .faq:has([data-faq-toggle]) { row-gap: 1rem; }
-    .faq-ico { order: -1; }
-    .faq-q { justify-content: start; }
   }
   @container faq (min-width: 40rem) {
     .faq-q { padding-block: 1.25rem; font-size: var(--text-step-3); }
-    .faq-ico { width: 2.75rem; }
-    .faq-a { margin-right: 4.25rem; padding-bottom: 1.875rem; }
+    .faq-a { margin-right: calc(var(--pad) + 3rem); padding-bottom: 1.5rem; }
   }
   @container faq (min-width: 56rem) {
     .faq {
@@ -172,11 +171,12 @@ const hasAside = Astro.slots.has('aside')
     .faq-aside { grid-column: 1; }
   }
   @media (hover: hover) {
-    .faq-item:not([open]) .faq-q:hover .faq-ico { box-shadow: inset 0 0 0 1px currentColor; }
+    .faq-item:not([open]) .faq-q:hover { background: rgb(255 255 255 / .6); }
+    .faq-q:hover .faq-chevron { color: currentColor; }
   }
   @media (prefers-reduced-motion: no-preference) {
-    .faq-ico { transition: color 200ms, background-color 200ms, box-shadow 200ms; }
-    .faq-ico::after { transition: transform 220ms var(--ease-out); }
+    .faq-item, .faq-q { transition: background-color 180ms; }
+    .faq-chevron { transition: color 180ms, transform 220ms var(--ease-out); }
     @supports (interpolate-size: allow-keywords) and selector(::details-content) {
       .faq-item::details-content {
         block-size: 0;
