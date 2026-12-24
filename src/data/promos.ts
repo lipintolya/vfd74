@@ -24,13 +24,7 @@ export interface Promo {
       800px на retina). Опционально: пока не сгенерирован набор под новую
       акцию, компоненты падают обратно на просто image. */
   imageSrcset?:  string
-  showcase?: {
-    alt: string
-    detail: string
-    detailSrcset: string
-    mobileDetailSrcset: string
-    detailAlt: string
-  }
+  showcase?: { alt: string }
   ctaText?:      string
   ctaLink?:      string
   discount?:     string
@@ -172,10 +166,6 @@ export const PROMOS: Promo[] = [
     imageSrcset: imageSet('door-room', 1672),
     showcase: {
       alt: 'Светлая филёнчатая дверь в интерьере спальни с деревянными панелями',
-      detail: '/media/sale/door-detail.webp',
-      detailSrcset: imageSet('door-detail', 1672),
-      mobileDetailSrcset: imageSet('door-detail-mobile', 1024),
-      detailAlt: 'Приоткрытая дверь в спальню, крупный план филёнки и ручки',
     },
     ctaText: 'Записаться на замер',
     ctaLink: `tel:${companyLegalInfo.contacts.phone[0].raw}`,
