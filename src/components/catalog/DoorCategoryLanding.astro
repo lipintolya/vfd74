@@ -8,6 +8,7 @@
  * что на /catalog/?coating=...). Описание покрытия (tagline/benefits/closing)
  * берётся напрямую из coatingGroupCopy — единый источник с /catalog.
  */
+import RelatedArticleCard from '../articles/RelatedArticleCard.astro'
 import { getPublishedArticles } from '../../lib/articles'
 import BaseLayout from '../../layouts/BaseLayout.astro'
 import Breadcrumbs from '../ui/Breadcrumbs.astro'
@@ -158,21 +159,7 @@ const structuredData = canonicalUrl ? [
     </div>
   </div>
 
-  {relatedArticle && (
-    <section class="section">
-      <div class="container">
-        <a href={`/articles/${relatedArticle.id}/`} class="related-article-card">
-          <span class="related-article-card__title">{relatedArticle.data.title}</span>
-          <span class="related-article-card__cta">
-            Читать
-            <svg viewBox="0 0 16 16" fill="none" aria-hidden="true">
-              <path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
-            </svg>
-          </span>
-        </a>
-      </div>
-    </section>
-  )}
+  {relatedArticle && <RelatedArticleCard articles={[relatedArticle]} asSection />}
 
   <RelatedLinks groups={relatedLandings(`/catalog/${category.slug}/`, 'coating')} />
 
@@ -182,41 +169,3 @@ const structuredData = canonicalUrl ? [
     </div>
   </section>
 </BaseLayout>
-
-<style>
-.related-article-card {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1rem;
-  padding: 1.25rem 1.5rem;
-  border-radius: 1rem;
-  border: 1px solid #e2e8f0;
-  background: #f8fafc;
-  text-decoration: none;
-  transition: border-color 200ms ease, background-color 200ms ease;
-}
-.related-article-card:hover {
-  border-color: #a7f3d0;
-  background: #ecfdf5;
-}
-.related-article-card__title {
-  font-size: 1rem;
-  font-weight: 500;
-  color: #0f172a;
-}
-.related-article-card__cta {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.375rem;
-  flex-shrink: 0;
-  font-size: 0.875rem;
-  font-weight: 600;
-  color: #059669;
-}
-.related-article-card__cta svg {
-  width: 0.875rem;
-  height: 0.875rem;
-}
-</style>

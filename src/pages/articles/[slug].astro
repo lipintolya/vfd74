@@ -4,6 +4,7 @@ import { getPublishedArticles, newestFirst } from '../../lib/articles'
 import { articleCoverImg } from '../../lib/article-images'
 import BaseLayout from '../../layouts/BaseLayout.astro'
 import FaqAccordion from '../../components/ui/FaqAccordion.astro'
+import ArticleDate from '../../components/articles/ArticleDate.astro'
 import ArticleCard from '../../components/articles/ArticleCard.astro'
 
 export async function getStaticPaths() {
@@ -137,12 +138,7 @@ const structuredData = [blogPostingSchema, breadcrumbSchema, ...(faqSchema ? [fa
 
           <!-- Header -->
           <header class="mb-10">
-            <time
-              datetime={article.data.publishDate.toISOString()}
-              class="mb-4 block text-sm text-slate-400 tabular-nums"
-            >
-              {article.data.publishDate.toLocaleDateString('ru-RU', { day: 'numeric', month: 'long', year: 'numeric' })}
-            </time>
+            <div class="mb-4"><ArticleDate date={article.data.publishDate} /></div>
             <h1 class="text-3xl font-medium leading-tight tracking-tight text-slate-900 md:text-4xl lg:text-5xl">
               {article.data.title}
             </h1>
@@ -184,14 +180,14 @@ const structuredData = [blogPostingSchema, breadcrumbSchema, ...(faqSchema ? [fa
           <!-- Читайте также — перелинковка между статьями -->
           {relatedArticles.length > 0 && (
             <section class="article-related mt-14 border-t border-slate-200 pt-10" aria-label="Читайте также">
-              <h2 class="mb-6 text-xl font-medium tracking-tight text-slate-900">Читайте также</h2>
+              <h2 class="t-h2 mb-6">Читайте также</h2>
               <ul class="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3" role="list">
                 {relatedArticles.map((related) => (
                   <li>
                     <ArticleCard
+                      variant="related"
                       href={`/articles/${related.id}/`}
-                      title={related.data.title}
-                      description={related.data.description}
+                      title={related.data.seoTitle ?? related.data.title}
                       publishDate={related.data.publishDate}
                       coverImage={related.data.coverImage}
                       coverImageAlt={related.data.coverImageAlt}

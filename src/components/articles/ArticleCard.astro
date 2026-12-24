@@ -1,84 +1,114 @@
 ---
+import ArticleDate from './ArticleDate.astro'
+import IconArrowRight from '../ui/icons/IconArrowRight.astro'
 import { articleCoverImg } from '../../lib/article-images'
+import { typograph } from '../../lib/typograph'
 
 interface Props {
   href: string
   title: string
-  description: string
+  description?: string
   publishDate: Date
   coverImage?: string
   coverImageAlt?: string
   loading?: 'lazy' | 'eager'
+  variant?: 'index' | 'home' | 'related'
 }
 
 const {
-  href,
-  title,
-  description,
-  publishDate,
-  coverImage,
-  coverImageAlt,
-  loading = 'lazy',
+  href, title, description, publishDate, coverImage, coverImageAlt,
+  loading = 'lazy', variant = 'index',
 } = Astro.props
-
-const dateStr = publishDate.toLocaleDateString('ru-RU', {
-  day: 'numeric',
-  month: 'long',
-  year: 'numeric',
-})
+const Heading = variant === 'index' ? 'h2' : 'h3'
+const sizes = variant === 'home'
+  ? '(min-width: 64rem) min(24vw, 22rem), (min-width: 40rem) 46vw, 30vw'
+  : '(min-width: 64rem) min(32vw, 30rem), (min-width: 40rem) 46vw, 100vw'
 ---
 
-<a
-  href={href}
-  class="group flex flex-col h-full rounded-2xl border border-slate-200 bg-white overflow-hidden hover:border-emerald-400 hover:shadow-lg transition-[border-color,box-shadow] duration-200 focus-visible:outline-2 focus-visible:outline-emerald-500 focus-visible:outline-offset-2"
->
-  <!-- Cover image — 16:9 (1920×1080) -->
-  <div class="relative aspect-video overflow-hidden bg-slate-100 shrink-0">
-    {coverImage ? (
+<a href={href} class:list={['article-card', { 'article-card--home': variant === 'home' }]}>
+  {coverImage && (
+    <div class="cover">
       <img
         {...articleCoverImg(coverImage, 'card')}
-        sizes="(min-width: 1024px) 400px, (min-width: 640px) 50vw, 100vw"
-        width="800"
-        height="450"
+        sizes={sizes}
+        width="800" height="450"
         alt={coverImageAlt ?? ''}
         {loading}
         decoding="async"
-        class="w-full h-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.04] motion-reduce:transition-none"
       />
-    ) : (
-      <div class="absolute inset-0 flex flex-col items-center justify-center gap-3 bg-linear-to-br from-slate-100 to-slate-200">
-        <svg class="w-10 h-10 text-slate-300" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-          <rect x="3" y="3" width="18" height="18" rx="3" stroke="currentColor" stroke-width="1.5"/>
-          <circle cx="8.5" cy="8.5" r="1.5" fill="currentColor"/>
-          <path d="M21 15l-5-5L5 21" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
-        </svg>
-        <span class="text-xs font-medium text-slate-400 uppercase tracking-wider">Обложка скоро</span>
-      </div>
-    )}
-  </div>
-
-  <!-- Content -->
-  <div class="flex flex-col flex-1 p-5 sm:p-6">
-    <time
-      datetime={publishDate.toISOString()}
-      class="text-xs text-slate-400 mb-3 block tabular-nums"
-    >
-      {dateStr}
-    </time>
-
-    <h2 class="text-base font-medium leading-snug text-slate-900 mb-2 group-hover:text-emerald-600 transition-colors duration-200 line-clamp-3">
-      {title}
-    </h2>
-
-    <p class="text-sm leading-relaxed text-slate-500 line-clamp-2 flex-1">
-      {description}
-    </p>
-
-    <span class="mt-4 inline-flex items-center gap-1 text-sm font-semibold text-emerald-600 group-hover:gap-2 transition-[gap] duration-200" aria-hidden="true">
-      Читать
-      <svg viewBox="0 0 16 16" fill="none" class="w-3.5 h-3.5 shrink-0" aria-hidden="true">
-        <path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
-      </svg>
-    </span>
+    </div>
+  )}
+  <Heading class="t-h3">{typograph(title)}</Heading>
+  {description && <p>{typograph(description)}</p>}
+  <div class="meta">
+    <ArticleDate date={publishDate} />
+    <IconArrowRight size={20} class="arrow" />
   </div>
 </a>
+
+<style>
+  .article-card {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    min-height: 44px;
+    color: var(--color-graphite);
+    overflow-wrap: anywhere;
+    border-radius: var(--radius-sm);
+  }
+  .article-card--home {
+    --article-date-color: rgb(255 255 255 / .8);
+    color: inherit;
+  }
+  .article-card:focus-visible { outline: 2px solid currentColor; outline-offset: .375rem; }
+  .cover {
+    aspect-ratio: 16 / 9;
+    margin-bottom: 1.125rem;
+    overflow: hidden;
+    border-radius: var(--radius-card);
+    background: var(--color-surface-warm);
+  }
+  .cover img { width: 100%; height: 100%; object-fit: cover; }
+  .t-h3 { color: inherit; font-size: var(--text-step-3); text-wrap: pretty; line-height: 1.3; }
+  p {
+    margin-top: .75rem;
+    color: var(--color-body);
+    font-size: var(--text-step-1);
+    line-height: 1.55;
+    text-wrap: pretty;
+  }
+  .meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: .5rem;
+    margin-top: auto;
+    padding-top: 1.125rem;
+  }
+  .meta :global(.arrow) { flex: none; margin-right: .375rem; transform: rotate(-45deg); }
+  @media (width < 40rem) {
+    .article-card--home {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      align-content: center;
+      column-gap: 1rem;
+    }
+    .article-card--home .cover {
+      grid-column: 2;
+      grid-row: 1 / 3;
+      align-self: center;
+      width: min(28vw, 9rem);
+      aspect-ratio: 1;
+      margin-bottom: 0;
+      border-radius: var(--radius-sm);
+    }
+    .article-card--home .t-h3 { align-self: end; font-size: var(--text-step-2); }
+    .article-card--home .meta { grid-column: 1; margin-top: 0; padding-top: .75rem; align-self: start; }
+    .article-card--home :global(.arrow) { display: none; }
+  }
+  @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+    .cover img, .meta :global(.arrow) { transition: transform 350ms var(--ease-out); }
+    .article-card:hover img { transform: scale(1.035); }
+    .article-card:hover :global(.arrow) { transform: rotate(0); }
+  }
+</style>
