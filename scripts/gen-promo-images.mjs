@@ -18,6 +18,9 @@ const OUT_DIR = new URL('../public/renders/promo/', import.meta.url)
 await mkdir(OUT_DIR, { recursive: true })
 
 const sources = [
+  { src: '/media/sale/door-room.webp', base: 'door-room' },
+  { src: '/media/sale/door-detail.webp', base: 'door-detail' },
+  { src: '/media/sale/door-detail-mobile.webp', base: 'door-detail-mobile' },
   { src: '/media/sale/zamer_render.webp', base: 'zamer-render' },
   { src: '/media/outdoors/basic_render.webp', base: 'basic-render' },
   { src: '/media/invisible/invisible.webp', base: 'invisible' },

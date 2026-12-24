@@ -3,9 +3,9 @@ import BaseLayout from '../layouts/BaseLayout.astro'
 import { PROMOS } from '../data/promos'
 import { isPromoActive, formatDate } from '../lib/promo-dates'
 
-const archivedPromos = PROMOS
-  .filter(p => !isPromoActive(p.validUntil))
+const promos = [...PROMOS]
   .sort((a, b) => b.validUntil.localeCompare(a.validUntil))
+const firstRow = promos.filter(p => !isPromoActive(p.validUntil)).slice(0, 3)
 ---
 
 <BaseLayout
@@ -24,46 +24,57 @@ const archivedPromos = PROMOS
         </p>
       </header>
 
-      {archivedPromos.length === 0 ? (
-        <div class="pa-empty">
-          <p>Архив пока пуст — все акции ещё активны.</p>
-        </div>
-      ) : (
-        <ul class="pa-grid" role="list">
-          {archivedPromos.map((promo, index) => (
-            <li>
-              <div class="pa-card">
-                <div class="pa-image-wrap">
-                  <img
-                    src={promo.image}
-                    srcset={promo.imageSrcset}
-                    sizes="(max-width: 639px) 100vw, (max-width: 1023px) 50vw, 33vw"
-                    alt={promo.title}
-                    loading={index < 3 ? 'eager' : 'lazy'}
-                    decoding="async"
-                    width="600"
-                    height="288"
-                    class="pa-image"
-                  />
-                  <span class="pa-badge">Акция завершена</span>
-                </div>
-                <div class="pa-content">
-                  <h2 class="pa-card-title">{promo.title}</h2>
-                  <p class="pa-card-subtitle">{promo.subtitle}</p>
-                  <p class="pa-card-desc">{promo.description}</p>
-                  <time datetime={promo.validUntil} class="pa-card-date">
-                    Действовала до {formatDate(promo.validUntil)}
-                  </time>
-                </div>
+      <div class="pa-empty" data-archive-empty hidden={firstRow.length > 0}>
+        <p>Архив пока пуст — все акции ещё активны.</p>
+      </div>
+      <ul class="pa-grid" role="list">
+        {promos.map((promo) => (
+          <li data-archive-until={promo.validUntil} hidden={isPromoActive(promo.validUntil)}>
+            <div class="pa-card">
+              <div class="pa-image-wrap">
+                <img
+                  src={promo.image}
+                  srcset={promo.imageSrcset}
+                  sizes="(max-width: 639px) 100vw, (max-width: 1023px) 50vw, 33vw"
+                  alt={promo.title}
+                  loading={firstRow.includes(promo) ? 'eager' : 'lazy'}
+                  decoding="async"
+                  width="600"
+                  height="288"
+                  class="pa-image"
+                />
+                <span class="pa-badge">Акция завершена</span>
               </div>
-            </li>
-          ))}
-        </ul>
-      )}
+              <div class="pa-content">
+                <h2 class="pa-card-title">{promo.title}</h2>
+                <p class="pa-card-subtitle">{promo.subtitle}</p>
+                <p class="pa-card-desc">{promo.description}</p>
+                <time datetime={promo.validUntil} class="pa-card-date">
+                  Действовала до {formatDate(promo.validUntil)}
+                </time>
+              </div>
+            </div>
+          </li>
+        ))}
+      </ul>
 
     </div>
   </div>
 </BaseLayout>
+
+<script>
+  import { isPromoActive, watchPromoDates } from '../lib/promo-dates'
+
+  const cards = document.querySelectorAll<HTMLElement>('[data-archive-until]')
+  const empty = document.querySelector<HTMLElement>('[data-archive-empty]')!
+  watchPromoDates(now => {
+    empty.hidden = false
+    for (const card of cards) {
+      card.hidden = isPromoActive(card.dataset.archiveUntil ?? '', now)
+      if (!card.hidden) empty.hidden = true
+    }
+  })
+</script>
 
 <style>
 .pa-page {

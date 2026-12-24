@@ -9,10 +9,14 @@
  * не нужно, дата решает.
  */
 
+import { companyLegalInfo } from '../lib/contacts-data'
+import { rub } from './services'
+
 export interface Promo {
   id:            number
   title:         string
   subtitle:      string
+  preview?:      { title: string; text: string; cta: string }
   description:   string
   image:         string
   /** 640w/800w локальные срезы (см. gen-promo-images.mjs) — оригиналы с
@@ -20,16 +24,31 @@ export interface Promo {
       800px на retina). Опционально: пока не сгенерирован набор под новую
       акцию, компоненты падают обратно на просто image. */
   imageSrcset?:  string
+  showcase?: {
+    alt: string
+    detail: string
+    detailSrcset: string
+    mobileDetailSrcset: string
+    detailAlt: string
+  }
   ctaText?:      string
   ctaLink?:      string
   discount?:     string
   validUntil:    string
 }
 
+const imageSet = (name: string, width: number) =>
+  `/renders/promo/${name}-640.webp 640w, /renders/promo/${name}-800.webp 800w, /media/sale/${name}.webp ${width}w`
+
 export const PROMOS: Promo[] = [
   {
     id: 1,
     title: 'Бесплатный замер',
+    preview: {
+      title: 'Бесплатный замер в Челябинске',
+      text: 'При заказе межкомнатных дверей в салоне на Кашириных измерим проёмы и рассчитаем стоимость комплекта.',
+      cta: 'Связаться с салоном',
+    },
     subtitle: 'По Челябинску, при оформлении заказа',
     description:
       'Выезд замерщика по Челябинску — бесплатно при заказе межкомнатных дверей в нашем салоне на Братьев Кашириных. Гарантируем точность замеров и расчёт без лишних позиций.',
@@ -143,5 +162,23 @@ export const PROMOS: Promo[] = [
     ctaLink: '/catalog/skrytye-dveri/',
     discount: '-9%',
     validUntil: '2026-10-31',
+  },
+  {
+    id: 10,
+    title: 'Примерьте дверь к своему интерьеру',
+    subtitle: 'Две реалистичные визуализации в подарок',
+    description: `Запишитесь на замер и внесите предоплату ${rub(1000)}. Покажем, как выбранная дверь будет выглядеть в вашей комнате.`,
+    image: '/media/sale/door-room.webp',
+    imageSrcset: imageSet('door-room', 1672),
+    showcase: {
+      alt: 'Светлая филёнчатая дверь в интерьере спальни с деревянными панелями',
+      detail: '/media/sale/door-detail.webp',
+      detailSrcset: imageSet('door-detail', 1672),
+      mobileDetailSrcset: imageSet('door-detail-mobile', 1024),
+      detailAlt: 'Приоткрытая дверь в спальню, крупный план филёнки и ручки',
+    },
+    ctaText: 'Записаться на замер',
+    ctaLink: `tel:${companyLegalInfo.contacts.phone[0].raw}`,
+    validUntil: '2027-01-31',
   },
 ]

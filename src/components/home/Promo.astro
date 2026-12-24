@@ -1,253 +1,163 @@
 ---
-/**
- * Активные акции на главной. Данные и даты общие со страницей /akcii/.
- *
- * Секция использует системный графитовый фон. Одна актуальная акция
- * становится крупной промополосой; несколько акций собираются в спокойную
- * сетку. Истёкшие предложения отсекаются при сборке и повторно в браузере,
- * чтобы статическая страница не показывала их до следующего деплоя.
- */
 import SectionHeader from './SectionHeader.astro'
+import PromoViews from './PromoViews.astro'
 import Action from '../ui/Action.astro'
+import Breadcrumbs from '../ui/Breadcrumbs.astro'
 import { PROMOS } from '../../data/promos'
-import { isPromoActive, parseLocalDate } from '../../lib/promo-dates'
+import { isPromoActive, formatDate } from '../../lib/promo-dates'
 import { typograph } from '../../lib/typograph'
 
-const SHOWN = 3
-const active = PROMOS.filter((promo) => isPromoActive(promo.validUntil))
+interface Props { fullPage?: boolean }
 
+const { fullPage = false } = Astro.props
+const Heading = fullPage ? 'h2' : 'h3'
+const active = PROMOS.filter(p => isPromoActive(p.validUntil))
+  .sort((a, b) => Number(!!b.showcase) - Number(!!a.showcase) || a.validUntil.localeCompare(b.validUntil))
+const limit = fullPage ? active.length : 3
+const sizes = '(min-width: 64rem) min(29vw, 24rem), (min-width: 40rem) 36vw, 100vw'
 const minus = (text: string) => text.replace(/(^|\s)-(\d)/g, '$1−$2')
-const until = (iso: string) =>
-  parseLocalDate(iso).toLocaleDateString('ru-RU', { day: 'numeric', month: 'long' })
 ---
 
-{active.length > 0 && (
-  <section
-    id="promo"
-    tabindex="-1"
-    class="section promo-band bg-graphite"
-    aria-labelledby="promo-heading"
-    data-promo-section
-  >
+{(fullPage || active.length > 0) && (
+  <section id="promo" tabindex="-1" class="section promo-band" aria-labelledby="promo-heading"
+    data-promo-section data-limit={limit}>
     <div class="container">
-      <SectionHeader
-        id="promo-heading"
-        title="Акции и специальные предложения"
-        lead="Действуют только в салоне ВФД на Кашириных."
-        dark
-      >
-        <Fragment slot="actions">
-          <Action href="/akcii/" variant="text-inverse">Смотреть все акции</Action>
-        </Fragment>
+      {fullPage && <Breadcrumbs items={[{ label: 'Главная', href: '/' }, { label: 'Акции' }]} />}
+      <SectionHeader id="promo-heading" tag={fullPage ? 'h1' : 'h2'}
+        title={fullPage ? 'Акции и скидки на двери' : 'Акции салона'}>
+        <Action slot="actions" href={fullPage ? '/promo-archive/' : '/akcii/'} variant="outline" arrow={false}>
+          {fullPage ? 'Архив акций' : 'Все акции'}
+        </Action>
       </SectionHeader>
 
-      <ul
-        class:list={['pm-list', { 'pm-list--single': active.length === 1 }]}
-        role="list"
-        aria-label="Действующие акции"
-        data-promo-list
-      >
+      <ul class="pm-list" role="list" aria-label="Действующие акции">
         {active.map((promo, index) => (
-          <li data-promo-until={promo.validUntil} hidden={index >= SHOWN}>
+          <li data-promo-until={promo.validUntil} hidden={index >= limit}>
             <article class="pm-item">
-              <div class="pm-photo">
-                <img
-                  src={promo.image}
-                  srcset={promo.imageSrcset}
-                  sizes={active.length === 1
-                    ? '(min-width: 64rem) 56vw, 100vw'
-                    : '(min-width: 64rem) 31vw, (min-width: 40rem) 46vw, 100vw'}
-                  alt={promo.title}
-                  width="800"
-                  height="600"
-                  loading="lazy"
-                  decoding="async"
-                />
-              </div>
-              <div class="pm-content">
-                <div class="pm-offer">
-                  {promo.discount && <span class="pm-value">{minus(promo.discount)}</span>}
-                  <time class="pm-until" datetime={promo.validUntil}>до {until(promo.validUntil)}</time>
-                </div>
-                <h3 class="t-h3 pm-title">{typograph(promo.title)}</h3>
+              {promo.showcase ? (
+                <PromoViews promo={promo} sizes={sizes} eager={fullPage && index === 0} />
+              ) : (
+                <img class="pm-photo" src={promo.image} srcset={promo.imageSrcset} sizes={sizes}
+                  alt="" width="800" height="640" loading={fullPage && index === 0 ? 'eager' : 'lazy'} decoding="async" />
+              )}
+              <div class="pm-copy">
+                <Heading class="t-h3 pm-title">{typograph(promo.preview?.title ?? promo.title)}</Heading>
                 <p class="pm-text">
-                  {typograph(minus(active.length === 1 ? promo.description : promo.subtitle))}
+                  {!promo.preview && <strong>{typograph(minus(promo.subtitle))}. </strong>}
+                  {typograph(minus(promo.preview?.text ?? promo.description))}
                 </p>
-                {promo.ctaText && (
-                  <div class="pm-action">
-                    <Action href={promo.ctaLink || '/akcii/'} variant="light">{promo.ctaText}</Action>
-                  </div>
-                )}
+                <time datetime={promo.validUntil}>
+                  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                    stroke-width="1.7" stroke-linecap="round" aria-hidden="true">
+                    <rect x="3" y="5" width="18" height="16" rx="3" />
+                    <path d="M7 3v4m10-4v4M3 10h18" />
+                  </svg>
+                  До {formatDate(promo.validUntil)}
+                </time>
               </div>
+              {promo.ctaLink && (
+                <Action class="pm-action" href={promo.ctaLink} variant="outline" arrow={false}>
+                  {promo.preview?.cta ?? promo.ctaText ?? 'Условия акции'}
+                </Action>
+              )}
             </article>
           </li>
         ))}
       </ul>
+      {fullPage && <p hidden={active.length > 0} data-promo-empty class="t-body">Сейчас нет действующих акций.</p>}
     </div>
   </section>
 )}
 
 <script>
-  import { isPromoActive } from '../../lib/promo-dates'
+  import { isPromoActive, watchPromoDates } from '../../lib/promo-dates'
 
-  const SHOWN = 3
   document.querySelectorAll<HTMLElement>('[data-promo-section]').forEach((section) => {
-    const list = section.querySelector<HTMLElement>('[data-promo-list]')
-    const items = [...section.querySelectorAll<HTMLElement>('[data-promo-until]')]
-    const alive = items.filter((item) => {
-      const current = isPromoActive(item.dataset.promoUntil ?? '')
-      if (!current) item.remove()
-      return current
+    const limit = Number(section.dataset.limit)
+    const empty = section.querySelector<HTMLElement>('[data-promo-empty]')
+    const items = section.querySelectorAll<HTMLElement>('[data-promo-until]')
+    watchPromoDates(now => {
+      let count = 0
+      for (const item of items) {
+        item.hidden = count >= limit || !isPromoActive(item.dataset.promoUntil ?? '', now)
+        if (item.hidden) item.querySelector<HTMLDialogElement>('dialog[open]')?.close()
+        else count++
+      }
+      if (empty) empty.hidden = count > 0
+      else section.hidden = !count
     })
-
-    alive.forEach((item, index) => { item.hidden = index >= SHOWN })
-    list?.classList.toggle('pm-list--single', alive.length === 1)
-    if (!alive.length) section.hidden = true
   })
 </script>
 
 <style>
-  .promo-band {
-    scroll-margin-top: var(--header-height);
-    padding-block: clamp(3rem, 5vw, 4.5rem);
-    border-bottom: 1px solid rgb(255 255 255 / 0.12);
-  }
-
-  .pm-list {
-    display: grid;
-    gap: 1.25rem;
-    margin: 0;
-    padding: 0;
-    list-style: none;
+  .promo-band { scroll-margin-top: calc(var(--header-height) + 1rem); }
+  .pm-list { --space: clamp(1.25rem, 2.5vw, 2rem); }
+  .pm-list li:not([hidden]) ~ li {
+    margin-top: var(--space);
+    padding-top: var(--space);
+    border-top: 1px solid var(--color-border);
   }
   .pm-item {
     display: grid;
-    gap: 0;
-    height: 100%;
-    overflow: hidden;
-    border-radius: 1.25rem;
-    background: var(--color-graphite-card);
-  }
-  .pm-photo {
-    display: block;
-    overflow: hidden;
-    aspect-ratio: 4 / 3;
-    background: var(--color-graphite-card);
-  }
-  .pm-photo img {
-    display: block;
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    transition: transform 700ms var(--ease-out);
-  }
-  .pm-content {
-    display: flex;
-    flex-direction: column;
-    min-width: 0;
-    padding: 1.25rem;
-  }
-  .pm-offer {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 0.5rem;
-  }
-  .pm-value {
-    font-family: var(--font-display);
-    font-size: var(--text-step-5);
-    font-weight: 500;
-    line-height: 1;
-    letter-spacing: -0.03em;
-    color: #fff;
-    font-variant-numeric: tabular-nums;
-  }
-  .pm-until {
-    font-size: var(--text-step-1);
-    color: rgb(255 255 255 / 0.62);
-    white-space: nowrap;
-  }
-  .pm-title {
-    margin: 1rem 0 0;
-    color: #fff;
-    text-wrap: balance;
-  }
-  .pm-text {
-    max-width: 34rem;
-    margin: 0.5rem 0 0;
-    font-size: var(--text-step-1);
-    line-height: 1.5;
-    color: rgb(255 255 255 / 0.68);
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.125rem var(--space);
     overflow-wrap: anywhere;
+  }
+  .pm-photo, .pm-item :global(.visuals) {
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    border-radius: var(--radius-card);
+    overflow: clip;
+  }
+  .pm-photo { object-fit: cover; object-position: 70% 35%; }
+  .pm-title { color: var(--color-graphite); text-wrap: pretty; }
+  .pm-text {
+    margin-top: .625rem;
+    max-width: 58ch;
+    color: var(--color-body);
+    font-size: var(--text-step-2);
+    line-height: 1.55;
     text-wrap: pretty;
   }
-  .pm-action {
+  .pm-text strong { color: var(--color-fg); font-weight: 600; }
+  time {
     display: flex;
-    margin-top: 1.5rem;
-  }
-
-  /* Одна действующая акция — цельная кампанийная карточка, а не фото и
-     текст, плавающие отдельно на большой тёмной секции. */
-  .pm-list--single .pm-item {
-    background: #ebe8e2;
-  }
-  .pm-list--single .pm-value,
-  .pm-list--single .pm-title {
-    color: var(--color-ink);
-  }
-  .pm-list--single .pm-until,
-  .pm-list--single .pm-text {
+    align-items: center;
+    gap: .5rem;
+    margin-top: 1rem;
+    font-size: var(--text-step-1);
     color: var(--color-body);
   }
-  .pm-list--single .pm-action :global(.btn) {
-    --btn-bg: var(--color-graphite);
-    --btn-fg: #fff;
-    --btn-line: var(--color-graphite);
-    --btn-hover-bg: #3f3f46;
-    --btn-hover-fg: #fff;
-    --btn-disc: var(--color-accent-light);
-    --btn-disc-fg: var(--color-graphite);
-    --btn-focus: var(--color-accent-hover);
+  @media (width >= 30rem) {
+    .pm-item :global(.pm-action) { justify-self: start; width: 14rem; }
   }
-
   @media (width >= 40rem) {
-    .pm-list:not(.pm-list--single) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    .pm-item { border-radius: 1.5rem; }
-    .pm-content { padding: 1.75rem; }
-    .pm-offer {
-      flex-flow: row wrap;
-      align-items: baseline;
-      justify-content: space-between;
-      gap: 0.75rem 1rem;
+    .pm-item { grid-template-columns: 36% 1fr; }
+    .pm-photo, .pm-item :global(.visuals) {
+      grid-row: span 2;
+      aspect-ratio: auto;
+      height: 100%;
+      min-height: 11rem;
     }
+    .pm-photo { contain: size; }
+    .pm-item :global(.pm-action) { grid-column: 2; }
   }
   @media (width >= 64rem) {
-    .pm-list:not(.pm-list--single) { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-    .pm-list--single .pm-item {
-      grid-template-columns: minmax(20rem, 5fr) minmax(0, 7fr);
-      height: clamp(22rem, 38vw, 28rem);
+    .pm-item { grid-template-columns: min(29%, 24rem) 1fr auto; align-items: center; }
+    .pm-photo, .pm-item :global(.visuals) {
+      grid-row: auto;
+      height: auto;
+      aspect-ratio: 16 / 9;
     }
-    .pm-list--single .pm-photo {
-      grid-column: 2;
-      grid-row: 1;
-      min-height: 0;
-      height: 100%;
-      aspect-ratio: auto;
-    }
-    .pm-list--single .pm-content {
-      grid-column: 1;
-      grid-row: 1;
-      justify-content: center;
-      padding: clamp(2.5rem, 4vw, 4rem);
-    }
-    .pm-list--single .pm-action { margin-top: 2rem; }
+    .pm-item :global(.pm-action) { grid-column: 3; }
   }
-
-  @media (hover: hover) {
-    .pm-item:hover .pm-photo img { transform: scale(1.025); }
-  }
-  @media (prefers-reduced-motion: reduce) {
-    .pm-photo img { transition: none; }
-    .pm-item:hover .pm-photo img { transform: none; }
+  @media (width < 48rem) {
+    .promo-band :global(.sh--actions:has(h2)) {
+      grid-template-columns: minmax(0, 1fr) auto;
+      align-items: center;
+      gap: .75rem;
+      margin-bottom: 1.5rem;
+    }
+    .promo-band :global(.sh-actions .btn) { padding-inline: .875rem; }
   }
 </style>

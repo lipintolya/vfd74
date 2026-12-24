@@ -17,6 +17,21 @@ export const isPromoActive = (validUntil: string, now: Date = new Date()): boole
   return today <= deadline
 }
 
+// Keep statically built pages current, including tabs left open overnight.
+export function watchPromoDates(update: (now: Date) => void) {
+  let timer: number
+  const refresh = () => {
+    const now = new Date()
+    update(now)
+    const midnight = new Date(now)
+    midnight.setHours(24, 0, 0, 0)
+    window.clearTimeout(timer)
+    timer = window.setTimeout(refresh, midnight.getTime() - now.getTime())
+  }
+  refresh()
+  window.addEventListener('pageshow', event => { if (event.persisted) refresh() })
+}
+
 export const getDaysLeft = (validUntil: string, now: Date = new Date()): number => {
   const today = new Date(now)
   today.setHours(0, 0, 0, 0)

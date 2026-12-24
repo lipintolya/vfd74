@@ -1,0 +1,145 @@
+---
+import type { Promo } from '../../data/promos'
+import Action from '../ui/Action.astro'
+
+interface Props {
+  promo: Promo
+  eager: boolean
+  sizes: string
+}
+
+const { promo, eager, sizes } = Astro.props
+const views = promo.showcase
+---
+
+{views && (
+  <div class="visuals" data-promo-views>
+    <div class="stage">
+      <img class="room" src={promo.image} srcset={promo.imageSrcset} sizes={sizes}
+        width="1672" height="941" alt={views.alt} loading={eager ? 'eager' : 'lazy'} decoding="async" />
+      <picture>
+        <source media="(width < 40rem)" srcset={views.mobileDetailSrcset} sizes={sizes} />
+        <img class="detail" src={views.detail} srcset={views.detailSrcset} sizes={sizes}
+          width="1672" height="941" alt={views.detailAlt} loading="lazy" decoding="async" />
+      </picture>
+      <fieldset>
+        <legend class="sr-only">Ракурс визуализации двери</legend>
+        {['Общий вид', 'Крупный план'].map((label, index) => (
+          <label>
+            <input class="sr-only" type="radio" name={`promo-view-${promo.id}`} value={index} checked={index === 0} />
+            <picture>
+              {index === 1 && <source media="(width < 40rem)" srcset={views.mobileDetailSrcset} sizes="48px" />}
+              <img src={index === 0 ? promo.image : views.detail}
+                srcset={index === 0 ? promo.imageSrcset : views.detailSrcset} sizes="48px"
+                alt={label} width="48" height="44" loading="lazy" decoding="async" />
+            </picture>
+          </label>
+        ))}
+      </fieldset>
+    </div>
+    <button class="zoom" type="button" aria-haspopup="dialog" aria-label="Увеличить визуализацию двери" hidden>
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+        stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M4 10V4h6m4 0h6v6m0 4v6h-6m-4 0H4v-6" />
+      </svg>
+    </button>
+    <dialog aria-label="Визуализация двери" class="promo-dialog">
+      <form method="dialog">
+        <Action type="submit" variant="light" class="btn-icon" arrow={false} aria-label="Закрыть">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path d="M5 5l14 14M19 5 5 19" />
+          </svg>
+        </Action>
+      </form>
+    </dialog>
+  </div>
+)}
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-promo-views]').forEach((gallery) => {
+    const zoom = gallery.querySelector<HTMLButtonElement>('.zoom')!
+    const dialog = gallery.querySelector('dialog')!
+    const stage = gallery.querySelector<HTMLElement>('.stage')!
+    const sources = stage.querySelectorAll<HTMLImageElement | HTMLSourceElement>(':scope > img, :scope > picture > [sizes]')
+    const sizes = sources[0].sizes
+    zoom.hidden = false
+    zoom.addEventListener('click', () => {
+      dialog.append(stage)
+      sources.forEach(image => image.sizes = '100vw')
+      dialog.showModal()
+    })
+    dialog.addEventListener('close', () => {
+      gallery.prepend(stage)
+      sources.forEach(image => image.sizes = sizes)
+      zoom.focus({ preventScroll: true })
+    })
+    dialog.addEventListener('click', event => {
+      if (event.target === dialog) dialog.close()
+    })
+  })
+</script>
+
+<style>
+  .visuals {
+    position: relative;
+    min-width: 0;
+    background: var(--color-border);
+  }
+  .stage, .zoom { position: absolute; inset: 0; }
+  .zoom { cursor: zoom-in; color: white; }
+  .zoom svg {
+    position: absolute;
+    top: .75rem;
+    right: .75rem;
+    box-sizing: content-box;
+    padding: .5rem;
+    border-radius: 50%;
+    background: rgb(24 24 26 / .55);
+  }
+  .zoom:focus-visible { outline: 3px solid white; outline-offset: -5px; border-radius: inherit; }
+  .room, .detail {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .detail, .visuals:has(input[value="1"]:checked) .room { opacity: 0; visibility: hidden; }
+  .visuals:has(input[value="1"]:checked) .detail { opacity: 1; visibility: visible; }
+  fieldset {
+    position: absolute;
+    z-index: 1;
+    bottom: .625rem;
+    right: .75rem;
+    display: flex;
+    gap: .375rem;
+  }
+  label {
+    cursor: pointer;
+    width: 3.25rem;
+    height: 2.75rem;
+    padding: 2px;
+    background: rgb(24 24 26 / .42);
+    border-radius: .625rem;
+  }
+  label img { width: 100%; height: 100%; border-radius: .5rem; object-fit: cover; }
+  label:has(input:checked) { background: white; }
+  label:has(input:focus-visible) { outline: 2px solid white; outline-offset: 3px; }
+  :global(body:has(.promo-dialog[open])) { overflow: hidden; }
+  dialog {
+    margin: auto;
+    width: 100%;
+    height: 100dvh;
+    max-width: none;
+    max-height: none;
+    background: transparent;
+  }
+  dialog::backdrop { background: rgb(16 16 18 / .95); }
+  dialog form { position: absolute; right: 1rem; top: .75rem; }
+  dialog .stage { inset: 4.5rem 0; }
+  dialog .room, dialog .detail { object-fit: contain; }
+  dialog fieldset { inset: auto auto -3.5rem 50%; transform: translateX(-50%); }
+  @media (prefers-reduced-motion: no-preference) {
+    .room, .detail { transition: opacity .32s ease, visibility .32s; }
+  }
+</style>
