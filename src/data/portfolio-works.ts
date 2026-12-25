@@ -7,7 +7,7 @@
 const CDN_OW = '/media/invisible/ourworks/'
 
 export type WorkCategory = 'interior' | 'hidden' | 'partitions' | 'entrance'
-export type ObjectType   = 'apartment' | 'house' | 'office' | 'commercial'
+export type ObjectType   = 'private' | 'apartment' | 'house' | 'office' | 'commercial'
 
 export const CATEGORY_LABELS: Record<WorkCategory, string> = {
   interior:   'Межкомнатные',
@@ -26,6 +26,7 @@ export const CATEGORY_TEXT_COLORS: Record<WorkCategory, string> = {
 }
 
 export const OBJECT_TYPE_LABELS: Record<ObjectType, string> = {
+  private:    'Частный объект',
   apartment:  'Квартира',
   house:      'Частный дом',
   office:     'Офис',
@@ -66,6 +67,33 @@ export interface PortfolioWork {
 }
 
 export const PORTFOLIO_WORKS: PortfolioWork[] = [
+  {
+    id:          '2026-12-24-emalex-e33-grafit',
+    date:        '2026-12-24',
+    label:       '24.12.2026',
+    title:       'Графит. Когда цвет задаёт характер интерьеру',
+    seoTitle:    'Монтаж межкомнатных дверей Эмалекс Е33 в цвете «Графит»',
+    previewTitle: 'Эмалекс Е33',
+    previewDetail: 'Графит',
+    description: 'Установили межкомнатные двери Эмалекс Е33 в цвете «Графит» и оформили открытые проёмы в тон. На фото видно, как меняется оттенок при разном освещении.',
+    category:    'interior',
+    objectType:  'private',
+    location:    'Частный объект',
+    story:       'На этом объекте мы установили межкомнатные двери Эмалекс Е33 в цвете «Графит». В коридоре тёмные наличники на фоне светлых обоев с крупными цветами обрамляют вид на дверь в конце прохода. Со стороны комнаты графит выглядит мягче и хорошо сочетается с тёплыми оттенками дерева. За это мы и любим графит — в течение дня он меняется от мягкого серого до глубокого, почти чёрного.',
+    model:       'Эмалекс Е33',
+    coating:     'Графит',
+    features:    ['Две узкие вертикальные вставки', 'Открытые проёмы в цвет дверей'],
+    images: [
+      '/media/works_prod/24.12.26_emalex_e33_grafit/e33-grafit-1.webp',
+      '/media/works_prod/24.12.26_emalex_e33_grafit/e33-grafit-2.webp',
+      '/media/works_prod/24.12.26_emalex_e33_grafit/e33-grafit-3.webp',
+      '/media/works_prod/24.12.26_emalex_e33_grafit/e33-grafit-4.webp',
+      '/media/works_prod/24.12.26_emalex_e33_grafit/e33-grafit-5.webp',
+    ],
+    relatedLinks: [
+      { href: '/catalog/series/emalex-modern/', label: 'Двери серии «Эмалекс Модерн»' },
+    ],
+  },
   {
     id:          '2026-12-17-urban-1-kupe-balans-tvin',
     date:        '2026-12-17',
